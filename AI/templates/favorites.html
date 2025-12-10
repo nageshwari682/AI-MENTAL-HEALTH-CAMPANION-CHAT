@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Favorites – Your Loved Exercises & Sessions</title>
+  <link rel="icon" type="image/svg+xml" href="{% static 'favicon-default.svg' %}" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/global.css' %}" />
+  <style>
+    :root {
+      --bg: #fdf7f2;
+      --card: #ffffffdd;
+      --accent: #ffb3c6;
+      --accent-dark: #ff8fa3;
+      --text-dark: #5a4b51;
+      --text-muted: #8a7b82;
+      --border: #f3dfe6;
+      --radius: 18px;
+      --shadow: 0 4px 12px rgba(0,0,0,0.08);
+      --shadow-hover: 0 8px 20px rgba(0,0,0,0.12);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: "Poppins", sans-serif;
+      background: var(--bg);
+      color: var(--text-dark);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .page-wrapper {
+      max-width: 1200px;
+      margin: 0 auto;
+      width: 100%;
+      padding: 0 20px 80px;
+    }
+
+    .app-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 20px;
+      background: linear-gradient(135deg, #ffeef6 0%, #fff1c9 100%);
+      border-bottom: 2px solid var(--border);
+      border-radius: 0 0 var(--radius) var(--radius);
+      box-shadow: var(--shadow);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      margin-bottom: 2rem;
+    }
+
+    .app-brand {
+      font-family: "Playfair Display", serif;
+      font-size: 20px;
+      font-weight: 600;
+      color: var(--text-dark);
+    }
+
+    .btn {
+      padding: 8px 16px;
+      border-radius: var(--radius);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 500;
+      border: 1.5px solid var(--accent);
+      color: var(--accent);
+      background: transparent;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .btn:hover {
+      background: var(--accent);
+      color: white;
+    }
+
+    .main-section {
+      padding: 24px 0;
+    }
+
+    .section-header {
+      margin-bottom: 2rem;
+    }
+
+    .heading-eyebrow {
+      font-size: 12px;
+      letter-spacing: 1px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      margin-bottom: 0.5rem;
+    }
+
+    .heading-lg {
+      font-size: 32px;
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+      font-family: "Playfair Display", serif;
+    }
+
+    .section-description {
+      font-size: 16px;
+      color: var(--text-muted);
+      max-width: 600px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 16px;
+      margin-bottom: 2rem;
+    }
+
+    .stat-card {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 20px;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      text-align: center;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .stat-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-hover);
+    }
+
+    .stat-number {
+      font-size: 32px;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+    }
+
+    .stat-label {
+      font-size: 13px;
+      opacity: 0.9;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .subsection {
+      margin-bottom: 3rem;
+    }
+
+    .subsection-title {
+      font-family: "Playfair Display", serif;
+      font-size: 22px;
+      font-weight: 600;
+      margin-bottom: 1.5rem;
+      color: var(--text-dark);
+    }
+
+    .favorite-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 18px;
+    }
+
+    .favorite-card {
+      background: var(--card);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      transition: transform 0.2s, box-shadow 0.2s;
+      display: flex;
+      flex-direction: column;
+      border-left: 4px solid var(--accent);
+    }
+
+    .favorite-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-hover);
+    }
+
+    .favorite-header {
+      background: linear-gradient(135deg, #ffeef6 0%, #fff1c9 100%);
+      padding: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .favorite-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text-dark);
+      margin-bottom: 4px;
+    }
+
+    .favorite-meta {
+      display: flex;
+      gap: 12px;
+      font-size: 12px;
+      color: var(--text-muted);
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      display: inline-block;
+      background: var(--accent);
+      color: white;
+      padding: 3px 8px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+
+    .favorite-body {
+      padding: 16px;
+      flex: 1;
+    }
+
+    .favorite-description {
+      font-size: 13px;
+      color: var(--text-muted);
+      line-height: 1.5;
+      margin-bottom: 1rem;
+    }
+
+    .rating-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+    }
+
+    .stars {
+      display: flex;
+      gap: 2px;
+    }
+
+    .star {
+      color: #ffd700;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 3rem 2rem;
+      color: var(--text-muted);
+    }
+
+    .empty-state-icon {
+      font-size: 48px;
+      margin-bottom: 1rem;
+    }
+
+    footer {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      background: #ffeef6;
+      border-top: 2px solid var(--border);
+      padding: 10px 0;
+      text-align: center;
+      font-size: 13px;
+      box-shadow: 0 -4px 12px rgba(0,0,0,0.06);
+    }
+
+    .footer-links {
+      display: flex;
+      justify-content: center;
+      gap: 24px;
+      margin-bottom: 6px;
+    }
+
+    .footer-links a {
+      text-decoration: none;
+      color: var(--text-dark);
+      font-weight: 500;
+    }
+
+    @media (max-width: 768px) {
+      .page-wrapper {
+        padding: 0 16px 80px;
+      }
+
+      .heading-lg {
+        font-size: 24px;
+      }
+
+      .favorite-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .stats-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .app-header {
+        padding: 12px 16px;
+      }
+
+      .app-brand {
+        font-size: 16px;
+      }
+
+      .heading-lg {
+        font-size: 20px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="page-wrapper">
+    <header class="app-header">
+      <div class="app-brand">AI Mental Health Chat Companion</div>
+      <a href="{% url 'more' %}" class="btn">← Back to More</a>
+    </header>
+
+    <main class="main-section">
+      <section class="section-header">
+        <div class="heading-eyebrow">Your Collection</div>
+        <h1 class="heading-lg">Favorites</h1>
+        <p class="section-description">Return to exercises and sessions you love the most. Your personal collection of proven wellness practices.</p>
+      </section>
+
+      <section class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-number">{{ total_favorites }}</div>
+          <div class="stat-label">Favorite Items</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-number">{{ avg_rating }}/5</div>
+          <div class="stat-label">Avg. Rating</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-number">✨</div>
+          <div class="stat-label">Handpicked</div>
+        </div>
+      </section>
+
+      <!-- FAVORITE EXERCISES -->
+      {% if favorite_exercises %}
+      <section class="subsection">
+        <h2 class="subsection-title">💪 Favorite Exercises</h2>
+        <div class="favorite-grid">
+          {% for progress in favorite_exercises %}
+          <div class="favorite-card">
+            <div class="favorite-header">
+              <h3 class="favorite-title">{{ progress.exercise.title }}</h3>
+              <div class="favorite-meta">
+                <span class="badge">{{ progress.exercise.category }}</span>
+                {% if progress.rating >= 4 %}
+                <span style="color: var(--accent); font-weight: 600;">⭐ Highly Rated</span>
+                {% endif %}
+              </div>
+            </div>
+            <div class="favorite-body">
+              <p class="favorite-description">{{ progress.exercise.description|truncatewords:15 }}</p>
+              <div class="rating-bar">
+                <span>Rating:</span>
+                <div class="stars">
+                  {% for i in "12345" %}
+                    {% if forloop.counter <= progress.rating %}<span class="star">★</span>{% else %}<span style="color:#ddd">☆</span>{% endif %}
+                  {% endfor %}
+                </div>
+              </div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </section>
+      {% endif %}
+
+      <!-- FAVORITE GUIDED IMAGERY -->
+      {% if favorite_imagery %}
+      <section class="subsection">
+        <h2 class="subsection-title">🧘 Favorite Guided Imagery</h2>
+        <div class="favorite-grid">
+          {% for imagery in favorite_imagery %}
+          <div class="favorite-card">
+            <div class="favorite-header">
+              <h3 class="favorite-title">{{ imagery.title }}</h3>
+              <div class="favorite-meta">
+                <span class="badge">{{ imagery.focus_area }}</span>
+                {% if imagery.effectiveness_rating >= 8 %}<span style="color: var(--accent); font-weight: 600;">✨ Very Effective</span>{% endif %}
+              </div>
+            </div>
+            <div class="favorite-body">
+              <p class="favorite-description">{{ imagery.description|truncatewords:15 }}</p>
+              <div class="rating-bar">
+                <span>Effectiveness:</span>
+                <span style="font-weight: 600; color: var(--accent);">{{ imagery.effectiveness_rating }}/10</span>
+              </div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </section>
+      {% endif %}
+
+      <!-- FAVORITE VISUALIZATIONS -->
+      {% if favorite_visualizations %}
+      <section class="subsection">
+        <h2 class="subsection-title">🎯 Mental Rehearsals</h2>
+        <div class="favorite-grid">
+          {% for viz in favorite_visualizations %}
+          <div class="favorite-card">
+            <div class="favorite-header">
+              <h3 class="favorite-title">{{ viz.goal_or_situation }}</h3>
+              <div class="favorite-meta">
+                <span class="badge">Visualization</span>
+              </div>
+            </div>
+            <div class="favorite-body">
+              <p class="favorite-description">{{ viz.visualization_description|truncatewords:12 }}</p>
+              <div class="rating-bar">
+                <span>Confidence:</span>
+                <span style="font-weight: 600; color: var(--accent);">{{ viz.confidence_after }}/10</span>
+              </div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </section>
+      {% endif %}
+
+      <!-- EMPTY STATE -->
+      {% if not favorite_exercises and not favorite_imagery and not favorite_visualizations %}
+      <div class="empty-state">
+        <div class="empty-state-icon">💝</div>
+        <p>No favorites yet. Try exercises and imagery sessions, then rate them to build your collection!</p>
+        <a href="{% url 'exercises' %}" class="btn" style="margin-top: 1rem; display: inline-block;">Explore Exercises →</a>
+      </div>
+      {% endif %}
+
+    </main>
+  </div>
+
+  <footer>
+    <div class="footer-links">
+      <a href="{% url 'exercises' %}">Exercises</a>
+      <a href="{% url 'lessons' %}">Lessons</a>
+      <a href="{% url 'mood' %}">Mood</a>
+    </div>
+    <p>&copy; 2025 AI Mental Health Chat Companion. All rights reserved.</p>
+  </footer>
+
+</body>
+</html>

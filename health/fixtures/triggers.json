@@ -1,0 +1,38 @@
+[
+  {
+    "model": "health.triggerentry",
+    "pk": 1,
+    "fields": {
+      "user": 1,
+      "title": "Crowded bus panic",
+      "description": "Felt overwhelmed on a crowded bus, heart racing, wanting to leave.",
+      "trigger_type": "external",
+      "context": {"location": "bus", "time_of_day": "evening", "people_present": "many"},
+      "intensity": 7,
+      "automatic_thoughts": ["I can't handle this","I'm trapped"],
+      "emotions": ["anxiety","fear"],
+      "coping_suggestion": "Try grounding (5-4-3-2-1) and take slow breaths.",
+      "related_exercise": null,
+      "created_at": "2025-05-10T19:23:00Z",
+      "updated_at": "2025-05-10T19:23:00Z"
+    }
+  },
+  {
+    "model": "health.triggerentry",
+    "pk": 2,
+    "fields": {
+      "user": 1,
+      "title": "Negative thought after message",
+      "description": "Interpreted a short reply as rejection.",
+      "trigger_type": "internal",
+      "context": {"channel": "text", "sender_relation": "friend"},
+      "intensity": 5,
+      "automatic_thoughts": ["They don't like me","I must have done something wrong"],
+      "emotions": ["sadness","worry"],
+      "coping_suggestion": "Check evidence, ask clarifying question, try a brief journaling exercise.",
+      "related_exercise": null,
+      "created_at": "2025-05-12T09:12:00Z",
+      "updated_at": "2025-05-12T09:12:00Z"
+    }
+  }
+]

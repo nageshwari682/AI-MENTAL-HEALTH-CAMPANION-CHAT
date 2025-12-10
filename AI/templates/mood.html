@@ -1,0 +1,969 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mental Health Companion - Mood Tracker</title>
+  <link rel="icon" type="image/svg+xml" href="{% static 'favicon-mood.svg' %}" />
+
+  <!-- Shared theme + fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* ===== Reset & Base ===== */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Poppins', sans-serif;
+    }
+    body {
+      background: linear-gradient(135deg, #fef9f9, #e0f7fa);
+      min-height: 100vh;
+      color: #333;
+      overflow-x: hidden;
+      position: relative;
+    }
+    a {
+      text-decoration: none;
+      color: inherit;
+    }
+
+    /* ===== Glassmorphism Header ===== */
+    .app-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.8rem 1.5rem;
+      background: rgba(255, 255, 255, 0.4);
+      backdrop-filter: blur(12px);
+      border-radius: 0 0 1rem 1rem;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .app-brand {
+      font-family: 'Playfair Display', serif;
+      font-weight: 600;
+      font-size: 1.3rem;
+      color: #4f46e5;
+    }
+    .hamburger span {
+      display: block;
+      width: 25px;
+      height: 3px;
+      margin: 4px 0;
+      background: #4f46e5;
+      border-radius: 3px;
+    }
+
+    /* ===== Buttons ===== */
+    .btn {
+      font-weight: 500;
+      border-radius: 12px;
+      padding: 0.4rem 0.9rem;
+      transition: all 0.3s ease;
+      cursor: pointer;
+      font-size: 0.9rem;
+      margin-left: 0.5rem;
+    }
+    .btn-solid {
+      background: #f472b6;
+      color: #fff;
+      border: none;
+    }
+    .btn-solid:hover {
+      background: #ec4899;
+    }
+    .btn-outline {
+      border: 2px solid #4f46e5;
+      color: #4f46e5;
+      background: rgba(255,255,255,0.2);
+    }
+    .btn-outline:hover {
+      background: rgba(79,70,229,0.2);
+    }
+    .btn-sm {
+      font-size: 0.8rem;
+      padding: 0.3rem 0.6rem;
+    }
+
+    /* ===== Main Section ===== */
+    .main-section {
+      padding: 2rem 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+    .grid-cards {
+      display: grid;
+      gap: 1.5rem;
+    }
+
+    /* ===== Cards ===== */
+    .card, .card-soft {
+      background: rgba(255, 255, 255, 0.4);
+      backdrop-filter: blur(15px);
+      border-radius: 1rem;
+      padding: 1.5rem;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.08);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    .card-soft:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 12px 40px rgba(0,0,0,0.12);
+    }
+
+    /* ===== Headings ===== */
+    .heading-lg {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.8rem;
+      color: #6b21a8;
+    }
+    .heading-md {
+      font-size: 1.2rem;
+      color: #4f46e5;
+    }
+    .heading-eyebrow {
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #9ca3af;
+    }
+    .body-sm {
+      font-size: 0.9rem;
+      color: #374151;
+    }
+    .text-muted {
+      color: #6b7280;
+    }
+
+    /* ===== Mood Pills ===== */
+    .mood-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+    }
+    .mood-pill {
+      padding: 0.5rem 0.9rem;
+      background: rgba(255, 255, 255, 0.6);
+      border-radius: 50px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-size: 0.85rem;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+    }
+    .mood-pill.selected {
+      background: #f472b6;
+      color: #fff;
+      box-shadow: 0 4px 15px rgba(244,114,182,0.4);
+    }
+
+    /* ===== Textarea & Inputs ===== */
+    textarea, input[type="date"] {
+      width: 100%;
+      padding: 0.6rem;
+      border-radius: 12px;
+      border: 1px solid #cbd5e1;
+      outline: none;
+      font-size: 0.9rem;
+      background: rgba(255,255,255,0.6);
+      backdrop-filter: blur(10px);
+      resize: vertical;
+      transition: all 0.2s ease;
+    }
+    textarea:focus, input[type="date"]:focus {
+      border-color: #4f46e5;
+      box-shadow: 0 0 0 3px rgba(79,70,229,0.2);
+    }
+
+    /* ===== Stats Boxes ===== */
+    .stats-container {
+      display: flex;
+      gap: 1rem;
+    }
+    .stat-box {
+      background: rgba(255,255,255,0.5);
+      backdrop-filter: blur(12px);
+      flex: 1;
+      text-align: center;
+      padding: 1rem;
+      border-radius: 1rem;
+    }
+    .stat-value {
+      font-size: 1.5rem;
+      font-weight: 600;
+      color: #4f46e5;
+    }
+    .stat-label {
+      font-size: 0.85rem;
+      color: #6b7280;
+    }
+
+    /* ===== Chat ===== */
+    .chat-window {
+      max-height: 250px;
+      overflow-y: auto;
+      background: rgba(255,255,255,0.4);
+      backdrop-filter: blur(12px);
+      border-radius: 1rem;
+      padding: 1rem;
+    }
+    .msg {
+      padding: 0.5rem 0.8rem;
+      border-radius: 12px;
+      margin-bottom: 0.5rem;
+      max-width: 80%;
+      word-wrap: break-word;
+    }
+    .msg.bot {
+      background: rgba(79,70,229,0.1);
+      align-self: flex-start;
+    }
+    .msg.user {
+      background: rgba(244,114,182,0.2);
+      align-self: flex-end;
+    }
+    .input-row {
+      display: flex;
+      gap: 0.5rem;
+      margin-top: 0.5rem;
+    }
+    .input-row textarea {
+      flex: 1;
+      height: 45px;
+    }
+
+    /* ===== Footer ===== */
+    footer {
+      padding: 1rem;
+      text-align: center;
+      font-size: 0.85rem;
+      color: #6b7280;
+      margin-top: 2rem;
+    }
+    .footer-links a {
+      margin: 0 0.5rem;
+      color: #4f46e5;
+      font-weight: 500;
+    }
+
+    /* ===== Floating Bubbles ===== */
+    .floating {
+      position: absolute;
+      border-radius: 50%;
+      opacity: 0.6;
+      animation: float 10s linear infinite;
+      z-index: 1;
+    }
+    .floating:nth-child(1) {
+      width: 80px; height: 80px;
+      background: rgba(244,114,182,0.2);
+      top: 20%; left: 10%;
+      animation-duration: 12s;
+    }
+    .floating:nth-child(2) {
+      width: 60px; height: 60px;
+      background: rgba(79,70,229,0.2);
+      top: 50%; left: 80%;
+      animation-duration: 15s;
+    }
+    .floating:nth-child(3) {
+      width: 50px; height: 50px;
+      background: rgba(20,184,166,0.2);
+      top: 70%; left: 40%;
+      animation-duration: 18s;
+    }
+    @keyframes float {
+      0% { transform: translateY(0px) translateX(0px); }
+      50% { transform: translateY(-30px) translateX(20px); }
+      100% { transform: translateY(0px) translateX(0px); }
+    }
+
+    /* ===== Breathing Circle ===== */
+    .breathing-circle {
+      width: 100px;
+      height: 100px;
+      margin: auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      font-weight: 600;
+      color: #fff;
+      background: linear-gradient(135deg, #38bdf8, #a5b4fc);
+      box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+      transition: all 0.5s ease;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="page-wrapper">
+    <!-- Shared header -->
+    <header class="app-header">
+      <div class="app-header-left">
+        <div class="hamburger" aria-label="Open navigation">
+          <span></span><span></span><span></span>
+        </div>
+        <div class="app-brand">AI Mental Health Chat Companion</div>
+      </div>
+      <div>
+        <a href="{% url 'home' %}" class="btn btn-outline">← Back to Home</a>
+      </div>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-section">
+      <section class="grid-cards" style="grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); align-items:flex-start;">
+
+        <!-- LEFT: Mood + Journal + Breathing -->
+        <section class="card">
+          <div class="heading-eyebrow">Today</div>
+          <h1 class="heading-lg mt-1">
+            <span>🧠</span> Mental Health Companion
+          </h1>
+
+          <div class="body-sm text-muted mt-1" id="selectedCount">
+            Selected: 0 feelings
+          </div>
+
+          <h2 class="heading-md mt-2">Mood Tracker – How are you feeling?</h2>
+          <p class="body-sm text-muted mt-1">
+            Tap how you feel right now. You can select multiple feelings. Your selections are saved automatically.
+          </p>
+
+          <!-- Mood pills -->
+          <div class="mood-grid mt-2" id="moodGrid">
+            <div class="mood-pill" data-feeling="Amazed">Amazed</div>
+            <div class="mood-pill" data-feeling="Angry">Angry</div>
+            <div class="mood-pill" data-feeling="Annoyed">Annoyed</div>
+            <div class="mood-pill" data-feeling="Anxious">Anxious</div>
+            <div class="mood-pill" data-feeling="Ashamed">Ashamed</div>
+            <div class="mood-pill" data-feeling="Bitter">Bitter</div>
+            <div class="mood-pill" data-feeling="Bored">Bored</div>
+            <div class="mood-pill" data-feeling="Comfortable">Comfortable</div>
+            <div class="mood-pill" data-feeling="Confused">Confused</div>
+            <div class="mood-pill" data-feeling="Content">Content</div>
+            <div class="mood-pill" data-feeling="Depressed">Depressed</div>
+            <div class="mood-pill" data-feeling="Determined">Determined</div>
+            <div class="mood-pill" data-feeling="Disdain">Disdain</div>
+            <div class="mood-pill" data-feeling="Disgusted">Disgusted</div>
+            <div class="mood-pill" data-feeling="Eager">Eager</div>
+            <div class="mood-pill" data-feeling="Embarrassed">Embarrassed</div>
+            <div class="mood-pill" data-feeling="Energetic">Energetic</div>
+            <div class="mood-pill" data-feeling="Envious">Envious</div>
+            <div class="mood-pill" data-feeling="Excited">Excited</div>
+            <div class="mood-pill" data-feeling="Foolish">Foolish</div>
+            <div class="mood-pill" data-feeling="Frustrated">Frustrated</div>
+            <div class="mood-pill" data-feeling="Furious">Furious</div>
+            <div class="mood-pill" data-feeling="Grieving">Grieving</div>
+            <div class="mood-pill" data-feeling="Happy">Happy</div>
+            <div class="mood-pill" data-feeling="Hopeful">Hopeful</div>
+            <div class="mood-pill" data-feeling="Hurt">Hurt</div>
+            <div class="mood-pill" data-feeling="Inadequate">Inadequate</div>
+            <div class="mood-pill" data-feeling="Insecure">Insecure</div>
+            <div class="mood-pill" data-feeling="Inspired">Inspired</div>
+            <div class="mood-pill" data-feeling="Irritated">Irritated</div>
+            <div class="mood-pill" data-feeling="Jealous">Jealous</div>
+            <div class="mood-pill" data-feeling="Joy">Joy</div>
+            <div class="mood-pill" data-feeling="Lonely">Lonely</div>
+            <div class="mood-pill" data-feeling="Lost">Lost</div>
+            <div class="mood-pill" data-feeling="Loving">Loving</div>
+            <div class="mood-pill" data-feeling="Miserable">Miserable</div>
+            <div class="mood-pill" data-feeling="Motivated">Motivated</div>
+            <div class="mood-pill" data-feeling="Nervous">Nervous</div>
+            <div class="mood-pill" data-feeling="Overwhelmed">Overwhelmed</div>
+            <div class="mood-pill" data-feeling="Peaceful">Peaceful</div>
+            <div class="mood-pill" data-feeling="Proud">Proud</div>
+            <div class="mood-pill" data-feeling="Relieved">Relieved</div>
+            <div class="mood-pill" data-feeling="Resentful">Resentful</div>
+            <div class="mood-pill" data-feeling="Sad">Sad</div>
+            <div class="mood-pill" data-feeling="Scared">Scared</div>
+            <div class="mood-pill" data-feeling="Secure">Secure</div>
+            <div class="mood-pill" data-feeling="Sentimental">Sentimental</div>
+            <div class="mood-pill" data-feeling="Stressed">Stressed</div>
+            <div class="mood-pill" data-feeling="Surprised">Surprised</div>
+            <div class="mood-pill" data-feeling="Thankful">Thankful</div>
+            <div class="mood-pill" data-feeling="Tired">Tired</div>
+            <div class="mood-pill" data-feeling="Uncomfortable">Uncomfortable</div>
+            <div class="mood-pill" data-feeling="Worried">Worried</div>
+          </div>
+
+          <!-- Journal, history, breathing as 3 soft cards -->
+          <div class="grid-cards mt-3">
+            <!-- Daily Journal -->
+            <div class="card-soft">
+              <h3 class="heading-md"><span>📔</span> Daily Journal</h3>
+              <input type="date" id="journalDate" class="date-picker mt-1" />
+              <div class="notes-container mt-1">
+                <textarea id="notes" placeholder="Write about your day, thoughts, or anything you'd like to reflect on..."></textarea>
+                <button class="btn btn-solid btn-sm mt-1" id="saveJournal">
+                  <span>💾</span> Save Journal Entry
+                </button>
+              </div>
+            </div>
+
+            <!-- Mood History -->
+            <div class="card-soft">
+              <h3 class="heading-md"><span>📊</span> Recent Mood History</h3>
+              <div class="mood-history-container mt-1" id="moodHistory"></div>
+              <button class="btn btn-outline btn-sm mt-1" id="clearHistory">
+                <span>🗑️</span> Clear History
+              </button>
+            </div>
+
+            <!-- Breathing Exercise -->
+            <div class="card-soft">
+              <h3 class="heading-md"><span>🌬️</span> Breathing Exercise</h3>
+              <div class="breathing-exercise mt-1">
+                <div class="breathing-circle" id="breathingCircle">
+                  Breathe In
+                </div>
+                <div class="breathing-controls mt-1">
+                  <button class="btn btn-outline btn-sm" id="startBreathing">Start</button>
+                  <button class="btn btn-outline btn-sm" id="stopBreathing">Stop</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- RIGHT: Chat & Insights -->
+        <section class="card">
+          <h2 class="heading-md">Chat &amp; Insights</h2>
+
+          <!-- Mood stats -->
+          <div class="card-soft mt-1">
+            <h3 class="heading-md"><span>📈</span> Your Mood Insights</h3>
+            <div class="stats-container mt-1">
+              <div class="stat-box">
+                <div class="stat-value" id="totalEntries">0</div>
+                <div class="stat-label">Total Entries</div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-value" id="avgMoods">0</div>
+                <div class="stat-label">Avg. Moods/Day</div>
+              </div>
+            </div>
+
+            <h3 class="heading-md mt-2">Your Top Moods</h3>
+            <div class="top-moods mt-1" id="topMoods"></div>
+          </div>
+
+          <!-- Chat window -->
+          <h3 class="heading-md mt-2"><span>💬</span> Companion Chat</h3>
+          <div class="chat-window mt-1" id="chatWindow">
+            <div class="msg bot">
+              Hello! I'm here to support you. How are you feeling today?
+            </div>
+          </div>
+
+          <div class="input-row mt-1">
+            <textarea id="userInput" placeholder="Type your message here..."></textarea>
+            <button class="btn btn-solid btn-sm" id="sendBtn">
+              <span>✉️</span> Send
+            </button>
+          </div>
+
+          <!-- Recent selections -->
+          <div class="history mt-2">
+            <strong>Recent Selections:</strong>
+            <div id="recentSelections"></div>
+          </div>
+
+          <!-- Actions -->
+          <div class="action-buttons mt-2">
+            <button class="btn btn-outline btn-sm" id="exportData">
+              <span>📥</span> Export Data
+            </button>
+            <button class="btn btn-outline btn-sm" id="resetToday">
+              <span>🔄</span> Reset Today
+            </button>
+            <button class="btn btn-solid btn-sm" id="viewTips">
+              <span>💡</span> Mental Health Tips
+            </button>
+          </div>
+        </section>
+      </section>
+    </main>
+
+    <!-- Shared footer -->
+    <footer>
+      <div class="footer-links">
+        <a href="{% url 'exercises' %}">Exercises</a>
+        <a href="{% url 'lessons' %}">Lessons</a>
+        <a href="{% url 'mood' %}">Mood</a>
+        <a href="{% url 'more' %}">More</a>
+      </div>
+      <div>© 2025 AI Mental Health Chat Companion</div>
+    </footer>
+  </div>
+
+  <!-- All your existing JS logic (unchanged) -->
+  <script>
+    // DOM Elements
+    const moodPills = document.querySelectorAll('.mood-pill');
+    const selectedCount = document.getElementById('selectedCount');
+    const chatWindow = document.getElementById('chatWindow');
+    const userInput = document.getElementById('userInput');
+    const sendBtn = document.getElementById('sendBtn');
+    const recentSelections = document.getElementById('recentSelections');
+    const notes = document.getElementById('notes');
+    const moodHistory = document.getElementById('moodHistory');
+    const journalDate = document.getElementById('journalDate');
+    const breathingCircle = document.getElementById('breathingCircle');
+    const startBreathingBtn = document.getElementById('startBreathing');
+    const stopBreathingBtn = document.getElementById('stopBreathing');
+    const totalEntries = document.getElementById('totalEntries');
+    const avgMoods = document.getElementById('avgMoods');
+    const topMoods = document.getElementById('topMoods');
+    const saveJournalBtn = document.getElementById('saveJournal');
+    const clearHistoryBtn = document.getElementById('clearHistory');
+    const exportDataBtn = document.getElementById('exportData');
+    const resetTodayBtn = document.getElementById('resetToday');
+    const viewTipsBtn = document.getElementById('viewTips');
+
+    // State Management
+    let selectedMoods = new Set();
+    let moodHistoryData = [];
+    let journalEntries = [];
+    let breathingInterval = null;
+    let isBreathingActive = false;
+    let breathPhase = 'in';
+
+    // Initialize date picker with today's date
+    const today = new Date().toISOString().split('T')[0];
+    journalDate.value = today;
+
+    // Load data from localStorage
+    function loadFromStorage() {
+      const savedMoods = localStorage.getItem('selectedMoods');
+      const savedHistory = localStorage.getItem('moodHistory');
+      const savedJournal = localStorage.getItem('journalEntries');
+
+      if (savedMoods) {
+        selectedMoods = new Set(JSON.parse(savedMoods));
+        updateMoodPills();
+        updateSelectedCount();
+      }
+
+      if (savedHistory) {
+        moodHistoryData = JSON.parse(savedHistory);
+        updateMoodHistory();
+      }
+
+      if (savedJournal) {
+        journalEntries = JSON.parse(savedJournal);
+        loadJournalForDate(today);
+      }
+
+      updateStats();
+    }
+
+    // Save data to localStorage
+    function saveToStorage() {
+      localStorage.setItem('selectedMoods', JSON.stringify([...selectedMoods]));
+      localStorage.setItem('moodHistory', JSON.stringify(moodHistoryData));
+      localStorage.setItem('journalEntries', JSON.stringify(journalEntries));
+    }
+
+    // Update mood pills UI
+    function updateMoodPills() {
+      moodPills.forEach(pill => {
+        if (selectedMoods.has(pill.dataset.feeling)) {
+          pill.classList.add('selected');
+        } else {
+          pill.classList.remove('selected');
+        }
+      });
+    }
+
+    // Update selected count
+    function updateSelectedCount() {
+      selectedCount.textContent = `Selected: ${selectedMoods.size} feeling${selectedMoods.size !== 1 ? 's' : ''}`;
+      updateRecentSelections();
+    }
+
+    // Update recent selections
+    function updateRecentSelections() {
+      recentSelections.innerHTML = '';
+      const recent = [...selectedMoods].slice(-5);
+
+      recent.forEach(mood => {
+        const span = document.createElement('span');
+        span.textContent = mood;
+        span.classList.add('recent');
+        recentSelections.appendChild(span);
+      });
+
+      if (recent.length === 0) {
+        recentSelections.innerHTML = '<span style="color:#94a3b8;">No recent selections</span>';
+      }
+    }
+
+    // Add message to chat
+    function addMessage(message, isUser = false) {
+      const msgDiv = document.createElement('div');
+      msgDiv.classList.add('msg', isUser ? 'user' : 'bot');
+      msgDiv.textContent = message;
+      chatWindow.appendChild(msgDiv);
+      chatWindow.scrollTop = chatWindow.scrollHeight;
+    }
+
+    // Bot responses
+    function getBotResponse(userMessage) {
+      const lowercaseMsg = userMessage.toLowerCase();
+
+      if (lowercaseMsg.includes('hello') || lowercaseMsg.includes('hi')) {
+        return "Hello! How can I support you today?";
+      }
+
+      if (lowercaseMsg.includes('sad') || lowercaseMsg.includes('depressed') || lowercaseMsg.includes('down')) {
+        return "I'm sorry to hear you're feeling down. Remember that feelings are temporary, and it's okay to not be okay. Would you like to try a breathing exercise?";
+      }
+
+      if (lowercaseMsg.includes('anxious') || lowercaseMsg.includes('nervous') || lowercaseMsg.includes('stressed')) {
+        return "Anxiety can be overwhelming. Try focusing on your breath for a moment. I can guide you through a breathing exercise if you'd like.";
+      }
+
+      if (lowercaseMsg.includes('happy') || lowercaseMsg.includes('good') || lowercaseMsg.includes('great')) {
+        return "That's wonderful to hear! Celebrating positive moments is important. Consider writing about what made you feel good today.";
+      }
+
+      if (lowercaseMsg.includes('thank')) {
+        return "You're welcome! Remember, I'm here whenever you need support.";
+      }
+
+      const responses = [
+        "Thanks for sharing. How has this been affecting your day?",
+        "I appreciate you opening up about this. Would you like to explore this feeling more?",
+        "That sounds challenging. Remember to be gentle with yourself.",
+        "Your feelings are valid. Is there anything specific that triggered this?",
+        "I hear you. Sometimes just acknowledging our feelings can help us process them."
+      ];
+
+      return responses[Math.floor(Math.random() * responses.length)];
+    }
+
+    // Update mood history
+    function updateMoodHistory() {
+      moodHistory.innerHTML = '';
+
+      if (moodHistoryData.length === 0) {
+        moodHistory.innerHTML = '<div style="color:#94a3b8; text-align:center; padding:20px;">No mood history yet</div>';
+        return;
+      }
+
+      const recentHistory = moodHistoryData.slice(-5).reverse();
+
+      recentHistory.forEach(entry => {
+        const item = document.createElement('div');
+        item.className = 'mood-history-item';
+
+        const date = document.createElement('div');
+        date.className = 'mood-date';
+        date.textContent = entry.date;
+
+        const moods = document.createElement('div');
+        moods.className = 'mood-list';
+
+        entry.moods.forEach(mood => {
+          const tag = document.createElement('span');
+          tag.className = 'mood-tag';
+          tag.textContent = mood;
+          moods.appendChild(tag);
+        });
+
+        item.appendChild(date);
+        item.appendChild(moods);
+        moodHistory.appendChild(item);
+      });
+    }
+
+    // Save current mood
+    function saveCurrentMood() {
+      if (selectedMoods.size === 0) return;
+
+      const todayStr = new Date().toLocaleDateString('en-US', {
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric'
+      });
+
+      const existingIndex = moodHistoryData.findIndex(entry => entry.date === todayStr);
+
+      if (existingIndex >= 0) {
+        moodHistoryData[existingIndex].moods = [...selectedMoods];
+      } else {
+        moodHistoryData.push({
+          date: todayStr,
+          moods: [...selectedMoods]
+        });
+      }
+
+      if (moodHistoryData.length > 30) {
+        moodHistoryData = moodHistoryData.slice(-30);
+      }
+
+      updateMoodHistory();
+      updateStats();
+      saveToStorage();
+    }
+
+    // Update statistics
+    function updateStats() {
+      totalEntries.textContent = moodHistoryData.length;
+
+      if (moodHistoryData.length > 0) {
+        const totalMoods = moodHistoryData.reduce((sum, entry) => sum + entry.moods.length, 0);
+        const avg = (totalMoods / moodHistoryData.length).toFixed(1);
+        avgMoods.textContent = avg;
+      } else {
+        avgMoods.textContent = '0';
+      }
+
+      const moodFrequency = {};
+      moodHistoryData.forEach(entry => {
+        entry.moods.forEach(mood => {
+          moodFrequency[mood] = (moodFrequency[mood] || 0) + 1;
+        });
+      });
+
+      const sortedMoods = Object.entries(moodFrequency)
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 5);
+
+      topMoods.innerHTML = '';
+
+      if (sortedMoods.length === 0) {
+        topMoods.innerHTML = '<span style="color:#94a3b8;">No data yet</span>';
+        return;
+      }
+
+      sortedMoods.forEach(([mood, count]) => {
+        const moodEl = document.createElement('div');
+        moodEl.className = 'top-mood';
+        moodEl.textContent = `${mood} (${count})`;
+        topMoods.appendChild(moodEl);
+      });
+    }
+
+    // Load journal for selected date
+    function loadJournalForDate(date) {
+      const entry = journalEntries.find(e => e.date === date);
+      notes.value = entry ? entry.text : '';
+    }
+
+    // Breathing exercise
+    function startBreathingExercise() {
+      if (isBreathingActive) return;
+
+      isBreathingActive = true;
+      let count = 0;
+      breathPhase = 'in';
+
+      breathingCircle.textContent = 'Breathe In';
+      breathingCircle.style.background = 'linear-gradient(135deg, #38bdf8, #a5b4fc)';
+
+      breathingInterval = setInterval(() => {
+        count++;
+
+        if (breathPhase === 'in') {
+          if (count >= 4) {
+            breathPhase = 'hold';
+            count = 0;
+            breathingCircle.textContent = 'Hold';
+            breathingCircle.style.background = 'linear-gradient(135deg, #a5b4fc, #c084fc)';
+          }
+        } else if (breathPhase === 'hold') {
+          if (count >= 4) {
+            breathPhase = 'out';
+            count = 0;
+            breathingCircle.textContent = 'Breathe Out';
+            breathingCircle.style.background = 'linear-gradient(135deg, #c084fc, #f472b6)';
+          }
+        } else if (breathPhase === 'out') {
+          if (count >= 6) {
+            breathPhase = 'in';
+            count = 0;
+            breathingCircle.textContent = 'Breathe In';
+            breathingCircle.style.background = 'linear-gradient(135deg, #38bdf8, #a5b4fc)';
+          }
+        }
+      }, 1000);
+    }
+
+    function stopBreathingExercise() {
+      if (!isBreathingActive) return;
+
+      clearInterval(breathingInterval);
+      isBreathingActive = false;
+      breathingCircle.textContent = 'Breathe In';
+      breathingCircle.style.background = 'linear-gradient(135deg, #38bdf8, #a5b4fc)';
+    }
+
+    // Export data as JSON
+    function exportData() {
+      const data = {
+        moodHistory: moodHistoryData,
+        journalEntries: journalEntries,
+        exportDate: new Date().toISOString()
+      };
+
+      const dataStr = JSON.stringify(data, null, 2);
+      const dataUri = 'data:application/json;charset=utf-8,' + encodeURIComponent(dataStr);
+
+      const exportFileDefaultName = `mental-health-data-${today}.json`;
+
+      const linkElement = document.createElement('a');
+      linkElement.setAttribute('href', dataUri);
+      linkElement.setAttribute('download', exportFileDefaultName);
+      linkElement.click();
+
+      addMessage("Your data has been exported successfully!");
+    }
+
+    // Show mental health tips
+    function showMentalHealthTips() {
+      const tips = [
+        "Practice mindfulness for 5 minutes each day",
+        "Maintain a regular sleep schedule",
+        "Stay connected with friends and family",
+        "Engage in physical activity you enjoy",
+        "Limit screen time before bed",
+        "Practice gratitude by noting 3 things you're thankful for each day",
+        "Don't hesitate to seek professional help if needed",
+        "Be patient and compassionate with yourself"
+      ];
+
+      addMessage("Here are some mental health tips:");
+
+      tips.forEach(tip => {
+        addMessage(`• ${tip}`);
+      });
+    }
+
+    // Event Listeners
+    moodPills.forEach(pill => {
+      pill.addEventListener('click', () => {
+        const feeling = pill.dataset.feeling;
+
+        if (selectedMoods.has(feeling)) {
+          selectedMoods.delete(feeling);
+        } else {
+          selectedMoods.add(feeling);
+        }
+
+        pill.classList.toggle('selected');
+        updateSelectedCount();
+        saveToStorage();
+        saveCurrentMood();
+      });
+    });
+
+    sendBtn.addEventListener('click', () => {
+      const message = userInput.value.trim();
+      if (!message) return;
+
+      addMessage(message, true);
+      userInput.value = '';
+
+      setTimeout(() => {
+        const response = getBotResponse(message);
+        addMessage(response);
+      }, 800);
+    });
+
+    userInput.addEventListener('keypress', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        sendBtn.click();
+      }
+    });
+
+    journalDate.addEventListener('change', () => {
+      loadJournalForDate(journalDate.value);
+    });
+
+    saveJournalBtn.addEventListener('click', () => {
+      const date = journalDate.value;
+      const text = notes.value.trim();
+
+      if (!text) {
+        addMessage("Journal entry is empty. Write something before saving.");
+        return;
+      }
+
+      const existingIndex = journalEntries.findIndex(e => e.date === date);
+
+      if (existingIndex >= 0) {
+        journalEntries[existingIndex].text = text;
+      } else {
+        journalEntries.push({
+          date: date,
+          text: text,
+          created: new Date().toISOString()
+        });
+      }
+
+      saveToStorage();
+      addMessage("Journal entry saved successfully!");
+    });
+
+    startBreathingBtn.addEventListener('click', startBreathingExercise);
+    stopBreathingBtn.addEventListener('click', stopBreathingExercise);
+
+    clearHistoryBtn.addEventListener('click', () => {
+      if (confirm("Are you sure you want to clear all mood history? This cannot be undone.")) {
+        moodHistoryData = [];
+        updateMoodHistory();
+        updateStats();
+        saveToStorage();
+        addMessage("Mood history cleared.");
+      }
+    });
+
+    exportDataBtn.addEventListener('click', exportData);
+
+    resetTodayBtn.addEventListener('click', () => {
+      if (confirm("Reset today's mood selections?")) {
+        selectedMoods.clear();
+        updateMoodPills();
+        updateSelectedCount();
+        saveToStorage();
+        addMessage("Today's mood selections have been reset.");
+      }
+    });
+
+    viewTipsBtn.addEventListener('click', showMentalHealthTips);
+
+    // Initialize
+    loadFromStorage();
+    updateRecentSelections();
+
+    // Auto-save notes periodically
+    setInterval(() => {
+      if (notes.value.trim()) {
+        const date = journalDate.value;
+        const text = notes.value.trim();
+
+        const existingIndex = journalEntries.findIndex(e => e.date === date);
+
+        if (existingIndex >= 0) {
+          journalEntries[existingIndex].text = text;
+        } else {
+          journalEntries.push({
+            date: date,
+            text: text,
+            created: new Date().toISOString()
+          });
+        }
+
+        saveToStorage();
+      }
+    }, 30000);
+  </script>
+</body>
+</html>

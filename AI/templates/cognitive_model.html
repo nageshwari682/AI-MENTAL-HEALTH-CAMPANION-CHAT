@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Cognitive Model – Map Beliefs to Outcomes</title>
+  <link rel="icon" type="image/svg+xml" href="{% static 'favicon-default.svg' %}" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="{% static 'css/cognitive_model.css' %}">
+</head>
+<body>
+  <div class="wrap">
+    <div class="header">
+      <a href="{% url 'exercises' %}" class="back">← Back to Exercises</a>
+      <div>
+        <h1>Cognitive Model</h1>
+        <p class="lead">Map your beliefs to outcomes and understand the connection between thoughts, emotions, and actions.</p>
+      </div>
+    </div>
+
+    <!-- Interactive Cognitive Model Diagram -->
+    <div class="diagram-container">
+      <div class="diagram">
+        <div class="model-flow">
+          <!-- Trigger -->
+          <div class="stage stage-trigger">
+            <div class="icon">🔔</div>
+            <h3>Trigger</h3>
+            <p>Situation or event</p>
+          </div>
+          
+          <div class="arrow">→</div>
+
+          <!-- Belief -->
+          <div class="stage stage-belief">
+            <div class="icon">💭</div>
+            <h3>Belief</h3>
+            <p>What you believe</p>
+          </div>
+          
+          <div class="arrow">→</div>
+
+          <!-- Automatic Thought -->
+          <div class="stage stage-thought">
+            <div class="icon">💡</div>
+            <h3>Auto Thought</h3>
+            <p>Spontaneous reaction</p>
+          </div>
+          
+          <div class="arrow">↓</div>
+
+          <!-- Emotion -->
+          <div class="stage stage-emotion">
+            <div class="icon">😟</div>
+            <h3>Emotion</h3>
+            <p>Feeling response</p>
+          </div>
+          
+          <div class="arrow">↓</div>
+
+          <!-- Behavior -->
+          <div class="stage stage-behavior">
+            <div class="icon">🎯</div>
+            <h3>Behavior</h3>
+            <p>Action taken</p>
+          </div>
+          
+          <div class="arrow">↓</div>
+
+          <!-- Outcome -->
+          <div class="stage stage-outcome">
+            <div class="icon">🎪</div>
+            <h3>Outcome</h3>
+            <p>Result/consequence</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid">
+      <!-- Main Content -->
+      <div>
+        <!-- Understanding the Model -->
+        <div class="card section">
+          <h3><i class="fas fa-brain"></i> The Cognitive Model</h3>
+          <p class="note">Our thoughts, emotions, and behaviors are interconnected. By understanding this relationship, we can identify where to make changes.</p>
+          
+          <div class="model-explanation">
+            <div class="step">
+              <span class="step-num">1</span>
+              <div>
+                <strong>Trigger:</strong> An event or situation occurs (internal or external).
+              </div>
+            </div>
+            <div class="step">
+              <span class="step-num">2</span>
+              <div>
+                <strong>Belief Activated:</strong> Your core beliefs related to the situation are triggered.
+              </div>
+            </div>
+            <div class="step">
+              <span class="step-num">3</span>
+              <div>
+                <strong>Automatic Thought:</strong> A spontaneous thought pops into your mind based on the belief.
+              </div>
+            </div>
+            <div class="step">
+              <span class="step-num">4</span>
+              <div>
+                <strong>Emotion:</strong> Your thought triggers an emotional response.
+              </div>
+            </div>
+            <div class="step">
+              <span class="step-num">5</span>
+              <div>
+                <strong>Behavior:</strong> The emotion influences how you act or respond.
+              </div>
+            </div>
+            <div class="step">
+              <span class="step-num">6</span>
+              <div>
+                <strong>Outcome:</strong> Your behavior leads to real-world consequences, which may reinforce the original belief.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Interactive Mapper -->
+        <div class="card section">
+          <h3><i class="fas fa-map"></i> Map Your Cognitive Chain</h3>
+          <p class="note">Fill in each step to understand your cognitive chain and identify intervention points.</p>
+          
+          <div class="mapper-form">
+            <div class="form-group">
+              <label for="mapTrigger">
+                <span class="stage-label trigger-label">Trigger</span>
+                What happened?
+              </label>
+              <input type="text" id="mapTrigger" class="form-control" placeholder="e.g., My boss gave me critical feedback...">
+            </div>
+
+            <div class="form-group">
+              <label for="mapBelief">
+                <span class="stage-label belief-label">Belief</span>
+                What core belief is activated?
+              </label>
+              <input type="text" id="mapBelief" class="form-control" placeholder="e.g., I'm not good at my job...">
+            </div>
+
+            <div class="form-group">
+              <label for="mapThought">
+                <span class="stage-label thought-label">Auto Thought</span>
+                What thought pops up?
+              </label>
+              <input type="text" id="mapThought" class="form-control" placeholder="e.g., I'm going to get fired...">
+            </div>
+
+            <div class="form-group">
+              <label for="mapEmotion">
+                <span class="stage-label emotion-label">Emotion</span>
+                What do you feel? (0-10 intensity)
+              </label>
+              <div class="emotion-input">
+                <input type="text" id="mapEmotion" class="form-control" placeholder="e.g., Anxiety">
+                <input type="range" id="mapIntensity" class="emotion-slider" min="0" max="10" value="5">
+                <span class="intensity-value">5</span>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="mapBehavior">
+                <span class="stage-label behavior-label">Behavior</span>
+                What did you do?
+              </label>
+              <input type="text" id="mapBehavior" class="form-control" placeholder="e.g., Called in sick, avoided the boss...">
+            </div>
+
+            <div class="form-group">
+              <label for="mapOutcome">
+                <span class="stage-label outcome-label">Outcome</span>
+                What was the result?
+              </label>
+              <input type="text" id="mapOutcome" class="form-control" placeholder="e.g., Fell behind on work, increased anxiety...">
+            </div>
+
+            <div class="controls">
+              <button class="btn btn-primary" onclick="mapCognitiveChain()"><i class="fas fa-chart-line"></i> Visualize Chain</button>
+              <button class="btn btn-secondary" onclick="clearMapper()">Clear</button>
+            </div>
+
+            <div id="chainAnalysis"></div>
+          </div>
+        </div>
+
+        <!-- Intervention Points -->
+        <div class="card section">
+          <h3><i class="fas fa-tools"></i> Where to Intervene</h3>
+          <p class="note">You can interrupt the chain at multiple points to create better outcomes:</p>
+          
+          <div class="intervention-grid">
+            <div class="intervention-card">
+              <div class="intervention-icon challenge-belief">
+                <i class="fas fa-check-circle"></i>
+              </div>
+              <h4>Challenge the Belief</h4>
+              <p>Question the core belief. Is it always true? What evidence contradicts it?</p>
+            </div>
+
+            <div class="intervention-card">
+              <div class="intervention-icon reframe-thought">
+                <i class="fas fa-lightbulb"></i>
+              </div>
+              <h4>Reframe the Thought</h4>
+              <p>Replace the automatic thought with a more balanced, realistic one.</p>
+            </div>
+
+            <div class="intervention-card">
+              <div class="intervention-icon regulate-emotion">
+                <i class="fas fa-spa"></i>
+              </div>
+              <h4>Regulate Emotion</h4>
+              <p>Use breathing, grounding, or mindfulness to manage intense emotions.</p>
+            </div>
+
+            <div class="intervention-card">
+              <div class="intervention-icon change-behavior">
+                <i class="fas fa-person-hiking"></i>
+              </div>
+              <h4>Change Behavior</h4>
+              <p>Take a different action aligned with your values, not your fears.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Real-World Example -->
+        <div class="card section">
+          <h3><i class="fas fa-book"></i> Example: Social Anxiety</h3>
+          
+          <div class="example-chain">
+            <div class="example-item">
+              <span class="example-stage">Trigger:</span>
+              <span class="example-content">Invited to a party with people I don't know well</span>
+            </div>
+            <div class="example-arrow">→</div>
+            
+            <div class="example-item">
+              <span class="example-stage">Belief:</span>
+              <span class="example-content">"I'll say something stupid and people will judge me"</span>
+            </div>
+            <div class="example-arrow">→</div>
+            
+            <div class="example-item">
+              <span class="example-stage">Auto Thought:</span>
+              <span class="example-content">"Everyone will think I'm boring/awkward"</span>
+            </div>
+            <div class="example-arrow">↓</div>
+            
+            <div class="example-item">
+              <span class="example-stage">Emotion:</span>
+              <span class="example-content">Anxiety (9/10), embarrassment</span>
+            </div>
+            <div class="example-arrow">↓</div>
+            
+            <div class="example-item">
+              <span class="example-stage">Behavior:</span>
+              <span class="example-content">Stay home or hide in corner, don't talk to anyone</span>
+            </div>
+            <div class="example-arrow">↓</div>
+            
+            <div class="example-item">
+              <span class="example-stage">Outcome:</span>
+              <span class="example-content">Missed connection, reinforced belief "I can't do social situations"</span>
+            </div>
+
+            <div class="intervention-suggested">
+              <h4>✨ How to Intervene:</h4>
+              <ul>
+                <li>Challenge: "Have people actually judged me? What's the evidence?"</li>
+                <li>Reframe: "I can have meaningful conversations. I'll focus on listening."</li>
+                <li>Regulate: "I'll do deep breathing before arriving."</li>
+                <li>Behavior: "I'll go to the party and talk to at least one person."</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sidebar -->
+      <aside>
+        <div class="card">
+          <h3>💡 Key Insight</h3>
+          <p class="note">You can't always control the trigger, but you CAN change your response at any point in the chain.</p>
+        </div>
+
+        <div class="card">
+          <h3>📊 CBT Foundation</h3>
+          <p class="note">This cognitive model is the foundation of Cognitive Behavioral Therapy (CBT), one of the most effective therapeutic approaches.</p>
+        </div>
+
+        <div class="card">
+          <h3>🎯 Practice Steps</h3>
+          <ul class="list">
+            <li class="item">1. Identify a recent situation that bothered you</li>
+            <li class="item">2. Map each stage using the interactive form</li>
+            <li class="item">3. Identify your intervention point</li>
+            <li class="item">4. Try the intervention and note the outcome</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <h3>🔄 The Feedback Loop</h3>
+          <p class="note">Outcomes often reinforce beliefs, creating cycles. Breaking one link in the chain breaks the cycle.</p>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    function mapCognitiveChain() {
+      const trigger = document.getElementById('mapTrigger').value.trim();
+      const belief = document.getElementById('mapBelief').value.trim();
+      const thought = document.getElementById('mapThought').value.trim();
+      const emotion = document.getElementById('mapEmotion').value.trim();
+      const intensity = document.getElementById('mapIntensity').value;
+      const behavior = document.getElementById('mapBehavior').value.trim();
+      const outcome = document.getElementById('mapOutcome').value.trim();
+
+      if (!trigger || !belief || !thought || !emotion || !behavior || !outcome) {
+        showChainAnalysis('Please fill in all fields to visualize your cognitive chain.');
+        return;
+      }
+
+      let html = `
+        <div class="chain-result">
+          <h4>Your Cognitive Chain:</h4>
+          <div class="chain-flow">
+            <div class="chain-box">
+              <span class="chain-label">Trigger</span>
+              <p>${escapeHtml(trigger)}</p>
+            </div>
+            <div class="chain-arrow">→</div>
+            <div class="chain-box">
+              <span class="chain-label">Belief</span>
+              <p>${escapeHtml(belief)}</p>
+            </div>
+            <div class="chain-arrow">→</div>
+            <div class="chain-box">
+              <span class="chain-label">Thought</span>
+              <p>${escapeHtml(thought)}</p>
+            </div>
+            <div class="chain-arrow">↓</div>
+            <div class="chain-box emotion-intensity">
+              <span class="chain-label">Emotion (${intensity}/10)</span>
+              <p>${escapeHtml(emotion)}</p>
+              <div class="intensity-bar">
+                <div class="intensity-fill" style="width: ${intensity * 10}%"></div>
+              </div>
+            </div>
+            <div class="chain-arrow">↓</div>
+            <div class="chain-box">
+              <span class="chain-label">Behavior</span>
+              <p>${escapeHtml(behavior)}</p>
+            </div>
+            <div class="chain-arrow">↓</div>
+            <div class="chain-box outcome-box">
+              <span class="chain-label">Outcome</span>
+              <p>${escapeHtml(outcome)}</p>
+            </div>
+          </div>
+          
+          <div class="intervention-insights">
+            <h4>💡 Intervention Points:</h4>
+            <ul>
+              <li><strong>Early in chain:</strong> Challenge the belief or reframe the thought for maximum impact</li>
+              <li><strong>Mid-chain:</strong> Use emotion regulation techniques to reduce intensity (${intensity}/10)</li>
+              <li><strong>Late in chain:</strong> Change your behavior despite the emotion to break the cycle</li>
+            </ul>
+          </div>
+        </div>
+      `;
+
+      showChainAnalysis(html);
+    }
+
+    function showChainAnalysis(html) {
+      document.getElementById('chainAnalysis').innerHTML = html;
+      document.getElementById('chainAnalysis').style.display = 'block';
+      setTimeout(() => {
+        document.getElementById('chainAnalysis').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }, 100);
+    }
+
+    function clearMapper() {
+      document.getElementById('mapTrigger').value = '';
+      document.getElementById('mapBelief').value = '';
+      document.getElementById('mapThought').value = '';
+      document.getElementById('mapEmotion').value = '';
+      document.getElementById('mapIntensity').value = '5';
+      document.getElementById('mapBehavior').value = '';
+      document.getElementById('mapOutcome').value = '';
+      document.getElementById('chainAnalysis').innerHTML = '';
+      updateIntensityValue();
+    }
+
+    function updateIntensityValue() {
+      const value = document.getElementById('mapIntensity').value;
+      document.querySelector('.intensity-value').textContent = value;
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    // Update intensity display
+    document.getElementById('mapIntensity').addEventListener('input', updateIntensityValue);
+  </script>
+</body>
+</html>

@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Challenge negative thought patterns with evidence and cognitive techniques" />
+    <title>Challenge Thoughts - Cognitive Restructuring</title>
+    <link rel="icon" type="image/svg+xml" href="{% static 'favicon-default.svg' %}" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* CSS Variables */
+        :root {
+            --primary: #6366f1;
+            --primary-hover: #4f46e5;
+            --success: #10b981;
+            --danger: #ef4444;
+            --bg: #f8fafc;
+            --card: #ffffff;
+            --text: #111827;
+            --text-muted: #6b7280;
+            --border: #e5e7eb;
+            --border-light: #f1f5f9;
+            --radius: 12px;
+            --radius-sm: 8px;
+            --shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s ease;
+        }
+
+        /* Global Styles */
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+        }
+
+        /* Container */
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 2rem 1.25rem;
+        }
+
+        /* Header */
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            gap: 1rem;
+        }
+
+        .page-header h1 {
+            margin: 0;
+            font-size: 1.75rem;
+            font-weight: 700;
+        }
+
+        /* Button Styles */
+        .btn {
+            padding: 0.5rem 1rem;
+            border-radius: var(--radius-sm);
+            border: none;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-hover);
+        }
+
+        .btn-secondary {
+            background-color: transparent;
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            background-color: var(--bg);
+        }
+
+        /* Card Component */
+        .card {
+            background-color: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+        }
+
+        /* Form Controls */
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group:last-child {
+            margin-bottom: 0;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: var(--text);
+            font-size: 0.95rem;
+        }
+
+        textarea,
+        input[type="text"],
+        input[type="email"],
+        input[type="number"],
+        select {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            font-family: inherit;
+            font-size: 1rem;
+            transition: var(--transition);
+            background-color: #fafbfc;
+        }
+
+        textarea:focus,
+        input:focus,
+        select:focus {
+            outline: none;
+            border-color: var(--primary);
+            background-color: white;
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 4rem;
+        }
+
+        /* Checkbox Grid */
+        .checkbox-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 0.75rem;
+            margin-top: 0.75rem;
+        }
+
+        .checkbox-label {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.75rem;
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            transition: var(--transition);
+            font-weight: 500;
+        }
+
+        .checkbox-label:hover {
+            background-color: var(--bg);
+            border-color: var(--primary);
+        }
+
+        input[type="checkbox"] {
+            width: 1.25rem;
+            height: 1.25rem;
+            cursor: pointer;
+            accent-color: var(--primary);
+        }
+
+        /* Layout Grid */
+        .layout-grid {
+            display: grid;
+            grid-template-columns: 1fr 320px;
+            gap: 1.5rem;
+        }
+
+        /* Section Title */
+        .section-title {
+            font-size: 0.95rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-muted);
+            margin-bottom: 1rem;
+        }
+
+        /* Sidebar */
+        aside {
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Recent Items List */
+        .items-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .items-list li {
+            padding: 0.75rem 0;
+            border-bottom: 1px solid var(--border);
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+
+        .items-list li:last-child {
+            border-bottom: none;
+        }
+
+        .empty-state {
+            text-align: center;
+            color: var(--text-muted);
+            padding: 1.5rem 0;
+            font-style: italic;
+        }
+
+        /* Action Buttons Container */
+        .actions {
+            display: flex;
+            gap: 0.75rem;
+            margin-top: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        /* Distortion Info Badge */
+        .badge {
+            display: inline-block;
+            background-color: #e0e7ff;
+            color: var(--primary);
+            padding: 0.25rem 0.75rem;
+            border-radius: 999px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        /* ============================================
+           RESPONSIVE DESIGN - Mobile First Approach
+           ============================================ */
+
+        /* Extra Large Screens (1400px and above) */
+        @media (min-width: 1400px) {
+            .container {
+                padding: 3rem 2rem;
+            }
+
+            .layout-grid {
+                grid-template-columns: 1.2fr 350px;
+                gap: 2rem;
+            }
+
+            .page-header h1 {
+                font-size: 2rem;
+            }
+
+            textarea,
+            input[type="text"],
+            input[type="email"],
+            input[type="number"],
+            select {
+                padding: 0.875rem;
+                font-size: 1.05rem;
+            }
+        }
+
+        /* Large Screens (1024px to 1399px) */
+        @media (max-width: 1399px) and (min-width: 1024px) {
+            .container {
+                padding: 2.5rem 2rem;
+            }
+
+            .layout-grid {
+                grid-template-columns: 1fr 300px;
+                gap: 1.75rem;
+            }
+        }
+
+        /* Medium Screens (768px to 1023px) - Tablet */
+        @media (max-width: 1023px) {
+            .container {
+                padding: 1.75rem 1.5rem;
+            }
+
+            .page-header {
+                margin-bottom: 1.5rem;
+            }
+
+            .page-header h1 {
+                font-size: 1.6rem;
+            }
+
+            .layout-grid {
+                grid-template-columns: 1fr;
+                gap: 1.25rem;
+            }
+
+            .card {
+                padding: 1.25rem;
+            }
+
+            .checkbox-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 0.6rem;
+            }
+
+            .form-group {
+                margin-bottom: 1.25rem;
+            }
+
+            textarea,
+            input[type="text"],
+            input[type="email"],
+            input[type="number"],
+            select {
+                padding: 0.7rem;
+            }
+
+            label {
+                margin-bottom: 0.4rem;
+                font-size: 0.9rem;
+            }
+
+            .actions {
+                gap: 0.5rem;
+            }
+
+            .btn {
+                padding: 0.6rem 1rem;
+                font-size: 0.95rem;
+            }
+
+            aside {
+                order: -1;
+            }
+        }
+
+        /* Small Screens (480px to 767px) - Mobile */
+        @media (max-width: 767px) {
+            :root {
+                --radius: 10px;
+                --radius-sm: 6px;
+            }
+
+            .container {
+                padding: 1.25rem 1rem;
+                margin: 0;
+            }
+
+            .page-header {
+                flex-direction: column;
+                align-items: flex-start;
+                margin-bottom: 1.25rem;
+                gap: 0.75rem;
+            }
+
+            .page-header h1 {
+                font-size: 1.35rem;
+                font-weight: 600;
+            }
+
+            .page-header p {
+                font-size: 0.85rem !important;
+            }
+
+            .btn-secondary {
+                align-self: flex-start;
+                width: auto;
+            }
+
+            .layout-grid {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+
+            .card {
+                padding: 1rem;
+                border-radius: var(--radius-sm);
+            }
+
+            .form-group {
+                margin-bottom: 1rem;
+            }
+
+            label {
+                margin-bottom: 0.35rem;
+                font-size: 0.85rem;
+                font-weight: 600;
+            }
+
+            small {
+                font-size: 0.75rem !important;
+            }
+
+            textarea,
+            input[type="text"],
+            input[type="email"],
+            input[type="number"],
+            select {
+                width: 100%;
+                padding: 0.65rem;
+                font-size: 1rem;
+                border-radius: var(--radius-sm);
+            }
+
+            textarea {
+                min-height: 3.5rem;
+            }
+
+            .checkbox-grid {
+                grid-template-columns: 1fr;
+                gap: 0.5rem;
+            }
+
+            .checkbox-label {
+                padding: 0.65rem;
+                font-size: 0.9rem;
+            }
+
+            input[type="checkbox"] {
+                width: 1.1rem;
+                height: 1.1rem;
+            }
+
+            .actions {
+                flex-direction: column;
+                gap: 0.5rem;
+                margin-top: 1rem;
+            }
+
+            .btn {
+                width: 100%;
+                padding: 0.65rem 1rem;
+                font-size: 0.95rem;
+                justify-content: center;
+            }
+
+            .section-title {
+                font-size: 0.85rem;
+                margin-bottom: 0.75rem;
+            }
+
+            .items-list li {
+                padding: 0.6rem 0;
+                font-size: 0.85rem;
+            }
+
+            .empty-state {
+                padding: 1rem 0;
+                font-size: 0.85rem;
+            }
+        }
+
+        /* Extra Small Screens (Below 480px) */
+        @media (max-width: 479px) {
+            :root {
+                --radius: 8px;
+                --radius-sm: 6px;
+                --shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+            }
+
+            body {
+                font-size: 15px;
+            }
+
+            .container {
+                padding: 1rem 0.75rem;
+            }
+
+            .page-header {
+                flex-direction: column;
+                align-items: stretch;
+                margin-bottom: 1rem;
+                gap: 0.75rem;
+            }
+
+            .page-header h1 {
+                font-size: 1.25rem;
+                font-weight: 700;
+                line-height: 1.3;
+            }
+
+            .page-header p {
+                display: none;
+            }
+
+            .btn-secondary {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .card {
+                padding: 0.875rem;
+                border-radius: var(--radius-sm);
+            }
+
+            .form-group {
+                margin-bottom: 0.875rem;
+            }
+
+            label {
+                margin-bottom: 0.3rem;
+                font-size: 0.8rem;
+                font-weight: 700;
+            }
+
+            small {
+                font-size: 0.7rem !important;
+                display: none;
+            }
+
+            textarea,
+            input[type="text"],
+            input[type="email"],
+            input[type="number"],
+            select {
+                padding: 0.6rem;
+                font-size: 16px;
+                border-radius: var(--radius-sm);
+            }
+
+            textarea {
+                min-height: 3rem;
+            }
+
+            .checkbox-grid {
+                grid-template-columns: 1fr;
+                gap: 0.4rem;
+            }
+
+            .checkbox-label {
+                padding: 0.6rem;
+                font-size: 0.85rem;
+                border-radius: var(--radius-sm);
+            }
+
+            input[type="checkbox"] {
+                width: 1rem;
+                height: 1rem;
+            }
+
+            .actions {
+                flex-direction: column;
+                gap: 0.5rem;
+                margin-top: 0.875rem;
+            }
+
+            .btn {
+                width: 100%;
+                padding: 0.6rem;
+                font-size: 0.9rem;
+                justify-content: center;
+                border-radius: var(--radius-sm);
+            }
+
+            .btn i {
+                display: none;
+            }
+
+            .btn-primary {
+                font-weight: 700;
+            }
+
+            .section-title {
+                font-size: 0.8rem;
+                margin-bottom: 0.6rem;
+            }
+
+            .items-list li {
+                padding: 0.5rem 0;
+                font-size: 0.8rem;
+            }
+
+            .empty-state {
+                padding: 0.75rem 0;
+                font-size: 0.8rem;
+            }
+        }
+
+        /* Landscape Mode Adjustments */
+        @media (max-width: 900px) and (orientation: landscape) {
+            .container {
+                padding: 1rem 1.25rem;
+            }
+
+            .page-header h1 {
+                font-size: 1.4rem;
+            }
+
+            .form-group {
+                margin-bottom: 0.8rem;
+            }
+
+            textarea {
+                min-height: 2.5rem;
+            }
+
+            .actions {
+                margin-top: 1rem;
+            }
+        }
+
+        /* Print Styles */
+        @media print {
+            body {
+                background-color: white;
+            }
+
+            .btn,
+            .actions {
+                display: none;
+            }
+
+            .card {
+                page-break-inside: avoid;
+                border: 1px solid #ccc;
+            }
+
+            .page-header {
+                page-break-after: avoid;
+            }
+        }
+
+        /* High Contrast Mode Support */
+        @media (prefers-contrast: more) {
+            :root {
+                --border: #333;
+                --border-light: #ccc;
+                --text-muted: #555;
+            }
+
+            .card {
+                border-width: 2px;
+            }
+
+            .btn {
+                border: 2px solid transparent;
+            }
+        }
+
+        /* Dark Mode Support */
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --bg: #0f172a;
+                --card: #1e293b;
+                --text: #f1f5f9;
+                --text-muted: #cbd5e1;
+                --border: #334155;
+                --border-light: #475569;
+            }
+
+            body {
+                background-color: var(--bg);
+            }
+
+            textarea,
+            input[type="text"],
+            input[type="email"],
+            input[type="number"],
+            select {
+                background-color: #1e293b;
+                color: var(--text);
+                border-color: var(--border);
+            }
+
+            textarea:focus,
+            input:focus,
+            select:focus {
+                background-color: #334155;
+                box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+            }
+        }
+    </style>
+</head>
+<body>
+    <main class="container">
+        <!-- Page Header -->
+        <header class="page-header">
+            <div>
+                <h1>Challenge Thoughts</h1>
+                <p style="margin: 0.5rem 0 0 0; color: var(--text-muted); font-size: 0.95rem;">
+                    Identify and challenge cognitive distortions with evidence-based reasoning
+                </p>
+            </div>
+            <button class="btn btn-secondary" onclick="history.back()">
+                <i class="fas fa-arrow-left"></i> Back
+            </button>
+        </header>
+
+        <!-- Main Content Grid -->
+        <div class="layout-grid">
+            <!-- Form Section -->
+            <article>
+                <form id="challengeForm" onsubmit="handleSaveChallenge(event)" class="card">
+                    <!-- Original Thought -->
+                    <div class="form-group">
+                        <label for="ct_original">
+                            <i class="fas fa-lightbulb" style="color: var(--primary); margin-right: 0.5rem;"></i>
+                            Original Thought
+                        </label>
+                        <textarea 
+                            id="ct_original" 
+                            name="original_thought"
+                            placeholder="Enter the negative thought you want to challenge..."
+                            required
+                            aria-describedby="ct_original_help"
+                        ></textarea>
+                        <small id="ct_original_help" style="display: block; margin-top: 0.5rem; color: var(--text-muted);">
+                            Be specific and write the exact thought as it occurred to you
+                        </small>
+                    </div>
+
+                    <!-- Distortions Selection -->
+                    <div class="form-group">
+                        <label>
+                            <i class="fas fa-shuffle" style="color: var(--primary); margin-right: 0.5rem;"></i>
+                            Identify Cognitive Distortions
+                        </label>
+                        <p style="margin: 0.5rem 0 0.75rem 0; color: var(--text-muted); font-size: 0.9rem;">
+                            Select which thinking patterns may apply
+                        </p>
+                        <div class="checkbox-grid">
+                            <label class="checkbox-label">
+                                <input type="checkbox" name="distortions" value="All-or-nothing" />
+                                All-or-nothing
+                            </label>
+                            <label class="checkbox-label">
+                                <input type="checkbox" name="distortions" value="Overgeneralization" />
+                                Overgeneralization
+                            </label>
+                            <label class="checkbox-label">
+                                <input type="checkbox" name="distortions" value="Emotional reasoning" />
+                                Emotional Reasoning
+                            </label>
+                            <label class="checkbox-label">
+                                <input type="checkbox" name="distortions" value="Labeling" />
+                                Labeling
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Evidence For -->
+                    <div class="form-group">
+                        <label for="ct_evidence_for">
+                            <i class="fas fa-check-circle" style="color: var(--success); margin-right: 0.5rem;"></i>
+                            Evidence Supporting the Thought
+                        </label>
+                        <textarea 
+                            id="ct_evidence_for" 
+                            name="evidence_for"
+                            placeholder="What evidence or experiences support this thought?"
+                            aria-describedby="ct_evidence_for_help"
+                        ></textarea>
+                        <small id="ct_evidence_for_help" style="display: block; margin-top: 0.5rem; color: var(--text-muted);">
+                            Consider past experiences or observable facts
+                        </small>
+                    </div>
+
+                    <!-- Evidence Against -->
+                    <div class="form-group">
+                        <label for="ct_evidence_against">
+                            <i class="fas fa-times-circle" style="color: var(--danger); margin-right: 0.5rem;"></i>
+                            Evidence Against the Thought
+                        </label>
+                        <textarea 
+                            id="ct_evidence_against" 
+                            name="evidence_against"
+                            placeholder="What contradicts or challenges this thought?"
+                            aria-describedby="ct_evidence_against_help"
+                        ></textarea>
+                        <small id="ct_evidence_against_help" style="display: block; margin-top: 0.5rem; color: var(--text-muted);">
+                            Look for counter-evidence, exceptions, and alternative perspectives
+                        </small>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="actions">
+                        <button type="submit" class="btn btn-primary" id="submitBtn">
+                            <i class="fas fa-save"></i> Save Challenge
+                        </button>
+                        <button type="reset" class="btn btn-secondary">
+                            <i class="fas fa-redo"></i> Clear Form
+                        </button>
+                    </div>
+                </form>
+            </article>
+
+            <!-- Sidebar: Recent Challenges -->
+            <aside>
+                <div class="card">
+                    <h2 class="section-title">
+                        <i class="fas fa-history"></i> Recent Challenges
+                    </h2>
+                    <ul class="items-list" id="ct_list">
+                        <li class="empty-state">No challenges recorded yet</li>
+                    </ul>
+                </div>
+            </aside>
+        </div>
+    </main>
+
+    <script>
+        /**
+         * Handle form submission for saving a challenge
+         * @param {Event} event - Form submission event
+         */
+        function handleSaveChallenge(event) {
+            event.preventDefault();
+            
+            const formData = new FormData(event.target);
+            const challenge = {
+                original_thought: formData.get('original_thought'),
+                distortions: formData.getAll('distortions'),
+                evidence_for: formData.get('evidence_for'),
+                evidence_against: formData.get('evidence_against'),
+                created_at: new Date().toISOString()
+            };
+
+            if (!challenge.original_thought.trim()) {
+                alert('Please enter the original thought');
+                return;
+            }
+
+            // Send to API or handle locally
+            console.log('Challenge saved:', challenge);
+            alert('Challenge saved successfully!');
+            
+            // Clear form
+            event.target.reset();
+        }
+
+        /**
+         * Load recent challenges (placeholder)
+         */
+        function loadRecentChallenges() {
+            // Placeholder: Replace with actual API call
+            console.log('Loading recent challenges...');
+        }
+
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            loadRecentChallenges();
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Assessments – Mood Check-Ins</title>
+  <link rel="icon" type="image/svg+xml" href="{% static 'favicon-default.svg' %}" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{% static 'css/global.css' %}" />
+  <style>
+    :root{--bg:#fbf8f6;--card:#fff;--accent:#ff8fa3;--muted:#7d6b71;--radius:14px;--shadow:0 6px 18px rgba(0,0,0,0.06)}
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:"Poppins",sans-serif;background:var(--bg);color:#372b2f;min-height:100vh}
+    .wrap{max-width:1100px;margin:0 auto;padding:20px}
+    header{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;background:linear-gradient(90deg,#fff6f8,#fffaf0);border-radius:12px;margin-bottom:18px}
+    .brand{font-family:"Playfair Display",serif;font-size:18px}
+    .btn{background:transparent;border:1px solid var(--accent);padding:8px 12px;border-radius:12px;color:var(--accent);text-decoration:none}
+    .top-grid{display:flex;flex-wrap:wrap;gap:16px;margin-bottom:18px}
+    .card{background:var(--card);padding:16px;border-radius:12px;box-shadow:var(--shadow);flex:1;min-width:180px}
+    .card h3{margin-bottom:6px}
+    .muted{color:var(--muted)}
+    .checkins{display:grid;grid-template-columns:1fr;gap:12px;margin-top:12px}
+    .checkin{background:var(--card);padding:14px;border-radius:12px;border-left:4px solid var(--accent);box-shadow:var(--shadow);display:flex;justify-content:space-between;align-items:center}
+    .checkin .meta{font-size:14px;color:var(--muted)}
+    .score{font-weight:700;color:var(--accent)}
+    .form-box{background:linear-gradient(180deg,#fff,#fffaf0);padding:14px;border-radius:12px;border:1px solid #ffe6ee;box-shadow:var(--shadow);}
+    label{display:block;font-weight:600;margin-bottom:6px}
+    input[type="range"]{width:100%}
+    textarea{width:100%;min-height:70px;border-radius:8px;padding:8px;border:1px solid #eee}
+    .row{display:flex;gap:12px}
+    .row > *{flex:1}
+    .small{width:90px}
+    @media(min-width:720px){.checkins{grid-template-columns:1fr 1fr}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">Assessments</div>
+      <a href="{% url 'more' %}" class="btn">← Back</a>
+    </header>
+
+    <section class="top-grid">
+      <div class="card">
+        <h3>Total Check-ins</h3>
+        <p class="muted">{{ total_checkins }}</p>
+      </div>
+      <div class="card">
+        <h3>Average Wellness</h3>
+        <p class="muted">{{ avg_wellness }}%</p>
+      </div>
+      <div class="card">
+        <h3>Profile</h3>
+        <p class="muted">{{ profile.bio|default:'No profile bio yet' }}</p>
+      </div>
+    </section>
+
+    <section style="margin-top:12px;display:grid;grid-template-columns:1fr 360px;gap:16px;align-items:start">
+      <div>
+        <h2 style="margin:6px 0 10px;font-family:Playfair Display,serif">Recent Mood Check-ins</h2>
+        {% if recent_checkins %}
+        <div class="checkins">
+          {% for c in recent_checkins %}
+          <div class="checkin">
+            <div>
+              <div style="font-weight:600">{{ c.created_at|date:"M d, Y – g:i A" }}</div>
+              <div class="meta">Notes: {{ c.note|default:'(no notes)' }}</div>
+            </div>
+            <div class="score">{{ c.wellness_score }}/100</div>
+          </div>
+          {% endfor %}
+        </div>
+        {% else %}
+        <p class="muted">No recent check-ins. Use the form to add a check-in.</p>
+        {% endif %}
+      </div>
+
+      <aside>
+        <div class="form-box">
+          <h3 style="margin-bottom:8px">Add Check-in</h3>
+          <form id="checkinForm">
+            {% csrf_token %}
+            <label for="wellness">Wellness score: <span id="wellnessVal">{{ avg_wellness }}</span>%</label>
+            <input id="wellness" name="wellness_score" type="range" min="0" max="100" value="{{ avg_wellness }}" />
+            <label for="note" style="margin-top:8px">Notes (optional)</label>
+            <textarea id="note" name="note" placeholder="How are you feeling? Any context or triggers..."></textarea>
+            <div style="display:flex;gap:8px;margin-top:10px">
+              <button type="submit" class="btn" style="background:var(--accent);color:white;border:none">Save</button>
+              <button type="button" id="clearBtn" class="btn" style="border:1px solid #ddd;background:transparent;color:var(--muted)">Clear</button>
+            </div>
+            <div id="formMsg" style="margin-top:8px;color:var(--muted)"></div>
+          </form>
+        </div>
+      </aside>
+    </section>
+
+  </div>
+
+  <script>
+    // CSRF helper (Django default cookie name)
+    function getCookie(name) {
+      const value = `; ${document.cookie}`;
+      const parts = value.split(`; ${name}=`);
+      if (parts.length === 2) return parts.pop().split(';').shift();
+    }
+
+    const form = document.getElementById('checkinForm');
+    const wellness = document.getElementById('wellness');
+    const wellnessVal = document.getElementById('wellnessVal');
+    const note = document.getElementById('note');
+    const msg = document.getElementById('formMsg');
+
+    wellness.addEventListener('input', () => wellnessVal.textContent = wellness.value);
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      msg.textContent = 'Saving...';
+      const url = "{% url 'api_mood_checkins_create' %}";
+      const payload = { wellness_score: parseInt(wellness.value, 10), note: note.value };
+      try {
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': getCookie('csrftoken') || ''
+          },
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) throw new Error('Failed to save');
+        msg.textContent = 'Check-in saved.';
+        // optionally reload to show latest check-ins
+        setTimeout(() => location.reload(), 600);
+      } catch (err) {
+        console.error(err);
+        msg.textContent = 'Unable to save — try again.';
+      }
+    });
+
+    document.getElementById('clearBtn').addEventListener('click', () => { note.value = ''; wellness.value = 50; wellnessVal.textContent = wellness.value; msg.textContent = ''; });
+  </script>
+</body>
+</html>

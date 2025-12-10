@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Mixed‑Up Thoughts — Identify Cognitive Distortions</title>
+  <link rel="icon" type="image/svg+xml" href="{% static 'favicon-default.svg' %}" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="{% static 'css/mixed_up_thoughts.css' %}">
+</head>
+</head>
+<body>
+  <div class="wrap">
+    <div class="header">
+      <a href="{% url 'exercises' %}" class="back">← Back to Exercises</a>
+      <div>
+        <h1>Mixed‑Up Thoughts</h1>
+        <p class="lead">Identify common cognitive distortions and learn to reframe mixed-up thinking.</p>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div>
+        <div class="card section">
+          <h3>What are Mixed‑Up Thoughts?</h3>
+          <p class="note">These are thinking errors that make events seem worse or more certain than they are. Learning to spot them helps reduce worry and reactivity.</p>
+          <ul class="list">
+            <li class="item"><strong>All‑or‑nothing:</strong> seeing things as black/white.</li>
+            <li class="item"><strong>Overgeneralization:</strong> one event becomes a permanent pattern.</li>
+            <li class="item"><strong>Catastrophizing:</strong> assuming the worst possible outcome.</li>
+            <li class="item"><strong>Mental filter:</strong> focusing only on negatives.</li>
+          </ul>
+        </div>
+
+        <div class="card section">
+          <h3>Self‑Check Exercise</h3>
+          <p class="note">Write a recent thought that bothered you and run the quick checklist below.</p>
+          <textarea id="thought" rows="4"></textarea>
+          <div class="controls">
+            <button class="btn" onclick="analyze()"><i class="fa fa-search"></i> Analyze Thought</button>
+            <button class="btn success" onclick="clearThought()">Clear</button>
+          </div>
+          <div id="analysis"></div>
+        </div>
+
+        <div class="card section">
+          <h3>Practice</h3>
+          <p class="note">Try reframing a mixed-up thought into a balanced alternative. Use the prompts below.</p>
+          <ol>
+            <li>Evidence that supports the thought?</li>
+            <li>Evidence against the thought?</li>
+            <li>A more balanced alternative thought.</li>
+          </ol>
+        </div>
+      </div>
+
+      <aside>
+        <div class="card">
+          <h3>Quick Tips</h3>
+          <p class="note">When a thought seems extreme, ask: "Is it 100% true?" and look for exceptions.</p>
+        </div>
+
+        <div class="card">
+          <h3>Distortion Examples</h3>
+          <ul>
+            <li class="note">"I always fail" → counterexample: occasions when you succeeded.</li>
+            <li class="note">"If I worry enough, I can prevent it" → evaluate controllability.</li>
+          </ul>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    function clearThought(){document.getElementById('thought').value='';document.getElementById('analysis').innerHTML='';}
+    function analyze(){
+      const t = document.getElementById('thought').value.trim();
+      if(!t){document.getElementById('analysis').innerHTML='<div class="note">Write a thought to analyze.</div>';return}
+      const out = [];
+      if(/always|never|every time|nobody/i.test(t)) out.push('<div class="note"><strong>All‑or‑nothing</strong> — uses absolute words.</div>');
+      if(/if .* then|if only/i.test(t)) out.push('<div class="note"><strong>Conditional worry</strong> — what outcome are you assuming?</div>');
+      if(/worst|catastroph/i.test(t)) out.push('<div class="note"><strong>Catastrophizing</strong> — consider realistic probabilities.</div>');
+      if(out.length===0) out.push('<div class="note">No clear distortion detected — try the reframing prompts.</div>');
+      document.getElementById('analysis').innerHTML = out.join('');
+      window.scrollTo({top:document.getElementById('analysis').offsetTop,behavior:'smooth'});
+    }
+  </script>
+</body>
+</html>

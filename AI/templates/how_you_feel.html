@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>How You Feel — Mood Tracker</title>
+  <link rel="icon" type="image/svg+xml" href="{% static 'favicon-mood.svg' %}" />
+  <link rel="stylesheet" href="{% static 'css/how_you_feel.css' %}" />
+</head>
+<body>
+  <div class="hyf-container">
+    <a class="back" href="{% url 'exercises' %}">← Back to Exercises</a>
+    <h1>How You Feel</h1>
+    <p class="lead">Quickly record your current mood. Entries are saved to your profile when logged in.</p>
+
+    <div class="card">
+      <form id="moodForm">
+        <div class="field">
+          <label>Mood</label>
+          <select id="mood_select">
+            <option value="excellent">Excellent</option>
+            <option value="good">Good</option>
+            <option value="neutral" selected>Neutral</option>
+            <option value="stressed">Stressed</option>
+            <option value="anxious">Anxious</option>
+            <option value="depressed">Depressed</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label>Wellness score: <span id="wellness_val">50</span></label>
+          <input id="wellness" type="range" min="0" max="100" value="50" />
+        </div>
+
+        <div class="field">
+          <label>Note (optional)</label>
+          <textarea id="note" rows="3" placeholder="Anything you'd like to add..."></textarea>
+        </div>
+
+        <div class="field">
+          <label>Triggers (comma separated)</label>
+          <input id="triggers" placeholder="e.g. argument, deadline" />
+        </div>
+
+        <div class="actions">
+          <button type="button" id="saveBtn">Save Mood</button>
+          <span id="status" class="status"></span>
+        </div>
+      </form>
+    </div>
+
+    <section class="recent">
+      <h2>Recent entries</h2>
+      <div id="recentList">Loading…</div>
+    </section>
+  </div>
+
+  <script>
+    document.getElementById('wellness').addEventListener('input', e => {
+      document.getElementById('wellness_val').textContent = e.target.value;
+    });
+
+    async function loadRecent() {
+      const list = document.getElementById('recentList');
+      try {
+        const res = await fetch('/api/mood-checkins/', { credentials: 'same-origin' });
+        if (!res.ok) {
+          list.innerHTML = '<div class="muted">Sign in to save and view entries.</div>';
+          return;
+        }
+        const data = await res.json();
+        if (!data.success) { list.innerHTML = '<div class="muted">No entries yet.</div>'; return; }
+        const items = data.checkins || [];
+        if (items.length === 0) { list.innerHTML = '<div class="muted">No entries yet.</div>'; return; }
+        list.innerHTML = '';
+        items.forEach(it => {
+          const d = document.createElement('div');
+          d.className = 'entry';
+          d.innerHTML = `<div class="e-meta">${new Date(it.created_at).toLocaleString()} • <strong>${it.mood}</strong> • Score: ${it.wellness_score}</div><div class="e-note">${(it.note||'').replace(/\n/g,'<br>')}</div><div class="e-trigs">${(it.triggers||[]).join(', ')}</div>`;
+          list.appendChild(d);
+        });
+      } catch (e) {
+        list.innerHTML = '<div class="muted">Network error</div>';
+      }
+    }
+
+    document.getElementById('saveBtn').addEventListener('click', async () => {
+      const mood = document.getElementById('mood_select').value;
+      const wellness = document.getElementById('wellness').value;
+      const note = document.getElementById('note').value.trim();
+      const triggers = document.getElementById('triggers').value.trim();
+      const status = document.getElementById('status');
+      status.textContent = 'Saving…';
+      try {
+        const payload = { mood, wellness_score: wellness, note, triggers };
+        const res = await fetch('/api/mood-checkins/create/', {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) {
+          const b = await res.json().catch(()=>({}));
+          status.textContent = b.message || 'Failed to save (sign in)';
+          return;
+        }
+        const body = await res.json();
+        if (body.success) {
+          status.textContent = 'Saved ✓';
+          document.getElementById('note').value = '';
+          document.getElementById('triggers').value = '';
+          loadRecent();
+        } else {
+          status.textContent = body.message || 'Failed';
+        }
+      } catch (e) {
+        status.textContent = 'Network error';
+      }
+      setTimeout(()=>status.textContent='', 2500);
+    });
+
+    // initial load
+    loadRecent();
+  </script>
+</body>
+</html>

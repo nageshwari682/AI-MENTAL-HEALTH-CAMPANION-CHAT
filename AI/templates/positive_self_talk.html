@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Positive Self-Talk - CBT Health</title>
+    <link rel="icon" type="image/svg+xml" href="{% static 'favicon-default.svg' %}" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'css/exercise_templates.css' %}">
+<style>
+body {
+    margin: 0;
+    padding: 0;
+    font-family: 'Poppins', sans-serif;
+}
+
+.back-btn {
+    background: none;
+    border: none;
+    font-size: 1.5rem;
+    cursor: pointer;
+    color: var(--primary-color);
+    padding: 0.5rem;
+    transition: all 0.3s ease;
+}
+
+.back-btn:hover {
+    transform: translateX(-4px);
+}
+
+.sticky-header {
+    position: sticky;
+    top: 0;
+    background: linear-gradient(135deg, var(--bg-tertiary) 0%, var(--bg-secondary) 100%);
+    padding: 1.5rem;
+    border-bottom: 2px solid var(--border-color);
+    z-index: 100;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.sticky-header .header-content {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    max-width: 1400px;
+    margin: 0 auto;
+}
+
+.sticky-header h1 {
+    margin: 0;
+    font-size: 1.8rem;
+}
+
+.sticky-header p {
+    margin: 0.3rem 0 0 0;
+    color: var(--text-muted);
+    font-size: 0.9rem;
+}
+
+.activity-counter {
+    margin-left: auto;
+    background: var(--primary-color);
+    color: white;
+    padding: 0.5rem 1rem;
+    border-radius: 20px;
+    font-weight: bold;
+    font-size: 0.9rem;
+}
+
+  .thought-comparison {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin-top: 1rem;
+  }
+
+  .thought-box {
+    padding: 1rem;
+    border-radius: 6px;
+    border-left: 4px solid;
+  }
+
+  .thought-box.negative {
+    background: rgba(231, 76, 60, 0.1);
+    border-left-color: #e74c3c;
+  }
+
+  .thought-box.positive {
+    background: rgba(39, 174, 96, 0.1);
+    border-left-color: #27ae60;
+  }
+
+  .thought-label {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    font-weight: bold;
+    margin-bottom: 0.5rem;
+  }
+
+  .thought-text {
+    font-style: italic;
+    margin-bottom: 0.75rem;
+  }
+
+  .intensity-scale {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .intensity-number {
+    font-size: 1.5rem;
+    font-weight: bold;
+    min-width: 2rem;
+    text-align: center;
+  }
+
+  .intensity-bar {
+    flex: 1;
+    height: 6px;
+    background: var(--bg-secondary);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+
+  .intensity-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #e74c3c 0%, #f39c12 50%, #27ae60 100%);
+  }
+
+  .talk-card {
+    background: var(--bg-tertiary);
+    border-left: 4px solid #3498db;
+    padding: 1rem;
+    margin-bottom: 1rem;
+    border-radius: 6px;
+    transition: all 0.3s ease;
+  }
+
+  .talk-card:hover {
+    box-shadow: 0 4px 12px rgba(52, 152, 219, 0.15);
+  }
+
+  .frequency-badge {
+    display: inline-block;
+    padding: 0.3rem 0.8rem;
+    background: linear-gradient(135deg, #16a085 0%, #138d75 100%);
+    color: white;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: bold;
+    margin-top: 0.5rem;
+  }
+
+  .confidence-metric {
+    background: var(--bg-secondary);
+    padding: 0.75rem;
+    border-radius: 6px;
+    margin-top: 0.75rem;
+    border-left: 3px solid #f39c12;
+  }
+
+  .context-badge {
+    display: inline-block;
+    padding: 0.2rem 0.6rem;
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    font-size: 0.8rem;
+    margin-right: 0.5rem;
+  }
+</style>
+</head>
+<body>
+<div class="page-container">
+        <!-- Sticky Header -->
+        <div class="sticky-header">
+            <div class="header-content">
+                <button class="back-btn" onclick="history.back()" title="Go back">
+                    <i class="fas fa-arrow-left"></i>
+                </button>
+                <div>
+                    <h1>💭 Positive Self-Talk</h1>
+                    <p>Replace negative thoughts with supportive inner dialogue</p>
+                </div>
+                <span class="activity-counter" id="entryCount">0 entries</span>
+            </div>
+        </div>  <div class="main-container">
+    <!-- Form Section -->
+    <div class="form-section">
+      <h2>Challenge & Replace</h2>
+      <form id="talkForm">
+        <div class="form-group">
+          <label for="negative">Negative Thought *</label>
+          <textarea id="negative" name="negative" placeholder="Write the negative thought..." required></textarea>
+        </div>
+
+        <div class="form-group">
+          <label for="negativeIntensity">Intensity of Negative Thought (0-10)</label>
+          <div class="slider-container">
+            <input type="range" id="negativeIntensity" name="negativeIntensity" min="0" max="10" value="5">
+            <span class="slider-value" id="negativeIntensityValue">5</span>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="positive">Positive Replacement Thought *</label>
+          <textarea id="positive" name="positive" placeholder="Create a realistic, supportive replacement..." required></textarea>
+        </div>
+
+        <div class="form-group">
+          <label for="positiveIntensity">Strength of Positive Thought (0-10)</label>
+          <div class="slider-container">
+            <input type="range" id="positiveIntensity" name="positiveIntensity" min="0" max="10" value="5">
+            <span class="slider-value" id="positiveIntensityValue">5</span>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="confidence">How Much Do You Believe It? (0-10)</label>
+          <div class="slider-container">
+            <input type="range" id="confidence" name="confidence" min="0" max="10" value="5">
+            <span class="slider-value" id="confidenceValue">5</span>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="context">Situation Context</label>
+          <input type="text" id="context" name="context" placeholder="e.g., work presentation, social situation, morning thoughts">
+        </div>
+
+        <div class="form-group">
+          <label for="frequency">How Often Do You Practice?</label>
+          <select id="frequency" name="frequency" class="form-input">
+            <option value="daily">Daily</option>
+            <option value="multiple_daily">Multiple Times Daily</option>
+            <option value="weekly">Weekly</option>
+            <option value="as_needed">As Needed</option>
+          </select>
+        </div>
+
+        <button type="submit" class="btn-primary">Save Self-Talk</button>
+      </form>
+    </div>
+
+    <!-- List Section -->
+    <div class="list-section">
+      <h2>Your Self-Talk</h2>
+      <div id="entriesList"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Slider value updates
+  ['negativeIntensity', 'positiveIntensity', 'confidence'].forEach(id => {
+    document.getElementById(id).addEventListener('input', function() {
+      document.getElementById(id + 'Value').textContent = this.value;
+    });
+  });
+
+  // Load entries
+  async function loadEntries() {
+    try {
+      const response = await fetch('/api/positive-self-talk/');
+      const result = await response.json();
+      
+      if (result.success) {
+        const list = document.getElementById('entriesList');
+        if (result.data.length === 0) {
+          list.innerHTML = '<p style="text-align: center; color: var(--text-muted);">No entries yet. Start replacing negative thoughts with positive ones!</p>';
+          return;
+        }
+
+        list.innerHTML = result.data.map(entry => {
+          const frequencyLabels = {
+            'daily': '📅 Daily',
+            'multiple_daily': '⏰ Multiple Times Daily',
+            'weekly': '📆 Weekly',
+            'as_needed': '🎯 As Needed'
+          };
+
+          return `
+            <div class="talk-card">
+              <div style="display: flex; justify-content: space-between; align-items: start;">
+                <div style="flex: 1;">
+                  <h3 style="color: var(--text-muted);">Negative → Positive</h3>
+                  
+                  <div class="thought-comparison">
+                    <div class="thought-box negative">
+                      <div class="thought-label">❌ Negative Thought</div>
+                      <p class="thought-text">${escapeHtml(entry.negative_thought)}</p>
+                      <div class="intensity-scale">
+                        <span class="intensity-number">${entry.negative_intensity}</span>
+                        <div class="intensity-bar">
+                          <div class="intensity-fill" style="width: ${entry.negative_intensity * 10}%;"></div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="thought-box positive">
+                      <div class="thought-label">✅ Positive Replacement</div>
+                      <p class="thought-text">${escapeHtml(entry.positive_replacement)}</p>
+                      <div class="intensity-scale">
+                        <span class="intensity-number">${entry.positive_intensity}</span>
+                        <div class="intensity-bar">
+                          <div class="intensity-fill" style="width: ${entry.positive_intensity * 10}%;"></div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  ${entry.context ? `<span class="context-badge">${escapeHtml(entry.context)}</span>` : ''}
+                  <span class="frequency-badge">${frequencyLabels[entry.practice_frequency] || entry.practice_frequency}</span>
+
+                  <div class="confidence-metric">
+                    <strong>Belief Confidence: ${entry.belief_confidence}/10</strong>
+                    <div style="margin-top: 0.5rem; height: 6px; background: var(--bg-secondary); border-radius: 3px; overflow: hidden;">
+                      <div style="height: 100%; background: linear-gradient(90deg, #e74c3c 0%, #f39c12 50%, #27ae60 100%); width: ${entry.belief_confidence * 10}%;"></div>
+                    </div>
+                  </div>
+
+                  <span class="timestamp">${new Date(entry.created_at).toLocaleDateString()}</span>
+                </div>
+                <button onclick="deleteEntry(${entry.id})" class="btn-icon" title="Delete">🗑️</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+    } catch (error) {
+      console.error('Error loading entries:', error);
+      document.getElementById('entriesList').innerHTML = '<p style="color: #e74c3c;">Error loading entries. Please refresh the page.</p>';
+    }
+  }
+
+  // Submit form
+  document.getElementById('talkForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+
+    const data = {
+      negative_thought: document.getElementById('negative').value,
+      negative_intensity: parseInt(document.getElementById('negativeIntensity').value),
+      positive_replacement: document.getElementById('positive').value,
+      positive_intensity: parseInt(document.getElementById('positiveIntensity').value),
+      belief_confidence: parseInt(document.getElementById('confidence').value),
+      context: document.getElementById('context').value,
+      practice_frequency: document.getElementById('frequency').value
+    };
+
+    try {
+      const response = await fetch('/api/positive-self-talk/create/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+      });
+
+      const result = await response.json();
+      if (result.success) {
+        document.getElementById('talkForm').reset();
+        document.getElementById('negativeIntensityValue').textContent = '5';
+        document.getElementById('positiveIntensityValue').textContent = '5';
+        document.getElementById('confidenceValue').textContent = '5';
+        showNotification('Self-talk saved! Great job reframing!', 'success');
+        loadEntries();
+      } else {
+        showNotification('Error saving self-talk.', 'error');
+      }
+    } catch (error) {
+      console.error('Error:', error);
+      showNotification('Error saving self-talk.', 'error');
+    }
+  });
+
+  // Delete entry
+  async function deleteEntry(id) {
+    if (!confirm('Remove this entry?')) return;
+
+    try {
+      const response = await fetch(`/api/positive-self-talk/${id}/delete/`, { method: 'POST' });
+      const result = await response.json();
+      if (result.success) {
+        showNotification('Entry removed!', 'success');
+        loadEntries();
+      } else {
+        showNotification('Error removing entry.', 'error');
+      }
+    } catch (error) {
+      console.error('Error:', error);
+      showNotification('Error removing entry.', 'error');
+    }
+  }
+
+  // Notification system
+  function showNotification(message, type) {
+    const notification = document.createElement('div');
+    notification.className = `notification notification-${type}`;
+    notification.textContent = message;
+    document.body.appendChild(notification);
+    setTimeout(() => notification.remove(), 3000);
+  }
+
+  // Escape HTML
+  function escapeHtml(text) {
+    const map = {
+      '&': '&amp;',
+      '<': '&lt;',
+      '>': '&gt;',
+      '"': '&quot;',
+      "'": '&#039;'
+    };
+    return text.replace(/[&<>"']/g, m => map[m]);
+  }
+
+  // Load entries on page load
+  document.addEventListener('DOMContentLoaded', loadEntries);
+</script>
+</body>
+</html>

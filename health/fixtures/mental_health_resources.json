@@ -1,0 +1,311 @@
+[
+  {
+    "model": "health.mentalhealthresource",
+    "pk": 1,
+    "fields": {
+      "title": "988 Suicide & Crisis Lifeline",
+      "resource_type": "crisis",
+      "description": "24/7 free confidential support for people in suicidal crisis or emotional distress. Available via call or text.",
+      "contact": "Call or text 988",
+      "url": "https://988lifeline.org",
+      "tags": ["suicide", "crisis", "24-7", "free"],
+      "is_public": true,
+      "created_at": "2025-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "health.mentalhealthresource",
+    "pk": 2,
+    "fields": {
+      "title": "Crisis Text Line",
+      "resource_type": "crisis",
+      "description": "Text-based crisis support for emotional distress. Text HOME to reach a trained crisis counselor.",
+      "contact": "Text HOME to 741741",
+      "url": "https://www.crisistextline.org",
+      "tags": ["crisis", "text", "24-7", "teens", "free"],
+      "is_public": true,
+      "created_at": "2025-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "health.mentalhealthresource",
+    "pk": 3,
+    "fields": {
+      "title": "NAMI Helpline",
+      "resource_type": "crisis",
+      "description": "National Alliance on Mental Illness helpline. Information and support for mental health conditions and treatment options.",
+      "contact": "1-800-950-NAMI (6264)",
+      "url": "https://www.nami.org/help",
+      "tags": ["mental-illness", "support", "education", "referral"],
+      "is_public": true,
+      "created_at": "2025-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "health.mentalhealthresource",
+    "pk": 4,
+    "fields": {
+      "title": "SAMHSA National Helpline",
+      "resource_type": "crisis",
+      "description": "Substance Abuse and Mental Health Services Administration. Free, confidential, 24/7 referral and information service.",
+      "contact": "1-800-662-HELP (4357)",
+      "url": "https://www.samhsa.gov/find-help/national-helpline",
+      "tags": ["substance-abuse", "mental-health", "referral", "24-7"],
+      "is_public": true,
+      "created_at": "2025-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "health.mentalhealthresource",
+    "pk": 5,
+    "fields": {
+      "title": "Talkspace - Online Therapy",
+      "resource_type": "professional",
+      "description": "Connect with licensed therapists online via messaging, video, or phone. Insurance accepted.",
+      "contact": "https://www.talkspace.com",
+      "url": "https://www.talkspace.com",
+      "tags": ["therapy", "online", "licensed-therapist", "insurance"],
+      "is_public": true,
+      "created_at": "2025-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "health.mentalhealthresource",
+    "pk": 6,
+    "fields": {
+      "title": "BetterHelp - Online Counseling",
+      "resource_type": "professional",
+      "description": "Licensed therapists available for video, phone, and messaging sessions. Flexible scheduling.",
+      "contact": "https://www.betterhelp.com",
+      "url": "https://www.betterhelp.com",
+      "tags": ["therapy", "online", "licensed-therapist", "flexible"],
+      "is_public": true,
+      "created_at": "2025-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "health.mentalhealthresource",
+    "pk": 7,
+    "fields": {
+      "title": "Psychology Today - Find a Therapist",
+      "resource_type": "professional",
+      "description": "Directory of licensed mental health professionals with specialization filters and insurance information.",
+      "contact": "https://www.psychologytoday.com",
+      "url": "https://www.psychologytoday.com/us/basics/therapy",
+      "tags": ["therapist-directory", "professional", "insurance", "specialization"],
+      "is_public": true,
+      "created_at": "2025-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "health.mentalhealthresource",
+    "pk": 8,
+    "fields": {
+      "title": "Headspace - Meditation & Sleep",
+      "resource_type": "app",
+      "description": "Guided meditation, sleep stories, and mindfulness exercises. Available on iOS and Android.",
+      "contact": "https://www.headspace.com",
+      "url": "https://www.headspace.com",
+      "tags": ["meditation", "sleep", "mindfulness", "mobile-app"],
+      "is_public": true,
+      "created_at": "2025-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "health.mentalhealthresource",
+    "pk": 9,
+    "fields": {
+      "title": "Calm - Meditation & Relaxation",
+      "resource_type": "app",
+      "description": "Meditation programs, sleep stories, breathing exercises, and music for stress relief.",
+      "contact": "https://www.calm.com",
+      "url": "https://www.calm.com",
+      "tags": ["meditation", "relaxation", "stress", "mobile-app"],
+      "is_public": true,
+      "created_at": "2025-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "health.mentalhealthresource",
+    "pk": 10,
+    "fields": {
+      "title": "Insight Timer - Meditation & Therapy",
+      "resource_type": "app",
+      "description": "Largest free meditation app with 100k+ sessions. Includes talks from experts on mental health.",
+      "contact": "https://insighttimer.com",
+      "url": "https://insighttimer.com",
+      "tags": ["meditation", "free", "mental-health-talks", "mobile-app"],
+      "is_public": true,
+      "created_at": "2025-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "health.mentalhealthresource",
+    "pk": 11,
+    "fields": {
+      "title": "Stoic - Anxiety & Depression Support",
+      "resource_type": "app",
+      "description": "App-based mental health support with therapy techniques, tracking, and community support.",
+      "contact": "https://www.stoic.com",
+      "url": "https://www.stoic.com",
+      "tags": ["anxiety", "depression", "mobile-app", "therapy-techniques"],
+      "is_public": true,
+      "created_at": "2025-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "health.mentalhealthresource",
+    "pk": 12,
+    "fields": {
+      "title": "Mind.org - Mental Health Information",
+      "resource_type": "article",
+      "description": "Comprehensive mental health information including guides on different conditions and support options.",
+      "contact": "https://www.mind.org.uk",
+      "url": "https://www.mind.org.uk/information-support/",
+      "tags": ["education", "mental-health", "support-guides", "self-help"],
+      "is_public": true,
+      "created_at": "2025-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "health.mentalhealthresource",
+    "pk": 13,
+    "fields": {
+      "title": "ADAA - Anxiety and Depression Association",
+      "resource_type": "article",
+      "description": "Evidence-based information about anxiety disorders, depression, OCD, PTSD, and other mental health conditions.",
+      "contact": "https://www.adaa.org",
+      "url": "https://www.adaa.org/understanding-anxiety",
+      "tags": ["anxiety", "depression", "OCD", "PTSD", "education"],
+      "is_public": true,
+      "created_at": "2025-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "health.mentalhealthresource",
+    "pk": 14,
+    "fields": {
+      "title": "Mental Health America - Screening Tools",
+      "resource_type": "article",
+      "description": "Free mental health screening tools and educational resources to help assess your mental health.",
+      "contact": "https://www.mhanational.org",
+      "url": "https://www.mhanational.org/mental-health-screening-tools",
+      "tags": ["screening", "education", "self-assessment", "free"],
+      "is_public": true,
+      "created_at": "2025-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "health.mentalhealthresource",
+    "pk": 15,
+    "fields": {
+      "title": "NAMI - Peer Support Groups",
+      "resource_type": "self_help",
+      "description": "Support groups run by and for people with lived experience of mental health conditions. Find local meetings.",
+      "contact": "https://www.nami.org",
+      "url": "https://www.nami.org/support-education/support-groups",
+      "tags": ["peer-support", "community", "local-groups", "free"],
+      "is_public": true,
+      "created_at": "2025-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "health.mentalhealthresource",
+    "pk": 16,
+    "fields": {
+      "title": "DBSA - Mood Support Groups",
+      "resource_type": "self_help",
+      "description": "Depression and Bipolar Support Alliance peer support groups for people with depression and bipolar disorder.",
+      "contact": "https://www.dbsalliance.org",
+      "url": "https://www.dbsalliance.org/support/support-groups/",
+      "tags": ["depression", "bipolar", "peer-support", "community"],
+      "is_public": true,
+      "created_at": "2025-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "health.mentalhealthresource",
+    "pk": 17,
+    "fields": {
+      "title": "International Association for Suicide Prevention",
+      "resource_type": "professional",
+      "description": "Global network of suicide prevention organizations. Find crisis services worldwide.",
+      "contact": "https://www.iasp.info",
+      "url": "https://www.iasp.info/resources/Crisis_Centres/",
+      "tags": ["suicide-prevention", "crisis", "international", "professional"],
+      "is_public": true,
+      "created_at": "2025-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "health.mentalhealthresource",
+    "pk": 18,
+    "fields": {
+      "title": "AFSP - Suicide Prevention",
+      "resource_type": "article",
+      "description": "American Foundation for Suicide Prevention. Research, education, and advocacy. Find warning signs and help.",
+      "contact": "https://afsp.org",
+      "url": "https://afsp.org/suicide-prevention/",
+      "tags": ["suicide-prevention", "education", "research", "help"],
+      "is_public": true,
+      "created_at": "2025-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "health.mentalhealthresource",
+    "pk": 19,
+    "fields": {
+      "title": "Bipolar Support Network",
+      "resource_type": "self_help",
+      "description": "Peer support community for people with bipolar disorder. Online and in-person support options.",
+      "contact": "https://www.bpso.org",
+      "url": "https://www.bpso.org/get-support",
+      "tags": ["bipolar", "peer-support", "online", "community"],
+      "is_public": true,
+      "created_at": "2025-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "health.mentalhealthresource",
+    "pk": 20,
+    "fields": {
+      "title": "IOCDF - OCD Support Resources",
+      "resource_type": "self_help",
+      "description": "International OCD Foundation. Education, support groups, and therapist directory for OCD.",
+      "contact": "https://iocdf.org",
+      "url": "https://iocdf.org/ocd-treatment/find-help/",
+      "tags": ["OCD", "support-groups", "therapist-directory", "education"],
+      "is_public": true,
+      "created_at": "2025-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "health.mentalhealthresource",
+    "pk": 21,
+    "fields": {
+      "title": "ISTSS - PTSD Resources",
+      "resource_type": "article",
+      "description": "International Society for the Study of Trauma and Dissociation. Information about PTSD and trauma treatment.",
+      "contact": "https://www.istss.org",
+      "url": "https://www.istss.org/resources",
+      "tags": ["PTSD", "trauma", "therapy", "resources"],
+      "is_public": true,
+      "created_at": "2025-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "health.mentalhealthresource",
+    "pk": 22,
+    "fields": {
+      "title": "Wellness Toolkit - Coping Strategies",
+      "resource_type": "article",
+      "description": "Collection of evidence-based self-help techniques and coping strategies for anxiety, depression, and stress.",
+      "contact": "https://www.mindmatterscampaign.org",
+      "url": "https://www.mindmatterscampaign.org/wellness-tools/",
+      "tags": ["coping-strategies", "self-help", "anxiety", "stress", "free"],
+      "is_public": true,
+      "created_at": "2025-01-01T00:00:00Z"
+    }
+  }
+]
+

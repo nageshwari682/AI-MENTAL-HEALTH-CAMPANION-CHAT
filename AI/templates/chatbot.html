@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dual Chatbot - Medical & Mental Health Support</title>
+  <link rel="icon" type="image/svg+xml" href="{% static 'favicon-chat.svg' %}" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-main: #f7ede2;
+      --card-bg: #fff6ee;
+      --accent: #ff9470;
+      --accent-dark: #e67a55;
+      --soft-pink: #ffd9cc;
+      --soft-yellow: #fff1c9;
+      --soft-green: #d9f7d2;
+      --text-main: #3a2e2c;
+      --text-muted: #8f7b71;
+      --input-bg: #fef6ef;
+      --border-soft: #e8d7c9;
+      --shadow-soft: 0 14px 28px rgba(137, 108, 85, 0.18);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: var(--bg-main);
+      font-family: "Poppins", sans-serif;
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .page-wrapper {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 2rem 1.5rem;
+      flex: 1;
+      width: 100%;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 2.5rem;
+      padding: 1.5rem 2rem;
+      border-bottom: 2px solid var(--border-soft);
+      background: linear-gradient(135deg, rgba(102, 126, 234, 0.05) 0%, rgba(118, 75, 162, 0.05) 100%);
+      border-radius: 12px;
+    }
+
+    .left-header {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .brand {
+      font-family: "Playfair Display", serif;
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .btn {
+      padding: 0.55rem 1.4rem;
+      border-radius: 50px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      font-size: 0.9rem;
+      transition: 0.2s ease;
+      text-decoration: none;
+      display: inline-block;
+    }
+
+    .btn-outline {
+      background: transparent;
+      border-color: var(--border-soft);
+      color: var(--text-main);
+    }
+
+    .btn-outline:hover {
+      background: #ffffff80;
+    }
+
+    .chatbot-container {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2rem;
+      width: 100%;
+      margin-bottom: 2.5rem;
+      padding: 1.5rem;
+      background: rgba(255, 255, 255, 0.5);
+      border-radius: 16px;
+      border: 2px solid var(--border-soft);
+    }
+
+    .chatbot-section {
+      background: white;
+      border-radius: 16px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.1);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      height: 600px;
+      border: 2px solid #e8d7c9;
+    }
+
+    .section-header {
+      padding: 1.5rem 2rem;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      text-align: center;
+      border-bottom: 3px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .section-header h2 {
+      font-size: 1.8em;
+      margin-bottom: 5px;
+    }
+
+    .section-header p {
+      font-size: 0.9em;
+      opacity: 0.9;
+    }
+
+    .chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 1.5rem 2rem;
+      background: #f8f9fa;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      border-bottom: 2px solid #e0e0e0;
+    }
+
+    .message {
+      display: flex;
+      animation: slideIn 0.3s ease;
+      padding: 0.5rem 0;
+    }
+
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .message.user {
+      justify-content: flex-end;
+    }
+
+    .message.bot {
+      justify-content: flex-start;
+    }
+
+    .message-content {
+      max-width: 80%;
+      padding: 1rem 1.25rem;
+      border-radius: 12px;
+      word-wrap: break-word;
+      line-height: 1.5;
+    }
+
+    .message.user .message-content {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      box-shadow: 0 4px 12px rgba(102, 126, 234, 0.25);
+    }
+
+    .message.bot .message-content {
+      background: #e9ecef;
+      color: #333;
+      border-left: 4px solid #667eea;
+      border: 1px solid #d0d3d9;
+      border-left: 4px solid #667eea;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 12px;
+      font-size: 0.75em;
+      font-weight: bold;
+      margin-top: 8px;
+    }
+
+    .severity-critical {
+      background: #ff4444;
+      color: white;
+    }
+
+    .severity-high {
+      background: #ff8833;
+      color: white;
+    }
+
+    .chat-input {
+      padding: 1.5rem 2rem;
+      background: white;
+      border-top: 2px solid #e0e0e0;
+    }
+
+    .input-wrapper {
+      display: flex;
+      gap: 1rem;
+    }
+
+    input[type="text"], select {
+      flex: 1;
+      padding: 1rem 1rem;
+      border: 2px solid #e0e0e0;
+      border-radius: 8px;
+      font-size: 1em;
+      transition: border-color 0.3s, box-shadow 0.3s;
+      background: #fef6ef;
+    }
+
+    input[type="text"]:focus, select:focus {
+      outline: none;
+      border-color: #667eea;
+      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+
+    .btn-send {
+      padding: 1rem 1.8rem;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.95em;
+      font-weight: 600;
+      transition: all 0.3s ease;
+      white-space: nowrap;
+    }
+
+    .btn-send:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 16px rgba(102, 126, 234, 0.3);
+    }
+
+    .btn-send:active {
+      transform: translateY(0);
+      box-shadow: 0 4px 8px rgba(102, 126, 234, 0.2);
+    }
+
+    .btn-send:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .chat-input button {
+      padding: 0.75rem 1.5rem;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 1em;
+      font-weight: bold;
+      transition: transform 0.2s, box-shadow 0.2s;
+      white-space: nowrap;
+    }
+
+    .chat-input button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+    }
+
+    .mood-selector {
+      margin-bottom: 1rem;
+      padding: 1rem;
+      background: #f8f9fa;
+      border: 1px solid #e0e0e0;
+      border-radius: 8px;
+    }
+
+    .mood-selector label {
+      font-weight: bold;
+      margin-right: 1rem;
+      color: #333;
+      display: block;
+      margin-bottom: 0.5rem;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 0.5rem 1rem;
+      border-radius: 12px;
+      font-size: 0.75em;
+      font-weight: bold;
+      margin-top: 0.75rem;
+    }
+
+    .severity-critical {
+      background: #ff4444;
+      color: white;
+      border: 1px solid #dd0000;
+    }
+
+    .severity-high {
+      background: #ff8833;
+      color: white;
+      border: 1px solid #dd6600;
+    }
+
+    footer {
+      margin-top: 2.5rem;
+      padding: 1.5rem 2rem;
+      border-top: 2px solid rgba(0, 0, 0, 0.1);
+      color: var(--text-muted);
+      text-align: center;
+      background: linear-gradient(135deg, rgba(102, 126, 234, 0.03) 0%, rgba(118, 75, 162, 0.03) 100%);
+      border-radius: 12px;
+    }
+
+    @media (max-width: 880px) {
+      .chatbot-container {
+        grid-template-columns: 1fr;
+      }
+      .chatbot-section {
+        height: 500px;
+      }
+    }
+
+    @media (max-width: 540px) {
+      .chatbot-section {
+        height: 400px;
+      }
+      .section-header h2 {
+        font-size: 1.4em;
+      }
+    }
+  </style>
+</head>
+<body>
+  {% csrf_token %}
+  <div class="page-wrapper">
+    <!-- HEADER -->
+    <header>
+      <div class="left-header">
+        <div class="brand">AI Mental Health Chat Companion</div>
+      </div>
+      <div>
+        <a href="{% url 'home' %}" class="btn btn-outline">← Back to Home</a>
+      </div>
+    </header>
+
+    <!-- DUAL CHATBOT CONTAINER -->
+    <div class="chatbot-container">
+      <!-- Medical Emergency Chatbot -->
+      <div class="chatbot-section">
+        <div class="section-header">
+          <h2>🚑 Medical Emergency</h2>
+          <p>Immediate guidance for medical crises</p>
+        </div>
+        <div class="chat-messages" id="medical-messages">
+          <div class="message bot">
+            <div class="message-content">
+              <strong>Medical Emergency Assistant</strong>
+              <p style="margin-top: 8px;">Hello! I'm here to help with medical emergencies. Please describe your medical situation, and I'll provide immediate guidance.</p>
+              <p style="margin-top: 8px; font-size: 0.85em; color: #666;">⚠️ For life-threatening emergencies, CALL 911 immediately.</p>
+            </div>
+          </div>
+        </div>
+        <div class="chat-input">
+          <div class="input-wrapper">
+            <input type="text" id="medical-input" placeholder="Describe your medical issue...">
+            <button id="medical-send-btn" class="btn-send" onclick="sendMedicalChat()">Send</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mental Health Chatbot -->
+      <div class="chatbot-section">
+        <div class="section-header">
+          <h2>🧠 Mental Health Support</h2>
+          <p>Compassionate support for mental wellness</p>
+        </div>
+        <div class="chat-messages" id="mental-messages">
+          <div class="message bot">
+            <div class="message-content">
+              <strong>Mental Health Companion</strong>
+              <p style="margin-top: 8px;">I'm here to listen and support you. Share what's on your mind, and I'll provide compassionate guidance and resources.</p>
+              <p style="margin-top: 8px; font-size: 0.85em; color: #666;">📞 Crisis support available 24/7</p>
+            </div>
+          </div>
+        </div>
+        <div class="chat-input">
+          <div class="mood-selector">
+            <label for="mental-mood">Current mood:</label>
+            <select id="mental-mood">
+              <option value="neutral">Neutral</option>
+              <option value="excellent">Excellent</option>
+              <option value="good">Good</option>
+              <option value="stressed">Stressed</option>
+              <option value="anxious">Anxious</option>
+              <option value="depressed">Depressed</option>
+            </select>
+          </div>
+          <div class="input-wrapper">
+            <input type="text" id="mental-input" placeholder="Share your thoughts or feelings...">
+            <button id="mental-send-btn" class="btn-send" onclick="sendMentalChat()">Send</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FOOTER -->
+    <footer>
+      <p>&copy; 2025 AI Mental Health Chat Companion. All rights reserved.</p>
+    </footer>
+  </div>
+
+  <script>
+    const CSRF_TOKEN = document.querySelector('[name=csrfmiddlewaretoken]')?.value || '';
+
+    async function sendMedicalChat() {
+      const input = document.getElementById('medical-input');
+      const messagesDiv = document.getElementById('medical-messages');
+      const message = input.value.trim();
+      if (!message) return;
+      displayMessage(messagesDiv, message, 'user');
+      input.value = '';
+      const loadingDiv = document.createElement('div');
+      loadingDiv.className = 'message bot';
+      loadingDiv.innerHTML = '<div class="message-content"><div class="loading"></div><div class="loading"></div><div class="loading"></div></div>';
+      messagesDiv.appendChild(loadingDiv);
+      messagesDiv.scrollTop = messagesDiv.scrollHeight;
+
+      try {
+        const response = await fetch('/api/dual-chat/', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': CSRF_TOKEN,
+          },
+          body: JSON.stringify({
+            message: message,
+            chat_type: 'medical',
+            mood: 'neutral',
+          })
+        });
+
+        const data = await response.json();
+        loadingDiv.remove();
+
+        if (data.success) {
+          let botResponse = data.response || data.reply || 'Medical guidance provided.';
+          if (data.requires_911) {
+            botResponse += `\n\n<span class="badge severity-critical">⚠️ CALL 911 IMMEDIATELY</span>`;
+          } else if (data.severity === 'high') {
+            botResponse += `\n\n<span class="badge severity-high">High Priority</span>`;
+          }
+          displayMessage(messagesDiv, botResponse, 'bot', true);
+        } else {
+          displayMessage(messagesDiv, 'Error: ' + (data.error || 'Unknown error'), 'bot');
+        }
+      } catch (error) {
+        loadingDiv.remove();
+        displayMessage(messagesDiv, 'Connection error. Please try again.', 'bot');
+        console.error(error);
+      }
+    }
+
+    async function sendMentalChat() {
+      const input = document.getElementById('mental-input');
+      const messagesDiv = document.getElementById('mental-messages');
+      const mood = document.getElementById('mental-mood').value;
+      const message = input.value.trim();
+      if (!message) return;
+      displayMessage(messagesDiv, message, 'user');
+      input.value = '';
+      const loadingDiv = document.createElement('div');
+      loadingDiv.className = 'message bot';
+      loadingDiv.innerHTML = '<div class="message-content"><div class="loading"></div><div class="loading"></div><div class="loading"></div></div>';
+      messagesDiv.appendChild(loadingDiv);
+      messagesDiv.scrollTop = messagesDiv.scrollHeight;
+
+      try {
+        const response = await fetch('/api/dual-chat/', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': CSRF_TOKEN,
+          },
+          body: JSON.stringify({
+            message: message,
+            chat_type: 'mental_health',
+            mood: mood,
+          })
+        });
+
+        const data = await response.json();
+        loadingDiv.remove();
+
+        if (data.success) {
+          let botResponse = data.response || data.reply || 'Mental health support provided.';
+          displayMessage(messagesDiv, botResponse, 'bot', true);
+        } else {
+          displayMessage(messagesDiv, 'Error: ' + (data.error || 'Unknown error'), 'bot');
+        }
+      } catch (error) {
+        loadingDiv.remove();
+        displayMessage(messagesDiv, 'Connection error. Please try again.', 'bot');
+        console.error(error);
+      }
+    }
+
+    function displayMessage(container, text, sender, isHTML = false) {
+      const messageDiv = document.createElement('div');
+      messageDiv.className = `message ${sender}`;
+      const contentDiv = document.createElement('div');
+      contentDiv.className = 'message-content';
+      if (isHTML) {
+        contentDiv.innerHTML = text;
+      } else {
+        contentDiv.textContent = text;
+      }
+      messageDiv.appendChild(contentDiv);
+      container.appendChild(messageDiv);
+      container.scrollTop = container.scrollHeight;
+    }
+
+    document.getElementById('medical-input').addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') sendMedicalChat();
+    });
+
+    document.getElementById('mental-input').addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') sendMentalChat();
+    });
+  </script>
+</body>
+</html>

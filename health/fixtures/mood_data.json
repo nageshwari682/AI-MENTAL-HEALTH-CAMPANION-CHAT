@@ -1,0 +1,159 @@
+[
+  {
+    "model": "health.mood",
+    "pk": 1,
+    "fields": {
+      "mood_type": "excellent",
+      "display_name": "Excellent",
+      "emoji": "😄",
+      "color": "#4CAF50",
+      "description": "You're feeling great! You have positive energy and optimism.",
+      "tips": [
+        "Share your joy with others",
+        "Channel this positive energy into productive activities",
+        "Practice gratitude for what's going well",
+        "Help someone else feel better"
+      ],
+      "recommended_activities": [
+        "Share positive experiences with friends",
+        "Complete a challenging goal",
+        "Volunteer or help others",
+        "Start a new creative project"
+      ],
+      "created_at": "2025-01-01T00:00:00Z",
+      "updated_at": "2025-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "health.mood",
+    "pk": 2,
+    "fields": {
+      "mood_type": "good",
+      "display_name": "Good",
+      "emoji": "🙂",
+      "color": "#8BC34A",
+      "description": "You're feeling well and content. Things are going smoothly.",
+      "tips": [
+        "Maintain your current positive momentum",
+        "Engage in activities you enjoy",
+        "Connect with people you care about",
+        "Set small goals to build on this feeling"
+      ],
+      "recommended_activities": [
+        "Exercise or go for a walk",
+        "Spend time with friends",
+        "Practice a hobby",
+        "Read or listen to music"
+      ],
+      "created_at": "2025-01-01T00:00:00Z",
+      "updated_at": "2025-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "health.mood",
+    "pk": 3,
+    "fields": {
+      "mood_type": "neutral",
+      "display_name": "Neutral",
+      "emoji": "😐",
+      "color": "#FFC107",
+      "description": "You're feeling okay. Neither particularly good nor bad.",
+      "tips": [
+        "This is a good time to take care of yourself",
+        "Small positive actions can shift your mood",
+        "Practice mindfulness to understand your feelings",
+        "Take breaks and rest when needed"
+      ],
+      "recommended_activities": [
+        "Meditation or mindfulness practice",
+        "Take a nature walk",
+        "Journal your thoughts",
+        "Listen to calming music"
+      ],
+      "created_at": "2025-01-01T00:00:00Z",
+      "updated_at": "2025-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "health.mood",
+    "pk": 4,
+    "fields": {
+      "mood_type": "stressed",
+      "display_name": "Stressed",
+      "emoji": "😰",
+      "color": "#FF9800",
+      "description": "You're feeling overwhelmed or pressured. Things feel challenging.",
+      "tips": [
+        "Break tasks into smaller, manageable steps",
+        "Take deep breaths and slow down",
+        "Identify what specifically is causing stress",
+        "Ask for help when you need it",
+        "Take a break from work or responsibilities"
+      ],
+      "recommended_activities": [
+        "Deep breathing exercises",
+        "Progressive muscle relaxation",
+        "Take a warm bath or shower",
+        "Go for a walk in nature",
+        "Talk to someone you trust"
+      ],
+      "created_at": "2025-01-01T00:00:00Z",
+      "updated_at": "2025-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "health.mood",
+    "pk": 5,
+    "fields": {
+      "mood_type": "anxious",
+      "display_name": "Anxious",
+      "emoji": "😟",
+      "color": "#F44336",
+      "description": "You're feeling worried or nervous. Your mind might be racing.",
+      "tips": [
+        "Ground yourself with the 5-4-3-2-1 technique",
+        "Challenge anxious thoughts with evidence",
+        "Practice slow, deep breathing",
+        "Limit caffeine and get adequate sleep",
+        "Remember that anxiety is temporary"
+      ],
+      "recommended_activities": [
+        "Guided meditation",
+        "Breathing exercises (4-7-8 technique)",
+        "Progressive muscle relaxation",
+        "Yoga or gentle stretching",
+        "Talk to a therapist or counselor"
+      ],
+      "created_at": "2025-01-01T00:00:00Z",
+      "updated_at": "2025-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "health.mood",
+    "pk": 6,
+    "fields": {
+      "mood_type": "depressed",
+      "display_name": "Depressed",
+      "emoji": "😢",
+      "color": "#9C27B0",
+      "description": "You're feeling sad, hopeless, or low. This is a difficult time.",
+      "tips": [
+        "Be gentle with yourself - it's okay to feel this way",
+        "Reach out to someone you trust",
+        "Small steps matter - start with self-care",
+        "Consider professional help from a therapist",
+        "Remember that this feeling will pass",
+        "Maintain basic routines even if hard"
+      ],
+      "recommended_activities": [
+        "Talk to a mental health professional",
+        "Spend time with supportive people",
+        "Gentle movement or stretching",
+        "Practice self-compassion",
+        "Engage in meaningful but low-pressure activities"
+      ],
+      "created_at": "2025-01-01T00:00:00Z",
+      "updated_at": "2025-01-01T00:00:00Z"
+    }
+  }
+]

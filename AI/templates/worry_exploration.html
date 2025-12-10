@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Worry Exploration - Analyze & Reframe</title>
+    <link rel="icon" type="image/svg+xml" href="{% static 'favicon-default.svg' %}" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'css/exercise_templates.css' %}">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-top">
+                <button class="back-btn" onclick="history.back()">
+                    <i class="fas fa-arrow-left"></i>
+                </button>
+                <div class="header-content">
+                    <h1><i class="fas fa-thought-bubble"></i> Worry Exploration</h1>
+                    <p>Analyze and reframe your worries</p>
+                </div>
+                <div class="session-counter">
+                    <span id="session-count" class="badge">0</span>
+                </div>
+            </div>
+        </header>
+
+        <main class="main-content">
+            <!-- Form Section -->
+            <section class="form-section">
+                <div class="form-container">
+                    <h2><i class="fas fa-plus-circle"></i> Explore a Worry</h2>
+                    <form id="worry-form">
+                        <div class="form-group">
+                            <label for="worry">Your worry (what are you worried about?) <span class="required">*</span></label>
+                            <textarea id="worry" placeholder="e.g., I'll never get that job..." rows="3"></textarea>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="category">Category <span class="required">*</span></label>
+                                <select id="category">
+                                    <option value="">Select category</option>
+                                    <option value="Health">🏥 Health</option>
+                                    <option value="Work">💼 Work</option>
+                                    <option value="Relationships">👥 Relationships</option>
+                                    <option value="Finance">💰 Finance</option>
+                                    <option value="Future">🔮 Future</option>
+                                    <option value="Other">📌 Other</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="intensity">Intensity (0-10)</label>
+                                <input type="number" id="intensity" min="0" max="10" value="5">
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="realistic">What's realistic about this worry?</label>
+                            <textarea id="realistic" placeholder="What parts are true or have some truth?" rows="3"></textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="catastrophe">What are you catastrophizing?</label>
+                            <textarea id="catastrophe" placeholder="What worst-case thinking are you doing?" rows="2"></textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="reframed">More balanced perspective <span class="required">*</span></label>
+                            <textarea id="reframed" placeholder="A more realistic, balanced way to think about this..." rows="3"></textarea>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i> Save Exploration
+                        </button>
+                    </form>
+                </div>
+            </section>
+
+            <!-- Worries List -->
+            <section class="list-section">
+                <h2><i class="fas fa-list"></i> Your Worries</h2>
+                <div id="worries-container" class="sessions-grid">
+                    <div class="empty-state">
+                        <i class="fas fa-inbox"></i>
+                        <p>No worries explored yet. Start reframing! 🌟</p>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Loading Indicator -->
+    <div id="loading" class="loading" style="display:none;">
+        <div class="spinner"></div>
+    </div>
+
+    <script>
+        const API_BASE = '/api';
+
+        function showNotification(message, type = 'success') {
+            const notification = document.createElement('div');
+            notification.className = `notification notification-${type}`;
+            notification.innerHTML = `<i class="fas fa-${type === 'success' ? 'check' : 'exclamation'}-circle"></i> ${message}`;
+            document.body.appendChild(notification);
+            setTimeout(() => notification.remove(), 3000);
+        }
+
+        // Form submission
+        document.getElementById('worry-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const worry = document.getElementById('worry').value.trim();
+            const category = document.getElementById('category').value;
+            const reframed = document.getElementById('reframed').value.trim();
+
+            if (!worry || !category || !reframed) {
+                showNotification('Please fill in all required fields', 'error');
+                return;
+            }
+
+            const payload = {
+                worry_statement: worry,
+                worry_intensity: parseInt(document.getElementById('intensity').value),
+                worry_category: category,
+                root_cause: '',
+                realistic_assessment: document.getElementById('realistic').value.trim(),
+                catastrophic_thinking: document.getElementById('catastrophe').value.trim(),
+                reframed_worry: reframed,
+                new_intensity: Math.max(0, parseInt(document.getElementById('intensity').value) - 3),
+                coping_strategies: []
+            };
+
+            try {
+                const response = await fetch(`${API_BASE}/worry-exploration/create/`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                const result = await response.json();
+                if (result.success) {
+                    showNotification('Worry explored and reframed! ✨', 'success');
+                    document.getElementById('worry-form').reset();
+                    loadWorries();
+                } else {
+                    showNotification(result.message || 'Failed to save', 'error');
+                }
+            } catch (error) {
+                showNotification('Error saving worry', 'error');
+            }
+        });
+
+        // Load worries
+        async function loadWorries() {
+            try {
+                const response = await fetch(`${API_BASE}/worry-exploration/`);
+                const result = await response.json();
+
+                if (result.success) {
+                    const worries = result.worries || [];
+                    document.getElementById('session-count').textContent = worries.length;
+                    renderWorries(worries);
+                }
+            } catch (error) {
+                console.error('Error loading worries:', error);
+            }
+        }
+
+        // Render worries
+        function renderWorries(worries) {
+            const container = document.getElementById('worries-container');
+
+            if (worries.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-inbox"></i>
+                        <p>No worries explored yet. Start reframing! 🌟</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = worries.map(w => `
+                <div class="card">
+                    <div class="card-header">
+                        <h3>💭 ${w.worry_category}</h3>
+                        <button class="delete-btn" onclick="deleteWorry(${w.id})" title="Delete">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                    <div class="metadata">
+                        <span class="intensity-badge">Before: ${w.worry_intensity}/10</span>
+                        <span class="intensity-badge success">After: ${w.new_intensity}/10</span>
+                    </div>
+                    <div class="worry-sections">
+                        <div class="section">
+                            <strong>Your worry:</strong>
+                            <p>${w.worry_statement}</p>
+                        </div>
+                        ${w.realistic_assessment ? `
+                            <div class="section">
+                                <strong>What's realistic:</strong>
+                                <p>${w.realistic_assessment}</p>
+                            </div>
+                        ` : ''}
+                        ${w.catastrophic_thinking ? `
+                            <div class="section catastrophe">
+                                <strong>Catastrophizing:</strong>
+                                <p>${w.catastrophic_thinking}</p>
+                            </div>
+                        ` : ''}
+                        <div class="section reframed">
+                            <strong>🌟 More balanced perspective:</strong>
+                            <p>${w.reframed_worry}</p>
+                        </div>
+                    </div>
+                    <small>${new Date(w.created_at).toLocaleDateString()}</small>
+                </div>
+            `).join('');
+        }
+
+        async function deleteWorry(worryId) {
+            if (!confirm('Delete this worry exploration?')) return;
+            try {
+                await fetch(`${API_BASE}/worry-exploration/${worryId}/delete/`, { method: 'POST' });
+                showNotification('Worry deleted', 'success');
+                loadWorries();
+            } catch (error) {
+                showNotification('Error deleting worry', 'error');
+            }
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', loadWorries);
+    </script>
+</body>
+</html>

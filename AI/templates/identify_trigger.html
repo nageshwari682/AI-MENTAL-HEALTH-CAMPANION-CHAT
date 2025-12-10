@@ -1,0 +1,1327 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Identify and track emotional triggers with structured cognitive therapy techniques" />
+    <title>Identify Trigger - Emotion Tracking</title>
+    <link rel="icon" type="image/svg+xml" href="{% static 'favicon-default.svg' %}" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* ============================================
+           CSS VARIABLES & DESIGN SYSTEM
+           ============================================ */
+        :root {
+            --primary: #6366f1;
+            --primary-hover: #4f46e5;
+            --primary-light: #e0e7ff;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --bg: #f8fafc;
+            --bg-secondary: #f1f5f9;
+            --card: #ffffff;
+            --text: #111827;
+            --text-muted: #6b7280;
+            --border: #e5e7eb;
+            --border-light: #f1f5f9;
+            --shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.1);
+            --radius: 12px;
+            --radius-sm: 8px;
+            --radius-xs: 6px;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            --spacing-xs: 0.5rem;
+            --spacing-sm: 0.75rem;
+            --spacing-md: 1rem;
+            --spacing-lg: 1.5rem;
+            --spacing-xl: 2rem;
+        }
+
+        /* ============================================
+           GLOBAL STYLES
+           ============================================ */
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(135deg, var(--bg) 0%, var(--bg-secondary) 100%);
+            color: var(--text);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        /* ============================================
+           CONTAINER & LAYOUT
+           ============================================ */
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: var(--spacing-xl) var(--spacing-lg);
+        }
+
+        /* Page Header */
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: var(--spacing-xl);
+            gap: var(--spacing-lg);
+        }
+
+        .page-header h1 {
+            margin: 0 0 var(--spacing-xs) 0;
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--text);
+        }
+
+        .page-header p {
+            margin: 0;
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        /* ============================================
+           CARD COMPONENT
+           ============================================ */
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: var(--spacing-lg);
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+        }
+
+        .card:hover {
+            box-shadow: var(--shadow-md);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-md);
+            margin-bottom: var(--spacing-lg);
+            padding-bottom: var(--spacing-lg);
+            border-bottom: 1px solid var(--border-light);
+        }
+
+        .card-header-icon {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 2.5rem;
+            height: 2.5rem;
+            background: var(--primary-light);
+            border-radius: var(--radius-sm);
+            color: var(--primary);
+            font-size: 1.25rem;
+        }
+
+        .card-header h2 {
+            margin: 0;
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        /* ============================================
+           FORM ELEMENTS
+           ============================================ */
+        .form-group {
+            margin-bottom: var(--spacing-lg);
+        }
+
+        .form-group:last-child {
+            margin-bottom: 0;
+        }
+
+        label {
+            display: block;
+            margin-bottom: var(--spacing-sm);
+            font-weight: 600;
+            font-size: 0.95rem;
+            color: var(--text);
+        }
+
+        label small {
+            display: block;
+            margin-top: var(--spacing-xs);
+            font-weight: 400;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        textarea,
+        input[type="text"],
+        input[type="email"],
+        input[type="number"],
+        select {
+            width: 100%;
+            padding: 0.875rem;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            font-family: inherit;
+            font-size: 1rem;
+            color: var(--text);
+            background-color: #fafbfc;
+            transition: var(--transition);
+        }
+
+        textarea:focus,
+        input:focus,
+        select:focus {
+            outline: none;
+            border-color: var(--primary);
+            background-color: white;
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 4rem;
+            font-family: inherit;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            height: 6px;
+            border-radius: 3px;
+            background: var(--border-light);
+            outline: none;
+            -webkit-appearance: none;
+            appearance: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 1.25rem;
+            height: 1.25rem;
+            border-radius: 50%;
+            background: var(--primary);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        input[type="range"]::-webkit-slider-thumb:hover {
+            background: var(--primary-hover);
+            transform: scale(1.1);
+        }
+
+        input[type="range"]::-moz-range-thumb {
+            width: 1.25rem;
+            height: 1.25rem;
+            border-radius: 50%;
+            background: var(--primary);
+            cursor: pointer;
+            border: none;
+            transition: var(--transition);
+        }
+
+        input[type="range"]::-moz-range-thumb:hover {
+            background: var(--primary-hover);
+            transform: scale(1.1);
+        }
+
+        /* ============================================
+           BUTTONS
+           ============================================ */
+        .btn {
+            padding: 0.625rem 1.25rem;
+            border: none;
+            border-radius: var(--radius-sm);
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            gap: var(--spacing-xs);
+            text-decoration: none;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: var(--primary-hover);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .btn-secondary {
+            background: var(--bg-secondary);
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover:not(:disabled) {
+            background: var(--border-light);
+            border-color: var(--text-muted);
+        }
+
+        /* ============================================
+           ACTIONS CONTAINER
+           ============================================ */
+        .actions {
+            display: flex;
+            gap: var(--spacing-md);
+            margin-top: var(--spacing-lg);
+            flex-wrap: wrap;
+            justify-content: flex-end;
+        }
+
+        /* ============================================
+           LAYOUT GRID
+           ============================================ */
+        .layout-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: var(--spacing-lg);
+        }
+
+        /* ============================================
+           TIPS SECTION
+           ============================================ */
+        .tips-section {
+            background: linear-gradient(135deg, var(--primary-light) 0%, rgba(99, 102, 241, 0.05) 100%);
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-sm);
+            padding: var(--spacing-lg);
+            margin-top: var(--spacing-lg);
+        }
+
+        .tips-section h3 {
+            margin: 0 0 var(--spacing-md) 0;
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .tips-section p {
+            margin: 0 0 var(--spacing-sm) 0;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            line-height: 1.6;
+        }
+
+        .tips-section p:last-child {
+            margin-bottom: 0;
+        }
+
+        /* ============================================
+           TRIGGER TYPE BADGE
+           ============================================ */
+        .trigger-badge {
+            display: inline-block;
+            padding: 0.375rem 0.75rem;
+            background: linear-gradient(135deg, var(--primary-light) 0%, rgba(99, 102, 241, 0.05) 100%);
+            color: var(--primary);
+            border-radius: 999px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: capitalize;
+        }
+
+        /* ============================================
+           INTENSITY DISPLAY
+           ============================================ */
+        .intensity-display {
+            font-weight: 700;
+            font-size: 1.25rem;
+            color: var(--primary);
+        }
+
+        /* ============================================
+           TRIGGER ITEMS LIST
+           ============================================ */
+        .trigger-item {
+            padding: var(--spacing-md);
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-sm);
+            background: #fafbfc;
+            transition: var(--transition);
+            cursor: pointer;
+        }
+
+        .trigger-item:hover {
+            background: white;
+            border-color: var(--primary);
+            box-shadow: var(--shadow-md);
+            transform: translateY(-1px);
+        }
+
+        .trigger-item-title {
+            font-weight: 600;
+            color: var(--text);
+            margin: 0 0 var(--spacing-xs) 0;
+        }
+
+        .trigger-item-meta {
+            display: flex;
+            gap: var(--spacing-sm);
+            align-items: center;
+            flex-wrap: wrap;
+            margin-top: var(--spacing-xs);
+        }
+
+        .trigger-item-date {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 2rem var(--spacing-lg);
+            color: var(--text-muted);
+        }
+
+        .empty-state-icon {
+            font-size: 2.5rem;
+            opacity: 0.3;
+            margin-bottom: var(--spacing-md);
+        }
+
+        .empty-state p {
+            margin: 0;
+            font-size: 0.95rem;
+        }
+
+        /* ============================================
+           CONTROL GROUP
+           ============================================ */
+        .control-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: var(--spacing-md);
+        }
+
+        /* ============================================
+           RESPONSIVE DESIGN - DESKTOP FIRST
+           ============================================ */
+
+        /* Extra Large Screens (1600px+) - Premium Desktop */
+        @media (min-width: 1600px) {
+            .container {
+                padding: 3rem 4rem;
+                max-width: 1400px;
+            }
+
+            .page-header {
+                margin-bottom: 3rem;
+            }
+
+            .page-header h1 {
+                font-size: 2.5rem;
+                font-weight: 800;
+            }
+
+            .card {
+                padding: 2rem;
+                border-radius: 16px;
+                box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            }
+
+            .card:hover {
+                box-shadow: 0 20px 40px rgba(0, 0, 0, 0.12);
+            }
+
+            .card-header-icon {
+                width: 3.5rem;
+                height: 3.5rem;
+                font-size: 1.5rem;
+            }
+
+            textarea {
+                min-height: 6rem;
+                font-size: 1.05rem;
+            }
+
+            .btn {
+                padding: 0.75rem 1.75rem;
+                font-size: 1rem;
+            }
+
+            .btn:hover:not(:disabled) {
+                transform: translateY(-3px);
+                box-shadow: 0 8px 20px rgba(99, 102, 241, 0.3);
+            }
+
+            .trigger-item {
+                padding: 1.5rem;
+            }
+
+            .trigger-item:hover {
+                transform: translateY(-2px);
+            }
+        }
+
+        /* Large Desktop Screens (1366px - 1599px) */
+        @media (max-width: 1599px) and (min-width: 1366px) {
+            .container {
+                padding: 2.5rem 3.5rem;
+                max-width: 1300px;
+            }
+
+            .page-header h1 {
+                font-size: 2.25rem;
+                font-weight: 800;
+            }
+
+            .card {
+                padding: 1.75rem;
+                border-radius: 14px;
+                box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+            }
+
+            .card:hover {
+                box-shadow: 0 15px 35px rgba(0, 0, 0, 0.12);
+            }
+
+            .card-header-icon {
+                width: 3rem;
+                height: 3rem;
+                font-size: 1.35rem;
+            }
+
+            textarea {
+                min-height: 5.5rem;
+            }
+
+            .btn {
+                padding: 0.7rem 1.5rem;
+                font-size: 0.95rem;
+            }
+
+            .btn:hover:not(:disabled) {
+                transform: translateY(-2px);
+                box-shadow: 0 6px 16px rgba(99, 102, 241, 0.25);
+            }
+
+            .trigger-item {
+                padding: 1.25rem;
+            }
+        }
+
+        /* Standard Desktop Screens (1024px - 1365px) */
+        @media (max-width: 1365px) and (min-width: 1024px) {
+            .container {
+                padding: 2rem 2.5rem;
+            }
+
+            .page-header h1 {
+                font-size: 2rem;
+                font-weight: 700;
+            }
+
+            .card {
+                padding: 1.5rem;
+                border-radius: 12px;
+                box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            }
+
+            .card:hover {
+                box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+            }
+
+            .card-header-icon {
+                width: 2.75rem;
+                height: 2.75rem;
+                font-size: 1.2rem;
+            }
+
+            textarea {
+                min-height: 4.5rem;
+            }
+
+            .btn {
+                padding: 0.65rem 1.25rem;
+                font-size: 0.9rem;
+            }
+
+            .btn:hover:not(:disabled) {
+                transform: translateY(-1px);
+                box-shadow: 0 4px 12px rgba(99, 102, 241, 0.2);
+            }
+
+            .trigger-item {
+                padding: 1rem;
+            }
+
+            .trigger-item:hover {
+                transform: translateY(-1px);
+            }
+        }
+
+        /* Medium Screens (768px - 1023px) Tablet */
+        @media (max-width: 1023px) {
+            .container {
+                padding: var(--spacing-lg) var(--spacing-md);
+            }
+
+            .page-header {
+                flex-direction: column;
+                margin-bottom: var(--spacing-lg);
+                gap: var(--spacing-md);
+            }
+
+            .page-header h1 {
+                font-size: 1.75rem;
+            }
+
+            .layout-grid {
+                grid-template-columns: 1fr;
+                gap: var(--spacing-lg);
+            }
+
+            .card {
+                padding: var(--spacing-lg);
+            }
+
+            .control-group {
+                grid-template-columns: 1fr;
+            }
+
+            textarea,
+            input[type="text"],
+            select {
+                padding: 0.75rem;
+            }
+
+            label {
+                font-size: 0.9rem;
+                margin-bottom: var(--spacing-xs);
+            }
+
+            .actions {
+                justify-content: flex-start;
+            }
+
+            .trigger-item {
+                padding: var(--spacing-md);
+            }
+        }
+
+        /* Small Screens (480px - 767px) Mobile */
+        @media (max-width: 767px) {
+            :root {
+                --radius: 10px;
+                --radius-sm: 6px;
+                --spacing-xl: 1.5rem;
+                --spacing-lg: 1rem;
+            }
+
+            .container {
+                padding: var(--spacing-lg) var(--spacing-md);
+            }
+
+            .page-header {
+                flex-direction: column;
+                align-items: stretch;
+                margin-bottom: var(--spacing-lg);
+                gap: var(--spacing-md);
+            }
+
+            .page-header h1 {
+                font-size: 1.5rem;
+                font-weight: 700;
+                margin: 0;
+            }
+
+            .page-header p {
+                font-size: 0.85rem;
+            }
+
+            .btn {
+                padding: 0.6rem 1rem;
+                font-size: 0.9rem;
+            }
+
+            .card {
+                padding: var(--spacing-md);
+                border-radius: var(--radius-sm);
+            }
+
+            .card-header {
+                gap: var(--spacing-sm);
+                margin-bottom: var(--spacing-md);
+                padding-bottom: var(--spacing-md);
+            }
+
+            .card-header-icon {
+                width: 2rem;
+                height: 2rem;
+                font-size: 1rem;
+            }
+
+            .card-header h2 {
+                font-size: 1.1rem;
+            }
+
+            .form-group {
+                margin-bottom: var(--spacing-md);
+            }
+
+            label {
+                font-size: 0.85rem;
+                margin-bottom: var(--spacing-xs);
+            }
+
+            textarea,
+            input[type="text"],
+            input[type="email"],
+            input[type="number"],
+            select {
+                padding: 0.7rem;
+                font-size: 1rem;
+            }
+
+            textarea {
+                min-height: 3.5rem;
+            }
+
+            .control-group {
+                grid-template-columns: 1fr;
+            }
+
+            .actions {
+                flex-direction: column;
+                gap: var(--spacing-sm);
+                margin-top: var(--spacing-md);
+                justify-content: stretch;
+            }
+
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .trigger-item {
+                padding: var(--spacing-md);
+                border-radius: var(--radius-sm);
+            }
+
+            .trigger-item-title {
+                font-size: 0.95rem;
+            }
+
+            .tips-section {
+                padding: var(--spacing-md);
+            }
+
+            .tips-section h3 {
+                font-size: 0.95rem;
+                margin-bottom: var(--spacing-sm);
+            }
+
+            .tips-section p {
+                font-size: 0.85rem;
+            }
+
+            .empty-state {
+                padding: 1.5rem var(--spacing-md);
+            }
+
+            .empty-state-icon {
+                font-size: 2rem;
+            }
+        }
+
+        /* Extra Small Screens (< 480px) */
+        @media (max-width: 479px) {
+            :root {
+                --spacing-xl: 1.25rem;
+                --spacing-lg: 0.875rem;
+                --spacing-md: 0.75rem;
+                font-size: 15px;
+            }
+
+            .container {
+                padding: var(--spacing-lg) var(--spacing-md);
+            }
+
+            .page-header {
+                flex-direction: column;
+                align-items: stretch;
+                margin-bottom: var(--spacing-lg);
+                gap: var(--spacing-sm);
+            }
+
+            .page-header h1 {
+                font-size: 1.35rem;
+                font-weight: 700;
+                margin: 0;
+            }
+
+            .page-header p {
+                display: none;
+            }
+
+            .btn {
+                padding: 0.55rem 0.875rem;
+                font-size: 0.85rem;
+            }
+
+            .btn i {
+                display: none;
+            }
+
+            .card {
+                padding: var(--spacing-md);
+            }
+
+            .card-header {
+                gap: var(--spacing-xs);
+                margin-bottom: var(--spacing-md);
+                padding-bottom: var(--spacing-md);
+            }
+
+            .card-header-icon {
+                width: 1.75rem;
+                height: 1.75rem;
+                font-size: 0.9rem;
+            }
+
+            .card-header h2 {
+                font-size: 1rem;
+            }
+
+            label {
+                font-size: 0.8rem;
+                margin-bottom: var(--spacing-xs);
+            }
+
+            label small {
+                display: none;
+            }
+
+            textarea,
+            input[type="text"],
+            input[type="email"],
+            input[type="number"],
+            select {
+                padding: 0.65rem;
+                font-size: 16px;
+            }
+
+            textarea {
+                min-height: 3rem;
+            }
+
+            .control-group {
+                grid-template-columns: 1fr;
+            }
+
+            .actions {
+                flex-direction: column;
+                gap: var(--spacing-xs);
+                margin-top: var(--spacing-md);
+            }
+
+            .btn {
+                width: 100%;
+                justify-content: center;
+                font-weight: 700;
+            }
+
+            .trigger-item {
+                padding: var(--spacing-sm);
+                border-radius: var(--radius-xs);
+            }
+
+            .trigger-item-title {
+                font-size: 0.85rem;
+            }
+
+            .trigger-item-meta {
+                gap: var(--spacing-xs);
+            }
+
+            .trigger-item-date {
+                font-size: 0.75rem;
+            }
+
+            .tips-section {
+                padding: var(--spacing-md);
+                margin-top: var(--spacing-md);
+            }
+
+            .tips-section h3 {
+                font-size: 0.9rem;
+                margin-bottom: var(--spacing-sm);
+            }
+
+            .tips-section p {
+                font-size: 0.8rem;
+                line-height: 1.5;
+            }
+
+            .empty-state {
+                padding: 1.25rem var(--spacing-sm);
+            }
+
+            .empty-state-icon {
+                font-size: 1.75rem;
+                margin-bottom: var(--spacing-sm);
+            }
+
+            .empty-state p {
+                font-size: 0.8rem;
+            }
+        }
+
+        /* Landscape Orientation Adjustments */
+        @media (max-width: 900px) and (orientation: landscape) {
+            .container {
+                padding: var(--spacing-md) var(--spacing-lg);
+            }
+
+            textarea {
+                min-height: 3rem;
+            }
+
+            .actions {
+                margin-top: var(--spacing-md);
+            }
+        }
+
+        /* Print Styles */
+        @media print {
+            body {
+                background: white;
+            }
+
+            .btn,
+            .actions,
+            .page-header button {
+                display: none;
+            }
+
+            .card {
+                page-break-inside: avoid;
+                border: 1px solid #ddd;
+                box-shadow: none;
+            }
+
+            .trigger-item {
+                page-break-inside: avoid;
+            }
+        }
+
+        /* High Contrast Mode */
+        @media (prefers-contrast: more) {
+            :root {
+                --border: #333;
+                --border-light: #ccc;
+                --text-muted: #555;
+            }
+
+            .card {
+                border-width: 2px;
+            }
+
+            .btn {
+                border: 2px solid transparent;
+            }
+        }
+
+        /* Dark Mode Support */
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --bg: #0f172a;
+                --bg-secondary: #1e293b;
+                --card: #1e293b;
+                --text: #f1f5f9;
+                --text-muted: #cbd5e1;
+                --border: #334155;
+                --border-light: #475569;
+                --primary-light: #1e3a8a;
+            }
+
+            body {
+                background: linear-gradient(135deg, var(--bg) 0%, var(--bg-secondary) 100%);
+            }
+
+            textarea,
+            input[type="text"],
+            input[type="email"],
+            input[type="number"],
+            select {
+                background-color: #334155;
+                color: var(--text);
+                border-color: var(--border);
+            }
+
+            textarea:focus,
+            input:focus,
+            select:focus {
+                background-color: #475569;
+                box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+            }
+
+            .trigger-item {
+                background: #334155;
+            }
+
+            .trigger-item:hover {
+                background: #475569;
+            }
+        }
+
+        /* Desktop Scrollbar Styling */
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 5px;
+            transition: var(--transition);
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--text-muted);
+        }
+
+        /* Reduced Motion */
+        @media (prefers-reduced-motion: reduce) {
+            * {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <main class="container">
+        <!-- Page Header -->
+        <header class="page-header">
+            <div>
+                <h1>Identify Trigger</h1>
+                <p>Capture the context and automatic thoughts when emotions arise</p>
+            </div>
+            <button class="btn btn-secondary" onclick="history.back()" title="Go back to previous page">
+                <i class="fas fa-arrow-left"></i> Back
+            </button>
+        </header>
+
+        <!-- Main Layout Grid -->
+        <div class="layout-grid">
+            <!-- Main Form Section -->
+            <article>
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-header-icon">
+                            <i class="fas fa-bullseye"></i>
+                        </div>
+                        <h2>Record Trigger</h2>
+                    </div>
+
+                    <form id="triggerForm" onsubmit="handleSaveTrigger(event)">
+                        <!-- Title Input -->
+                        <div class="form-group">
+                            <label for="trigger_title">
+                                Short Title
+                                <small>Give this trigger a brief, descriptive name</small>
+                            </label>
+                            <input 
+                                id="trigger_title" 
+                                type="text"
+                                placeholder="e.g., Argument at work, Rejection feedback"
+                                aria-describedby="title_help"
+                            />
+                        </div>
+
+                        <!-- Description -->
+                        <div class="form-group">
+                            <label for="trigger_description">
+                                Description & Context
+                                <small>What happened? Where were you? Who was involved?</small>
+                            </label>
+                            <textarea 
+                                id="trigger_description" 
+                                placeholder="Describe the situation in detail..."
+                                aria-describedby="description_help"
+                            ></textarea>
+                        </div>
+
+                        <!-- Automatic Thoughts -->
+                        <div class="form-group">
+                            <label for="automatic_thoughts">
+                                Automatic Thoughts
+                                <small>What went through your mind? List one per line</small>
+                            </label>
+                            <textarea 
+                                id="automatic_thoughts" 
+                                placeholder="I'm useless&#10;Everyone thinks I'm incompetent&#10;I'll never succeed"
+                                aria-describedby="thoughts_help"
+                            ></textarea>
+                        </div>
+
+                        <!-- Trigger Type & Intensity Controls -->
+                        <div class="control-group">
+                            <div class="form-group">
+                                <label for="trigger_type">
+                                    <i class="fas fa-tag" style="color: var(--primary); margin-right: 0.5rem;"></i>
+                                    Trigger Type
+                                </label>
+                                <select id="trigger_type" required>
+                                    <option value="">Select a type...</option>
+                                    <option value="external">External Event</option>
+                                    <option value="internal">Internal Thought</option>
+                                    <option value="sensory">Sensory (Sound, Smell, etc.)</option>
+                                    <option value="memory">Memory</option>
+                                    <option value="other">Other</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="trigger_intensity">
+                                    <i class="fas fa-thermometer-half" style="color: var(--primary); margin-right: 0.5rem;"></i>
+                                    Intensity Level
+                                    <small>How intense was your emotional reaction?</small>
+                                </label>
+                                <div style="display: flex; align-items: center; gap: var(--spacing-md);">
+                                    <input 
+                                        type="range" 
+                                        id="trigger_intensity" 
+                                        min="0" 
+                                        max="10" 
+                                        value="5"
+                                        style="flex: 1;"
+                                    />
+                                    <output class="intensity-display" id="tr_int">5</output>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="actions">
+                            <button type="reset" class="btn btn-secondary" onclick="handleClearTrigger()">
+                                <i class="fas fa-redo"></i> Clear
+                            </button>
+                            <button type="submit" class="btn btn-primary" id="submitBtn">
+                                <i class="fas fa-save"></i> Save Trigger
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Tips Section -->
+                <div class="tips-section">
+                    <h3><i class="fas fa-lightbulb"></i> Tips for Effective Triggers</h3>
+                    <p><strong>Be specific:</strong> Include concrete details about what happened, not just general statements.</p>
+                    <p><strong>Capture thoughts quickly:</strong> Write down the exact thoughts that went through your mind in the moment.</p>
+                    <p><strong>Note the intensity:</strong> Your emotional intensity helps you recognize patterns over time.</p>
+                    <p><strong>Use this data:</strong> Review your triggers to identify patterns and work on targeted interventions.</p>
+                </div>
+            </article>
+
+            <!-- Sidebar: Recent Triggers -->
+            <aside>
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-header-icon">
+                            <i class="fas fa-history"></i>
+                        </div>
+                        <h2>Recent Triggers</h2>
+                    </div>
+                    <div id="tr_list" style="display: flex; flex-direction: column; gap: var(--spacing-md);">
+                        <div class="empty-state">
+                            <div class="empty-state-icon">
+                                <i class="fas fa-inbox"></i>
+                            </div>
+                            <p>No triggers recorded yet</p>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+        </div>
+    </main>
+
+    <script>
+        /**
+         * Update intensity display value
+         */
+        document.getElementById('trigger_intensity').addEventListener('input', function() {
+            document.getElementById('tr_int').textContent = this.value;
+        });
+
+        /**
+         * Handle form submission for saving a trigger
+         * @param {Event} event - Form submission event
+         */
+        async function handleSaveTrigger(event) {
+            event.preventDefault();
+
+            const title = document.getElementById('trigger_title').value.trim();
+            const description = document.getElementById('trigger_description').value.trim();
+            const automatic_thoughts = document.getElementById('automatic_thoughts')
+                .value.split('\n')
+                .map(s => s.trim())
+                .filter(Boolean);
+            const trigger_type = document.getElementById('trigger_type').value;
+            const intensity = parseInt(document.getElementById('trigger_intensity').value || '5', 10);
+            const submitBtn = document.getElementById('submitBtn');
+
+            if (!title && !description) {
+                alert('Please provide a title or description.');
+                return;
+            }
+
+            submitBtn.disabled = true;
+            const originalText = submitBtn.innerHTML;
+            submitBtn.innerHTML = '<span style="display: inline-block; width: 1rem; height: 1rem; border: 2px solid var(--bg-secondary); border-top-color: white; border-radius: 50%; animation: spin 0.8s linear infinite;"></span> Saving...';
+
+            try {
+                const response = await fetch('/api/triggers/create/', {
+                    method: 'POST',
+                    credentials: 'same-origin',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ title, description, automatic_thoughts, trigger_type, intensity })
+                });
+
+                if (!response.ok) {
+                    const errorData = await response.json().catch(() => ({}));
+                    throw new Error(errorData.message || 'Failed to save trigger');
+                }
+
+                const data = await response.json();
+                if (data.success) {
+                    event.target.reset();
+                    document.getElementById('tr_int').textContent = '5';
+                    await loadTriggers();
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Error: ' + (error.message || 'Network error'));
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = originalText;
+            }
+        }
+
+        /**
+         * Clear form and reset intensity
+         */
+        function handleClearTrigger() {
+            document.getElementById('trigger_intensity').value = '5';
+            document.getElementById('tr_int').textContent = '5';
+        }
+
+        /**
+         * Load and display recent triggers
+         */
+        async function loadTriggers() {
+            const list = document.getElementById('tr_list');
+            list.innerHTML = '<div class="empty-state"><p>Loading...</p></div>';
+
+            try {
+                const response = await fetch('/api/triggers/', {
+                    method: 'GET',
+                    credentials: 'same-origin'
+                });
+
+                if (!response.ok) {
+                    throw new Error('Failed to load triggers');
+                }
+
+                const data = await response.json();
+                list.innerHTML = '';
+
+                const triggers = data.triggers || [];
+                if (triggers.length === 0) {
+                    list.innerHTML = `
+                        <div class="empty-state">
+                            <div class="empty-state-icon">
+                                <i class="fas fa-inbox"></i>
+                            </div>
+                            <p>No triggers recorded yet</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                triggers.forEach(trigger => {
+                    const div = document.createElement('div');
+                    div.className = 'trigger-item';
+                    const dateStr = new Date(trigger.created_at).toLocaleString();
+
+                    div.innerHTML = `
+                        <h4 class="trigger-item-title">${escapeHtml(trigger.title || 'Untitled')}</h4>
+                        <div class="trigger-item-meta">
+                            <span class="trigger-badge">${escapeHtml(trigger.trigger_type)}</span>
+                            <span style="font-weight: 600; color: var(--primary);">Intensity: ${trigger.intensity}/10</span>
+                            <span class="trigger-item-date">${dateStr}</span>
+                        </div>
+                    `;
+                    list.appendChild(div);
+                });
+            } catch (error) {
+                console.error('Error loading triggers:', error);
+                list.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">
+                            <i class="fas fa-exclamation-circle"></i>
+                        </div>
+                        <p>Failed to load triggers</p>
+                    </div>
+                `;
+            }
+        }
+
+        /**
+         * Escape HTML special characters for safe display
+         * @param {string} text - Text to escape
+         * @returns {string} - Escaped text
+         */
+        function escapeHtml(text) {
+            if (!text) return '';
+            const map = {
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#39;'
+            };
+            return String(text).replace(/[&<>"']/g, char => map[char]);
+        }
+
+        /**
+         * Initialize page
+         */
+        document.addEventListener('DOMContentLoaded', function() {
+            loadTriggers();
+        });
+    </script>
+    <style>
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</body>
+</html>

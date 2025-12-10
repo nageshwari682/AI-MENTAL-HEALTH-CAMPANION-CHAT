@@ -1,0 +1,2006 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CBT Exercises - Mental Health Companion</title>
+  <link rel="icon" type="image/svg+xml" href="{% static 'favicon-exercises.svg' %}" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --primary: #6366f1;
+      --primary-dark: #4f46e5;
+      --secondary: #ec4899;
+      --success: #10b981;
+      --bg: linear-gradient(135deg, #fdf7f2 0%, #fff4e6 50%, #ffe6f0 100%);
+      --card: #ffffff;
+      --text-dark: #5a4b51;
+      --text-muted: #8b7a82;
+      --border: #f5e6e0;
+      --shadow: 0 10px 15px -3px rgba(255, 179, 198, 0.1);
+      --radius: 12px;
+      --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      --accent: #ffb3c6;
+      --accent-light: #ffd9e2;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      height: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text-pink);
+      overflow-x: hidden;
+    }
+
+    /* Layout */
+    .container {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      gap: 0;
+      min-height: 100vh;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      background: linear-gradient(180deg, #ffffff 0%, #fff9f7 100%);
+      padding: 24px;
+      border-right: 2px solid var(--border);
+      overflow-y: auto;
+      box-shadow: var(--shadow);
+    }
+
+    .sidebar h3 {
+      font-size: 14px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #000;
+      margin-bottom: 16px;
+      margin-top: 24px;
+    }
+
+    .sidebar h3:first-child {
+      margin-top: 5px;
+    }
+
+    .menu-item {
+      padding: 12px 14px;
+      margin-bottom: 8px;
+      border-radius: var(--radius);
+      cursor: pointer;
+      transition: var(--transition);
+      background: transparent;
+      color: var(--text-muted);
+      border-left: 3px solid transparent;
+      font-weight: 500;
+    }
+
+    .menu-item:hover {
+      background: linear-gradient(135deg, rgba(255, 179, 198, 0.15), rgba(255, 230, 240, 0.1));
+      color: var(--primary);
+      border-left-color: var(--primary);
+      transform: translateX(4px);
+    }
+
+    .menu-item.active {
+      background: linear-gradient(135deg, rgba(255, 179, 198, 0.2), rgba(255, 179, 198, 0.1));
+      color: var(--primary);
+      border-left-color: var(--primary);
+    }
+
+    .sub {
+      margin-left: 8px;
+      font-size: 12px;
+      opacity: 0.7;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    /* Main */
+    .main {
+      padding: 40px;
+      overflow-y: auto;
+      background: var(--bg);
+    }
+
+    .main h1 {
+      font-size: 32px;
+      font-weight: 700;
+      margin-bottom: 10px;
+      color: #000;
+      letter-spacing: -0.5px;
+    }
+
+    .main p {
+      font-size: 16px;
+      color: var(--text-muted);
+      margin-bottom: 30px;
+    }
+
+    /* Grid */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 24px;
+      margin-top: 30px;
+    }
+
+    /* Card */
+    .card {
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(255, 240, 245, 0.9) 100%);
+      border-radius: var(--radius);
+      padding: 24px;
+      text-align: center;
+      box-shadow: 0 2px 8px rgba(255, 179, 198, 0.15);
+      cursor: pointer;
+      transition: var(--transition);
+      border: 2px solid var(--accent-light);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .card:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 12px 24px rgba(255, 179, 198, 0.25);
+      border-color: var(--accent);
+      background: linear-gradient(135deg, rgba(255, 255, 255, 1) 0%, rgba(255, 230, 240, 0.95) 100%);
+    }
+
+    .card-icon {
+      font-size: 40px;
+      opacity: 0.8;
+    }
+
+    .card h3 {
+      font-size: 18px;
+      font-weight: 700;
+      color: #000;
+    }
+
+    .card p {
+      font-size: 14px;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    /* Back Button */
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 24px;
+      padding: 10px 18px;
+      background: transparent;
+      color: #000;
+      border: 2px solid var(--primary);
+      border-radius: var(--radius);
+      cursor: pointer;
+      font-weight: 600;
+      transition: var(--transition);
+    }
+
+    .back-btn:hover {
+      background: var(--primary);
+      color: white;
+    }
+
+    /* Hidden */
+    .hidden {
+      display: none;
+    }
+
+    /* Module Page */
+    .module-page {
+      animation: fadeIn 0.3s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 28px;
+      left: 50%;
+      transform: translateX(-50%) translateY(40px);
+      padding: 14px 22px;
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+      color: white;
+      font-size: 15px;
+      border-radius: 8px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease, transform 0.3s ease;
+      z-index: 5000;
+      box-shadow: var(--shadow);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Challenge page styles */
+    .challenge-page {
+      padding: 16px;
+      background: var(--card);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      max-width: 1100px;
+      margin: 0 auto;
+      max-height: calc(100vh - 140px);
+      overflow: auto;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 320px;
+      gap: 18px;
+    }
+
+    @media (max-width: 900px) {
+      .form-grid { grid-template-columns: 1fr; }
+    }
+
+    .field { margin-bottom: 10px; }
+    .field label { display:block; font-size:13px; color:var(--text-muted); margin-bottom:6px; }
+    .field input, .field textarea, .field select { width:100%; padding:10px; border-radius:8px; border:1px solid var(--border); }
+
+    /* Quick Actions */
+    .quick-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .action-btn {
+      padding: 10px 14px;
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.1), rgba(236, 72, 153, 0.05));
+      color: var(--primary);
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 13px;
+      transition: var(--transition);
+    }
+
+    .action-btn:hover {
+      background: var(--primary);
+      color: white;
+    }
+
+    /* Responsive */
+    @media (max-width: 1024px) {
+      .grid {
+        grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      }
+    }
+
+    @media (max-width: 768px) {
+      .container {
+        grid-template-columns: 1fr;
+      }
+
+      .sidebar {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        padding: 16px;
+        border-bottom: 2px solid var(--border);
+        border-right: none;
+        max-height: 200px;
+        overflow-x: auto;
+        overflow-y: hidden;
+      }
+
+      .main {
+        padding: 24px 16px;
+      }
+
+      .main h1 {
+        font-size: 24px;
+      }
+
+      .grid {
+        grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+        gap: 16px;
+      }
+
+      .card {
+        padding: 16px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .sidebar {
+        display: grid;
+        grid-template-columns: 1fr;
+      }
+
+      .main h1 {
+        font-size: 20px;
+      }
+
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* ============================================
+       ENHANCED RESPONSIVE DESIGN
+       ============================================ */
+    
+    /* Extra Large Screens (1600px+) - Premium Desktop */
+    @media (min-width: 1600px) {
+      .container {
+        grid-template-columns: 320px 1fr;
+      }
+
+      .sidebar {
+        padding: 32px 28px;
+      }
+
+      .main {
+        padding: 48px;
+      }
+
+      .main h1 {
+        font-size: 40px;
+        margin-bottom: 12px;
+      }
+
+      .main p {
+        font-size: 18px;
+        margin-bottom: 40px;
+      }
+
+      .grid {
+        grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+        gap: 32px;
+      }
+
+      .card {
+        padding: 28px;
+        border-radius: 16px;
+      }
+
+      .card:hover {
+        transform: translateY(-12px);
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+      }
+
+      .card-icon {
+        font-size: 48px;
+      }
+
+      .card h3 {
+        font-size: 20px;
+      }
+
+      .menu-item {
+        padding: 14px 16px;
+        margin-bottom: 10px;
+        font-size: 16px;
+      }
+
+      .menu-item:hover {
+        transform: translateX(6px);
+      }
+    }
+
+    /* Large Desktop Screens (1366px - 1599px) */
+    @media (max-width: 1599px) and (min-width: 1366px) {
+      .container {
+        grid-template-columns: 300px 1fr;
+      }
+
+      .sidebar {
+        padding: 28px 24px;
+      }
+
+      .main {
+        padding: 40px;
+      }
+
+      .main h1 {
+        font-size: 36px;
+      }
+
+      .grid {
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: 28px;
+      }
+
+      .card {
+        padding: 24px;
+        border-radius: 14px;
+      }
+
+      .card:hover {
+        transform: translateY(-10px);
+      }
+
+      .card-icon {
+        font-size: 44px;
+      }
+
+      .menu-item {
+        padding: 13px 15px;
+      }
+    }
+
+    /* Standard Desktop Screens (1024px - 1365px) */
+    @media (max-width: 1365px) and (min-width: 1024px) {
+      .container {
+        grid-template-columns: 280px 1fr;
+      }
+
+      .main {
+        padding: 32px;
+      }
+
+      .main h1 {
+        font-size: 32px;
+      }
+
+      .grid {
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 24px;
+      }
+
+      .card {
+        padding: 22px;
+      }
+
+      .card:hover {
+        transform: translateY(-8px);
+      }
+    }
+
+    /* Tablet Screens (768px - 1023px) */
+    @media (max-width: 1023px) and (min-width: 768px) {
+      .container {
+        grid-template-columns: 240px 1fr;
+      }
+
+      .sidebar {
+        padding: 20px;
+      }
+
+      .sidebar h3 {
+        font-size: 12px;
+        margin-bottom: 12px;
+        margin-top: 16px;
+      }
+
+      .menu-item {
+        padding: 11px 12px;
+        margin-bottom: 6px;
+        font-size: 14px;
+      }
+
+      .sub {
+        font-size: 11px;
+      }
+
+      .main {
+        padding: 24px;
+      }
+
+      .main h1 {
+        font-size: 28px;
+        margin-bottom: 8px;
+      }
+
+      .main p {
+        font-size: 15px;
+        margin-bottom: 24px;
+      }
+
+      .grid {
+        grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+        gap: 16px;
+        margin-top: 24px;
+      }
+
+      .card {
+        padding: 18px;
+        border-radius: 10px;
+      }
+
+      .card:hover {
+        transform: translateY(-6px);
+      }
+
+      .card-icon {
+        font-size: 36px;
+      }
+
+      .card h3 {
+        font-size: 16px;
+      }
+
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .challenge-page {
+        padding: 14px;
+      }
+    }
+
+    /* Small Mobile Screens (481px - 767px) */
+    @media (max-width: 767px) {
+      .container {
+        grid-template-columns: 1fr;
+      }
+
+      .sidebar {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        padding: 16px;
+        border-bottom: 2px solid var(--border);
+        border-right: none;
+        gap: 8px;
+        max-height: none;
+        overflow: visible;
+      }
+
+      .sidebar h3 {
+        grid-column: 1 / -1;
+        margin-bottom: 12px;
+        margin-top: 0;
+      }
+
+      .sidebar h3:not(:first-child) {
+        margin-top: 12px;
+      }
+
+      .menu-item {
+        padding: 10px 12px;
+        margin-bottom: 0;
+        font-size: 13px;
+        text-align: center;
+      }
+
+      .sub {
+        display: none;
+      }
+
+      .main {
+        padding: 20px 16px;
+      }
+
+      .main h1 {
+        font-size: 24px;
+        margin-bottom: 8px;
+      }
+
+      .main p {
+        font-size: 14px;
+        margin-bottom: 20px;
+      }
+
+      .grid {
+        grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+        gap: 12px;
+        margin-top: 20px;
+      }
+
+      .card {
+        padding: 14px;
+        border-radius: 10px;
+        gap: 8px;
+      }
+
+      .card:hover {
+        transform: translateY(-4px);
+      }
+
+      .card-icon {
+        font-size: 32px;
+      }
+
+      .card h3 {
+        font-size: 14px;
+      }
+
+      .card p {
+        font-size: 12px;
+      }
+
+      .back-btn {
+        padding: 9px 14px;
+        font-size: 13px;
+      }
+
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .challenge-page {
+        padding: 12px;
+        max-height: calc(100vh - 120px);
+        border-radius: 10px;
+      }
+
+      .field input, .field textarea, .field select {
+        font-size: 16px;
+        padding: 12px;
+      }
+
+      .action-btn {
+        padding: 9px 12px;
+        font-size: 12px;
+      }
+    }
+
+    /* Extra Small Mobile Screens (<480px) */
+    @media (max-width: 479px) {
+      .container {
+        grid-template-columns: 1fr;
+      }
+
+      .sidebar {
+        display: grid;
+        grid-template-columns: 1fr;
+        padding: 12px;
+        border-bottom: 2px solid var(--border);
+        gap: 4px;
+        max-height: auto;
+      }
+
+      .sidebar h3 {
+        font-size: 11px;
+        margin: 10px 0 8px 0;
+        padding: 0 4px;
+      }
+
+      .sidebar h3:first-child {
+        margin-top: 0;
+      }
+
+      .menu-item {
+        padding: 9px 10px;
+        margin-bottom: 0;
+        font-size: 12px;
+        border-radius: 8px;
+      }
+
+      .menu-item:hover {
+        transform: translateX(2px);
+      }
+
+      .sub {
+        display: none;
+      }
+
+      .main {
+        padding: 16px 12px;
+      }
+
+      .main h1 {
+        font-size: 20px;
+        margin-bottom: 6px;
+      }
+
+      .main p {
+        font-size: 13px;
+        margin-bottom: 16px;
+      }
+
+      .grid {
+        grid-template-columns: 1fr;
+        gap: 10px;
+        margin-top: 16px;
+      }
+
+      .card {
+        padding: 12px;
+        border-radius: 10px;
+        gap: 6px;
+      }
+
+      .card:hover {
+        transform: translateY(-3px);
+      }
+
+      .card-icon {
+        font-size: 28px;
+      }
+
+      .card h3 {
+        font-size: 13px;
+      }
+
+      .card p {
+        font-size: 11px;
+        line-height: 1.4;
+      }
+
+      .back-btn {
+        padding: 8px 12px;
+        font-size: 12px;
+        margin-bottom: 16px;
+      }
+
+      .form-grid {
+        grid-template-columns: 1fr;
+        gap: 16px;
+      }
+
+      .challenge-page {
+        padding: 12px;
+        max-height: calc(100vh - 100px);
+      }
+
+      .field {
+        margin-bottom: 12px;
+      }
+
+      .field label {
+        font-size: 12px;
+        margin-bottom: 6px;
+      }
+
+      .field input, .field textarea, .field select {
+        width: 100%;
+        padding: 11px;
+        font-size: 16px;
+        border-radius: 8px;
+      }
+
+      .action-btn {
+        padding: 8px 10px;
+        font-size: 11px;
+        border-radius: 6px;
+      }
+
+      .quick-actions {
+        gap: 6px;
+      }
+
+      .toast {
+        bottom: 16px;
+        padding: 12px 16px;
+        font-size: 13px;
+        border-radius: 8px;
+      }
+    }
+
+    /* Landscape Orientation Optimizations */
+    @media (max-height: 500px) and (orientation: landscape) {
+      .container {
+        min-height: auto;
+      }
+
+      .sidebar {
+        max-height: 100vh;
+      }
+
+      .main {
+        padding: 16px;
+      }
+
+      .main h1 {
+        font-size: 20px;
+        margin-bottom: 6px;
+      }
+
+      .main p {
+        font-size: 13px;
+        margin-bottom: 16px;
+      }
+
+      .grid {
+        grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+        gap: 12px;
+      }
+
+      .challenge-page {
+        max-height: calc(100vh - 80px);
+      }
+    }
+
+    /* Dark Mode Support */
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg:#e9d6e7;
+        --card: #9c630f;
+        --text-dark: #f1f5f9;
+        --text-muted: #0f1112;
+        --border: #4f3355;
+      }
+
+      body {
+        background: linear-gradient(135deg, var(--bg) 0%, #111827 100%);
+      }
+
+      .sidebar {
+        background: #ede0eb;
+        border-color: #bdc5d0;
+      }
+
+      .card {
+        background: #e3c7dd;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+      }
+
+      .card:hover {
+        background: #b9c5d5;
+      }
+
+      .menu-item {
+        color: #070809;
+      }
+
+      .menu-item:hover,
+      .menu-item.active {
+        background: rgba(99, 102, 241, 0.15);
+      }
+
+      .field input, .field textarea, .field select {
+        background: #131313;
+        color: #f1f5f9;
+        border-color: #475569;
+      }
+
+      .field input:focus, .field textarea:focus, .field select:focus {
+        background: #475569;
+        border-color: #6366f1;
+        box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+      }
+
+      .challenge-page {
+        background: #1e293b;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+      }
+    }
+
+    /* High Contrast Mode */
+    @media (prefers-contrast: more) {
+      :root {
+        --primary: #3b3bf0;
+        --primary-dark: #1e1eb0;
+        --border: #000;
+        --shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+      }
+
+      .card {
+        border-width: 2px;
+      }
+
+      .menu-item {
+        border-width: 2px;
+      }
+    }
+
+    /* Reduced Motion */
+    @media (prefers-reduced-motion: reduce) {
+      * {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+
+    /* Print Styles */
+    @media print {
+      .sidebar,
+      .back-btn,
+      .toast {
+        display: none;
+      }
+
+      .container {
+        grid-template-columns: 1fr;
+      }
+
+      .main {
+        padding: 0;
+        background: white;
+      }
+
+      .card {
+        page-break-inside: avoid;
+        box-shadow: none;
+        border: 1px solid #ccc;
+      }
+    }
+
+    /* Scrollbar */
+    .sidebar::-webkit-scrollbar,
+    .main::-webkit-scrollbar {
+      width: 8px;
+    }
+
+    .sidebar::-webkit-scrollbar-track,
+    .main::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    .sidebar::-webkit-scrollbar-thumb,
+    .main::-webkit-scrollbar-thumb {
+      background: var(--border);
+      border-radius: 4px;
+    }
+
+    .sidebar::-webkit-scrollbar-thumb:hover,
+    .main::-webkit-scrollbar-thumb:hover {
+      background: var(--text-muted);
+    }
+
+    /* Touch Device Optimizations */
+    @media (hover: none) and (pointer: coarse) {
+      .menu-item {
+        padding: 12px 14px;
+        min-height: 44px;
+        display: flex;
+        align-items: center;
+      }
+
+      .card {
+        min-height: 120px;
+      }
+
+      .btn, button {
+        min-height: 44px;
+        min-width: 44px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Sidebar -->
+    <div class="sidebar">
+      <h3>Modules</h3>
+
+      <div class="menu-item" onclick="navigateHome()">
+        <i class="fas fa-home"></i> Dashboard
+      </div>
+
+      <div class="menu-item" onclick="openModule('cognitive')">
+        Cognitive Distortions
+        <div class="sub">Triggers & challenges</div>
+      </div>
+
+      <div class="menu-item" onclick="openModule('belief')">
+        Belief System
+        <div class="sub">Core beliefs</div>
+      </div>
+
+      <div class="menu-item" onclick="openModule('problems')">
+        Problems & Goals
+        <div class="sub">Records & goals</div>
+      </div>
+
+      <div class="menu-item" onclick="openModule('strategies')">
+        Strategies
+        <div class="sub">Techniques & practice</div>
+      </div>
+
+      <div class="menu-item" onclick="openModule('setbacks')">
+        Setbacks
+        <div class="sub">Recovery & compassion</div>
+      </div>
+
+      <h3 style="margin-top: 32px;">Quick Actions</h3>
+      <div class="quick-actions">
+        <button class="action-btn" onclick="saveNotes()">
+          <i class="fas fa-save"></i> Save Notes
+        </button>
+        <button class="action-btn" onclick="clearData()">
+          <i class="fas fa-trash"></i> Clear Saved
+        </button>
+      </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main">
+
+      <!-- Home Dashboard -->
+      <div id="home">
+        <h1>CBT Exercises</h1>
+        <p>Select a module below to begin your cognitive behavioral therapy exercises.</p>
+        <header>
+          <div>
+            <a href="{% url 'home' %}" class="back-btn">← Back to Home</a>
+          </div>
+        </header>
+
+        <div class="grid">
+
+          <div class="card" onclick="openModule('cognitive')">
+            <div class="card-icon">🧠</div>
+            <h3>Cognitive Distortions</h3>
+            <p>Identify thoughts, triggers, and challenge patterns.</p>
+          </div>
+
+          <div class="card" onclick="openModule('belief')">
+            <div class="card-icon">💭</div>
+            <h3>Belief System</h3>
+            <p>Explore core beliefs & interpretation styles.</p>
+          </div>
+
+          <div class="card" onclick="openModule('problems')">
+            <div class="card-icon">📊</div>
+            <h3>Problems & Goals</h3>
+            <p>Track logs, records, and define your goals.</p>
+          </div>
+
+          <div class="card" onclick="openModule('strategies')">
+            <div class="card-icon">🎯</div>
+            <h3>Strategies</h3>
+            <p>Guided imagery, exposure, and relaxation.</p>
+          </div>
+
+          <div class="card" onclick="openModule('setbacks')">
+            <div class="card-icon">🌟</div>
+            <h3>Setbacks & Resilience</h3>
+            <p>Recovery strategies and self-compassion.</p>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Module Page -->
+      <div id="modulePage" class="hidden module-page">
+        <button class="back-btn" onclick="navigateHome()">
+          <i class="fas fa-arrow-left"></i> Back
+        </button>
+        <h1 id="moduleTitle">Module</h1>
+        <p id="moduleDesc"></p>
+
+        <div class="grid" id="featureGrid"></div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast"></div>
+
+  <script>
+    /* Toast */
+    function showToast(msg, ms = 2000) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), ms);
+    }
+
+    /* Navigation */
+    function navigateHome() {
+      document.getElementById("home").style.display = "block";
+      document.getElementById("modulePage").classList.add("hidden");
+      document.querySelectorAll('.menu-item').forEach(el => el.classList.remove('active'));
+    }
+
+    /* Module data */
+    const modules = {
+      cognitive: {
+        title: "Cognitive Distortions",
+        desc: "Work with triggers, automatic thoughts, and challenge techniques.",
+        icon: "🧠",
+        features: [
+          { name: "Identify Trigger", desc: "Recognize what triggered your thoughts" },
+          { name: "Automatic Thoughts", desc: "Write down automatic thoughts" },
+          { name: "Challenge Thoughts", desc: "Question and challenge distortions" },
+          { name: "Mixed-Up Thoughts", desc: "Identify cognitive distortions" }
+
+        ]
+      },
+        worried: {
+          title: "Worried About",
+          desc: "Identify worry patterns and understand your thinking habits.",
+          icon: "😟",
+          features: [
+            { name: "Worry Patterns", desc: "Identify common worry themes and patterns" },
+            { name: "Worry Journal", desc: "Log daily worries and reflections" },
+            { name: "What-If Analysis", desc: "Explore fears and realistic probabilities" },
+            { name: "Rumination Check", desc: "Detect and reduce repetitive worry" }
+          ]
+        },
+        automaticThoughts: {
+          title: "Automatic Thoughts",
+          desc: "Write down automatic thoughts",
+          features: []
+        },
+
+      belief: {
+        title: "Belief System",
+        desc: "Identify how beliefs shape perception and emotional response.",
+        icon: "💭",
+        features: [
+          { name: "Identify Thoughts", desc: "Recognize belief-based thoughts" },
+          { name: "Cognitive Model", desc: "Map beliefs to outcomes" },
+          { name: "Unhelpful Beliefs Record", desc: "Track problematic beliefs" },
+          { name: "Exploring Core Beliefs", desc: "Dig deeper into root beliefs" }
+        ]
+      },
+
+      problems: {
+        title: "Problems, Solutions & Goals",
+        desc: "Track problems, logs, food records, and define goals.",
+        icon: "📊",
+        features: [
+          { name: "How You Feel", desc: "Track emotional states" },
+          { name: "Mood Record", desc: "Log daily moods and intensity" },
+          { name: "Activity Record", desc: "Track activities and engagement" },
+          { name: "Goal Setting", desc: "Define SMART goals" }
+        ]
+      },
+
+      strategies: {
+        title: "Strategies",
+        desc: "Practice imagery, exposure, relaxation & problem solving.",
+        icon: "🎯",
+        features: [
+          { name: "Guided Imagery", desc: "Practice mental visualizations" },
+          { name: "Face Your Fears", desc: "Gradual exposure techniques" },
+          { name: "Worry Exploration", desc: "Analyze and reframe worries" },
+          { name: "Challenging Rules", desc: "Question rigid thinking patterns" },
+          { name: "Visualization", desc: "Positive mental rehearsal" },
+          { name: "What-If Exercise", desc: "Problem-solving practice" }
+        ]
+      },
+
+      setbacks: {
+        title: "Dealing With Setbacks",
+        desc: "Manage emotions, build resilience and self-compassion.",
+        icon: "🌟",
+        features: [
+          { name: "Self-Management", desc: "Coping strategies for challenges" },
+          { name: "Self-Compassion", desc: "Practice kindness to yourself" },
+          { name: "Positive Self-Talk", desc: "Develop supportive inner dialogue" },
+          { name: "Recovery Plan", desc: "Create action plans for setbacks" }
+        ]
+      }
+    };
+
+    /* Open module */
+    function openModule(key) {
+      const m = modules[key];
+      if (!m) return;
+
+      document.getElementById("home").style.display = "none";
+      document.getElementById("modulePage").classList.remove("hidden");
+
+      document.getElementById("moduleTitle").textContent = m.title;
+      document.getElementById("moduleDesc").textContent = m.desc;
+
+      let html = "";
+      m.features.forEach(f => {
+        // Ensure direct navigation to the new worry-patterns page
+        if (f.name === 'Worried About') {
+          html += `
+            <div class="card">
+              <h3>${f.name}</h3>
+              <p>${f.desc}</p>
+              <button class="action-btn" onclick="window.location.href='/worry-patterns/'">Open</button>
+            </div>`;
+          return; // skip the rest of the conditions for this feature
+        }
+        if (f.name === 'Identify Trigger') {
+          html += `
+            <div class="card">
+              <h3>${f.name}</h3>
+              <p>${f.desc}</p>
+              <button class="action-btn" onclick="window.location.href='/identify-trigger/'">Open Trigger</button>
+            </div>`;
+        } else if (f.name === 'Automatic Thoughts') {
+          html += `
+            <div class="card">
+              <h3>${f.name}</h3>
+              <p>${f.desc}</p>
+              <button class="action-btn" onclick="window.location.href='/automatic-thoughts-page/'">Write Automatic Thoughts</button>
+            </div>`;
+        } else if (f.name === 'Challenge Thoughts') {
+          html += `
+            <div class="card">
+              <h3>${f.name}</h3>
+              <p>${f.desc}</p>
+              <button class="action-btn" onclick="window.location.href='/challenge-thoughts-page/'">Challenge Thoughts</button>
+            </div>`;
+        } else if (f.name === 'Worry Journal') {
+          html += `
+            <div class="card">
+              <h3>${f.name}</h3>
+              <p>${f.desc}</p>
+              <button class="action-btn" onclick="window.location.href='/worried-about/'">Start Journal</button>
+            </div>`;
+        } else if (f.name === 'Worry Patterns') {
+          html += `
+            <div class="card">
+              <h3>${f.name}</h3>
+              <p>${f.desc}</p>
+              <button class="action-btn" onclick="window.location.href='/worry-patterns/'">View Patterns</button>
+            </div>`;
+        } else if (f.name === 'What-If Analysis') {
+          html += `
+            <div class="card">
+              <h3>${f.name}</h3>
+              <p>${f.desc}</p>
+              <button class="action-btn" onclick="window.location.href='/worried-about/'">Analyze</button>
+            </div>`;
+        } else if (f.name === 'Rumination Check') {
+          html += `
+            <div class="card">
+              <h3>${f.name}</h3>
+              <p>${f.desc}</p>
+              <button class="action-btn" onclick="window.location.href='/worried-about/'">Check Now</button>
+            </div>`;
+        } else if (f.name === 'Mixed-Up Thoughts') {
+          html += `
+            <div class="card">
+              <h3>${f.name}</h3>
+              <p>${f.desc}</p>
+              <button class="action-btn" onclick="window.location.href='/mixed-up-thoughts/'">Open</button>
+            </div>`;
+        } else if (f.name === 'Identify Thoughts') {
+          html += `
+            <div class="card">
+              <h3>${f.name}</h3>
+              <p>${f.desc}</p>
+              <button class="action-btn" onclick="window.location.href='/identify-thoughts/'">Explore Beliefs</button>
+            </div>`;
+        } else if (f.name === 'Cognitive Model') {
+          html += `
+            <div class="card">
+              <h3>${f.name}</h3>
+              <p>${f.desc}</p>
+              <button class="action-btn" onclick="window.location.href='/cognitive-model/'">Map Chain</button>
+            </div>`;
+        } else if (f.name === 'Unhelpful Beliefs Record') {
+          html += `
+            <div class="card">
+              <h3>${f.name}</h3>
+              <p>${f.desc}</p>
+              <button class="action-btn" onclick="window.location.href='/unhelpful-beliefs/'">Track Beliefs</button>
+            </div>`;
+        } else if (f.name === 'Exploring Core Beliefs') {
+          html += `
+            <div class="card">
+              <h3>${f.name}</h3>
+              <p>${f.desc}</p>
+              <button class="action-btn" onclick="window.location.href='/exploring-core-beliefs/'">Explore Deeper</button>
+            </div>`;
+        } else if (f.name === 'How You Feel') {
+          html += `
+            <div class="card">
+              <h3>${f.name}</h3>
+              <p>${f.desc}</p>
+              <button class="action-btn" onclick="window.location.href='/how-you-feel/'">Open Mood Tracker</button>
+            </div>`;
+        } else if (f.name === 'Mood Record') {
+          html += `
+            <div class="card">
+              <h3>${f.name}</h3>
+              <p>${f.desc}</p>
+              <button class="action-btn" onclick="window.location.href='/mood-record/'">Open Mood Record</button>
+            </div>`;
+        } else if (f.name === 'Activity Record') {
+          html += `
+            <div class="card">
+              <h3>${f.name}</h3>
+              <p>${f.desc}</p>
+              <button class="action-btn" onclick="window.location.href='/activity-record/'">Open Activity Record</button>
+            </div>`;
+        } else if (f.name === 'Goal Setting') {
+          html += `
+            <div class="card">
+              <h3>${f.name}</h3>
+              <p>${f.desc}</p>
+              <button class="action-btn" onclick="window.location.href='/goal-setting/'">Open Goal Setting</button>
+            </div>`;
+        } else if (f.name === 'Guided Imagery') {
+          html += `
+            <div class="card">
+              <h3>${f.name}</h3>
+              <p>${f.desc}</p>
+              <button class="action-btn" onclick="window.location.href='/guided-imagery/'">Open Guided Imagery</button>
+            </div>`;
+        } else if (f.name === 'Face Your Fears') {
+          html += `
+            <div class="card">
+              <h3>${f.name}</h3>
+              <p>${f.desc}</p>
+              <button class="action-btn" onclick="window.location.href='/face-your-fears/'">Open Face Your Fears</button>
+            </div>`;
+        } else if (f.name === 'Worry Exploration') {
+          html += `
+            <div class="card">
+              <h3>${f.name}</h3>
+              <p>${f.desc}</p>
+              <button class="action-btn" onclick="window.location.href='/worry-exploration/'">Open Worry Exploration</button>
+            </div>`;
+        } else if (f.name === 'Challenging Rules') {
+          html += `
+            <div class="card">
+              <h3>${f.name}</h3>
+              <p>${f.desc}</p>
+              <button class="action-btn" onclick="window.location.href='/challenging-rules/'">Open Challenging Rules</button>
+            </div>`;
+        } else if (f.name === 'Visualization') {
+          html += `
+            <div class="card">
+              <h3>${f.name}</h3>
+              <p>${f.desc}</p>
+              <button class="action-btn" onclick="window.location.href='/visualization/'">Open Visualization</button>
+            </div>`;
+        } else if (f.name === 'What-If Exercise') {
+          html += `
+            <div class="card">
+              <h3>${f.name}</h3>
+              <p>${f.desc}</p>
+              <button class="action-btn" onclick="window.location.href='/whatif-exercise/'">Open What-If Exercise</button>
+            </div>`;
+        } else if (f.name === 'Self-Management') {
+          html += `
+            <div class="card">
+              <h3>${f.name}</h3>
+              <p>${f.desc}</p>
+              <button class="action-btn" onclick="window.location.href='/self-management/'">Build Coping Strategies</button>
+            </div>`;
+        } else if (f.name === 'Self-Compassion') {
+          html += `
+            <div class="card">
+              <h3>${f.name}</h3>
+              <p>${f.desc}</p>
+              <button class="action-btn" onclick="window.location.href='/self-compassion/'">Practice Kindness</button>
+            </div>`;
+        } else if (f.name === 'Positive Self-Talk') {
+          html += `
+            <div class="card">
+              <h3>${f.name}</h3>
+              <p>${f.desc}</p>
+              <button class="action-btn" onclick="window.location.href='/positive-self-talk/'">Replace Thoughts</button>
+            </div>`;
+        } else if (f.name === 'Recovery Plan') {
+          html += `
+            <div class="card">
+              <h3>${f.name}</h3>
+              <p>${f.desc}</p>
+              <button class="action-btn" onclick="window.location.href='/recovery-plan/'">Create Action Plan</button>
+            </div>`;
+        } else {
+          html += `
+            <div class="card">
+              <h3>${f.name}</h3>
+              <p>${f.desc}</p>
+            </div>`;
+        }
+      });
+
+      document.getElementById("featureGrid").innerHTML = html;
+
+      // Update active menu
+      document.querySelectorAll('.menu-item').forEach(el => el.classList.remove('active'));
+      if (window.event && window.event.target) {
+        const menu = window.event.target.closest('.menu-item');
+        if (menu) menu.classList.add('active');
+      }
+
+      // Show toast notification
+      showToast(m.title + " loaded ✓");
+    }
+
+    /* Quick Actions */
+    function saveNotes() {
+      showToast("Notes saved ✓");
+    }
+    function clearData() {
+      showToast("All saved data cleared ✨");
+    }
+  </script>
+
+  <!-- Trigger Modal -->
+  <div id="triggerModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.45); align-items:center; justify-content:center; z-index:6000;">
+    <div style="background:white; padding:20px; border-radius:12px; max-width:820px; width:94%; margin:20px auto; box-shadow:0 10px 30px rgba(0,0,0,0.2);">
+      <h2 id="triggerModalTitle">Identify a Trigger</h2>
+      <p style="color:#6b7280; margin-bottom:12px;">Quickly capture what triggered your thoughts and any automatic thoughts you noticed.</p>
+
+      <div style="display:grid; grid-template-columns: 1fr; gap:10px; margin-bottom:8px;">
+        <input id="trigger_title" placeholder="Short title (e.g. 'Argument at work')" style="padding:10px; border:1px solid #e5e7eb; border-radius:8px;" />
+        <textarea id="trigger_description" placeholder="Describe what happened (context)" rows="3" style="padding:10px; border:1px solid #e5e7eb; border-radius:8px;"></textarea>
+        <div style="display:flex; gap:8px;">
+          <select id="trigger_type" style="padding:10px; border:1px solid #e5e7eb; border-radius:8px;">
+            <option value="external">External Event</option>
+            <option value="internal">Internal Thought</option>
+            <option value="sensory">Sensory Input</option>
+            <option value="memory">Memory / Flashback</option>
+            <option value="other">Other</option>
+          </select>
+          <div style="flex:1">
+            <label style="display:block; font-size:12px; color:#6b7280;">Intensity: <span id="intensity_value">5</span></label>
+            <input id="trigger_intensity" type="range" min="0" max="10" value="5" oninput="document.getElementById('intensity_value').textContent=this.value" />
+          </div>
+        </div>
+        <textarea id="automatic_thoughts" placeholder="Automatic thoughts (one per line)" rows="3" style="padding:10px; border:1px solid #e5e7eb; border-radius:8px;"></textarea>
+        <textarea id="emotions" placeholder="Emotions (comma separated, e.g. sadness, anger)" rows="2" style="padding:10px; border:1px solid #e5e7eb; border-radius:8px;"></textarea>
+        <textarea id="coping_suggestion" placeholder="Coping suggestion you'd like to try" rows="2" style="padding:10px; border:1px solid #e5e7eb; border-radius:8px;"></textarea>
+        <select id="related_exercise" style="padding:10px; border:1px solid #e5e7eb; border-radius:8px;">
+          <option value="">Link a recommended exercise (optional)</option>
+        </select>
+      </div>
+
+      <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:8px;">
+        <button class="action-btn" onclick="closeTriggerModal()">Cancel</button>
+        <button class="action-btn" style="background:var(--primary); color:white;" onclick="submitTrigger()">Save Trigger</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    async function openTriggerModal(moduleTitle) {
+      document.getElementById('triggerModalTitle').textContent = `Identify a Trigger — ${moduleTitle}`;
+      document.getElementById('triggerModal').style.display = 'flex';
+
+      // load exercises into related_exercise select
+      try {
+        const r2 = await fetch('/api/exercises/', { method: 'GET', credentials: 'same-origin' });
+        if (r2.ok) {
+          const data = await r2.json();
+          const sel = document.getElementById('related_exercise');
+          sel.options.length = 1;
+          (data.exercises || []).forEach(ex => {
+            const o = document.createElement('option');
+            o.value = ex.id;
+            o.textContent = `${ex.title} — ${ex.category}`;
+            sel.appendChild(o);
+          });
+        }
+      } catch (e) {
+        // ignore network error
+      }
+    }
+
+    function closeTriggerModal() {
+      document.getElementById('triggerModal').style.display = 'none';
+      // clear fields
+      ['trigger_title','trigger_description','automatic_thoughts','emotions','coping_suggestion'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = '';
+      });
+      document.getElementById('trigger_intensity').value = 5;
+      document.getElementById('intensity_value').textContent = '5';
+    }
+
+    async function submitTrigger() {
+      const payload = {
+        title: document.getElementById('trigger_title').value.trim(),
+        description: document.getElementById('trigger_description').value.trim(),
+        trigger_type: document.getElementById('trigger_type').value,
+        intensity: parseInt(document.getElementById('trigger_intensity').value || '5', 10),
+        automatic_thoughts: document.getElementById('automatic_thoughts').value.split('\n').map(s=>s.trim()).filter(Boolean),
+        emotions: document.getElementById('emotions').value.split(',').map(s=>s.trim()).filter(Boolean),
+        coping_suggestion: document.getElementById('coping_suggestion').value.trim(),
+        related_exercise_id: document.getElementById('related_exercise').value || null,
+      };
+
+      try {
+        const res = await fetch('/api/triggers/create/', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'same-origin',
+          body: JSON.stringify(payload)
+        });
+
+        if (!res.ok) {
+          const err = await res.json().catch(()=>({}));
+          showToast(err.message || 'Failed to save trigger', 3000);
+          return;
+        }
+
+        const body = await res.json();
+        if (body.success) {
+          closeTriggerModal();
+          showToast('Trigger saved ✓');
+        } else {
+          showToast(body.message || 'Failed to save trigger', 3000);
+        }
+      } catch (e) {
+        showToast('Network error while saving', 3000);
+      }
+    }
+  </script>
+
+  <!-- Automatic Thought Modal -->
+  <div id="automaticModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.45); align-items:center; justify-content:center; z-index:6100;">
+    <div style="background:white; padding:18px; border-radius:12px; max-width:820px; width:94%; margin:20px auto; box-shadow:0 10px 30px rgba(0,0,0,0.2);">
+      <div id="at_api_response" style="margin-bottom:10px; min-height:22px; color:#e53e3e; font-size:15px;"></div>
+      <h2 id="automaticModalTitle">Write Automatic Thought</h2>
+      <p style="color:#6b7280; margin-bottom:12px;">Capture an automatic thought quickly — intensity and tags help track patterns.</p>
+
+      <div style="display:grid; grid-template-columns: 1fr; gap:8px; margin-bottom:8px;">
+        <textarea id="at_text" placeholder="Write the automatic thought here..." rows="3" style="padding:10px; border:1px solid #e5e7eb; border-radius:8px;"></textarea>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <div style="flex:1">
+            <label style="display:block; font-size:12px; color:#6b7280;">Intensity: <span id="at_intensity_val">5</span></label>
+            <input id="at_intensity" type="range" min="0" max="10" value="5" oninput="document.getElementById('at_intensity_val').textContent=this.value" />
+          </div>
+          <input id="at_tags" placeholder="Tags (comma separated)" style="padding:10px; border:1px solid #e5e7eb; border-radius:8px; min-width:200px;" />
+        </div>
+        <select id="at_related_trigger" style="padding:10px; border:1px solid #e5e7eb; border-radius:8px;">
+          <option value="">Link to a trigger (optional)</option>
+        </select>
+      </div>
+
+      <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:8px;">
+        <button class="action-btn" onclick="closeAutomaticModal()">Cancel</button>
+        <button class="action-btn" style="background:var(--primary); color:white;" onclick="submitAutomaticThought()">Save Thought</button>
+      </div>
+
+      <hr style="margin:12px 0; border:none; border-top:1px solid #eee;" />
+      <h3 style="margin:0 0 8px 0;">Recent Thoughts</h3>
+      <div id="at_list" style="display:flex; flex-direction:column; gap:8px; max-height:220px; overflow:auto;">
+        <!-- recent thoughts will be appended here -->
+      </div>
+    </div>
+  </div>
+
+  <script>
+    async function openAutomaticModal(moduleTitle) {
+      document.getElementById('automaticModalTitle').textContent = `Automatic Thoughts — ${moduleTitle}`;
+      document.getElementById('automaticModal').style.display = 'flex';
+      // load recent thoughts
+      await loadAutomaticThoughts();
+      // load user's triggers for linking
+      try {
+        const r = await fetch('/api/triggers/', { method: 'GET', credentials: 'same-origin' });
+        if (r.ok) {
+          const d = await r.json();
+          const sel = document.getElementById('at_related_trigger');
+          sel.options.length = 1;
+          (d.triggers || []).slice(0,50).forEach(t => {
+            const o = document.createElement('option');
+            o.value = t.id;
+            o.textContent = `${t.title || t.trigger_type} — ${new Date(t.created_at).toLocaleString()}`;
+            sel.appendChild(o);
+          });
+        }
+      } catch (e) { /* ignore */ }
+    }
+
+    function closeAutomaticModal() {
+      document.getElementById('automaticModal').style.display = 'none';
+      document.getElementById('at_text').value = '';
+      document.getElementById('at_tags').value = '';
+      document.getElementById('at_intensity').value = 5;
+      document.getElementById('at_intensity_val').textContent = '5';
+      document.getElementById('at_related_trigger').options.length = 1;
+    }
+
+    async function loadAutomaticThoughts() {
+      const list = document.getElementById('at_list');
+      list.innerHTML = '<div style="color:#6b7280">Loading…</div>';
+      try {
+        const res = await fetch('/api/automatic-thoughts/', { method: 'GET', credentials: 'same-origin' });
+        if (!res.ok) { list.innerHTML = '<div style="color:#e53e3e">Failed to load</div>'; return; }
+        const data = await res.json();
+        list.innerHTML = '';
+        (data.thoughts || []).forEach(t => {
+          const container = document.createElement('div');
+          container.style.padding = '8px';
+          container.style.border = '1px solid #f1f5f9';
+          container.style.borderRadius = '8px';
+          container.style.background = '#fff';
+          const textDiv = document.createElement('div');
+          textDiv.style.fontSize = '14px';
+          textDiv.style.color = 'var(--text-dark)';
+          textDiv.textContent = t.text;
+
+          const metaDiv = document.createElement('div');
+          metaDiv.style.fontSize = '12px';
+          metaDiv.style.color = 'var(--text-muted)';
+          metaDiv.style.marginTop = '6px';
+          metaDiv.textContent = `Intensity: ${t.intensity} • ${(t.tags||[]).join(', ')} • ${new Date(t.created_at).toLocaleString()}`;
+
+          const actions = document.createElement('div');
+          actions.style.display = 'flex';
+          actions.style.gap = '8px';
+          actions.style.marginTop = '8px';
+
+          const challengeBtn = document.createElement('button');
+          challengeBtn.className = 'action-btn';
+          challengeBtn.textContent = 'Challenge';
+          // Open the full Challenge page (prefilled) for better UX on small screens
+          challengeBtn.onclick = () => openChallengePageWithPrefill(t.id, t.text);
+
+          actions.appendChild(challengeBtn);
+
+          container.appendChild(textDiv);
+          container.appendChild(metaDiv);
+          container.appendChild(actions);
+          list.appendChild(container);
+        });
+        if ((data.thoughts||[]).length === 0) list.innerHTML = '<div style="color:#6b7280">No thoughts yet.</div>';
+      } catch (e) {
+        list.innerHTML = '<div style="color:#e53e3e">Network error</div>';
+      }
+    }
+
+    function escapeHtml(str){
+      if(!str) return '';
+      return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    }
+
+
+    async function submitAutomaticThought() {
+      const payload = {
+        text: document.getElementById('at_text').value.trim(),
+        intensity: parseInt(document.getElementById('at_intensity').value || '5',10),
+        tags: document.getElementById('at_tags').value.split(',').map(s=>s.trim()).filter(Boolean),
+        related_trigger_id: document.getElementById('at_related_trigger').value || null,
+      };
+      const msgDiv = document.getElementById('at_api_response');
+      msgDiv.style.color = '#e53e3e';
+      msgDiv.textContent = '';
+      if (!payload.text) {
+        showToast('Please write a thought before saving',3000);
+        msgDiv.textContent = 'Please write a thought before saving.';
+        return;
+      }
+      try {
+        const res = await fetch('/api/automatic-thoughts/create/', { method: 'POST', credentials: 'same-origin', headers: {'Content-Type':'application/json'}, body: JSON.stringify(payload)});
+        let b = {};
+        if (!res.ok) {
+          b = await res.json().catch(()=>({}));
+          showToast(b.message||'Failed to save',3000);
+          msgDiv.textContent = b.message || 'Failed to save.';
+          return;
+        }
+        b = await res.json();
+        if (b.success) {
+          showToast('Thought saved ✓');
+          msgDiv.style.color = '#10b981';
+          msgDiv.textContent = 'Thought saved successfully!';
+          document.getElementById('at_text').value = '';
+          document.getElementById('at_tags').value = '';
+          await loadAutomaticThoughts();
+        } else {
+          showToast(b.message || 'Failed to save',3000);
+          msgDiv.textContent = b.message || 'Failed to save.';
+        }
+      } catch (e) {
+        showToast('Network error',3000);
+        msgDiv.textContent = 'Network error.';
+      }
+    }
+  </script>
+
+  
+
+  <!-- Challenge Thoughts Modal -->
+  <div id="challengeModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.45); align-items:center; justify-content:center; z-index:6200;">
+    <div style="background:white; padding:18px; border-radius:12px; max-width:900px; width:96%; margin:20px auto; box-shadow:0 10px 30px rgba(0,0,0,0.2);">
+      <div id="ct_api_response" style="margin-bottom:10px; min-height:22px; color:#e53e3e; font-size:15px;"></div>
+      <h2 id="challengeModalTitle">Challenge Thought</h2>
+      <p style="color:#6b7280; margin-bottom:8px;">Question the automatic thought by identifying distortions and generating evidence and alternatives.</p>
+
+      <div style="display:grid; grid-template-columns: 1fr; gap:8px; margin-bottom:8px;">
+        <div id="ct_original" style="padding:10px; border:1px solid #f1f5f9; border-radius:8px; background:#fff; color:var(--text-dark);"></div>
+        <div style="font-size:13px; color:#6b7280;">Select common distortions:</div>
+        <div id="ct_distortions" style="display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:6px;"></div>
+        <textarea id="ct_evidence_for" placeholder="Evidence supporting the thought (what makes it seem true?)" rows="3" style="padding:10px; border:1px solid #e5e7eb; border-radius:8px;"></textarea>
+        <textarea id="ct_evidence_against" placeholder="Evidence against the thought (what contradicts it?)" rows="3" style="padding:10px; border:1px solid #e5e7eb; border-radius:8px;"></textarea>
+        <input id="ct_alternative" placeholder="Alternative balanced thought" style="padding:10px; border:1px solid #e5e7eb; border-radius:8px;" />
+        <div style="display:flex; gap:8px; align-items:center;">
+          <div style="flex:1">
+            <label style="display:block; font-size:12px; color:#6b7280;">New intensity (0-10): <span id="ct_int_val">5</span></label>
+            <input id="ct_intensity" type="range" min="0" max="10" value="5" oninput="document.getElementById('ct_int_val').textContent=this.value" />
+          </div>
+          <input id="ct_notes" placeholder="Private note (optional)" style="padding:10px; border:1px solid #e5e7eb; border-radius:8px; min-width:200px;" />
+        </div>
+      </div>
+
+      <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:8px;">
+        <button class="action-btn" onclick="closeChallengeModal()">Cancel</button>
+        <button class="action-btn" style="background:var(--primary); color:white;" onclick="submitChallengeThought()">Save Challenge</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Common distortions list
+    const _ct_distortions = [
+      'All-or-nothing thinking',
+      'Overgeneralization',
+      'Mental filter',
+      'Disqualifying the positive',
+      'Jumping to conclusions',
+      'Magnification / Minimization',
+      'Emotional reasoning',
+      'Should statements',
+      'Labeling',
+      'Personalization',
+    ];
+
+    function renderDistortions() {
+      const container = document.getElementById('ct_distortions');
+      container.innerHTML = '';
+      _ct_distortions.forEach((d, i) => {
+        const id = `ct_dist_${i}`;
+        const wrapper = document.createElement('label');
+        wrapper.style.display = 'flex';
+        wrapper.style.alignItems = 'center';
+        wrapper.style.gap = '8px';
+        wrapper.style.padding = '6px';
+        wrapper.style.border = '1px solid #f1f5f9';
+        wrapper.style.borderRadius = '6px';
+        wrapper.style.background = '#fff';
+
+        const cb = document.createElement('input');
+        cb.type = 'checkbox';
+        cb.id = id;
+        cb.value = d;
+
+        const span = document.createElement('span');
+        span.style.fontSize = '13px';
+        span.style.color = 'var(--text-dark)';
+        span.textContent = d;
+
+        wrapper.appendChild(cb);
+        wrapper.appendChild(span);
+        container.appendChild(wrapper);
+      });
+    }
+
+    function openChallengeModal(thoughtId, thoughtText) {
+      const modal = document.getElementById('challengeModal');
+      modal.style.display = 'flex';
+      modal.dataset.thoughtId = thoughtId || '';
+      document.getElementById('ct_original').textContent = thoughtText || '';
+      document.getElementById('ct_evidence_for').value = '';
+      document.getElementById('ct_evidence_against').value = '';
+      document.getElementById('ct_alternative').value = '';
+      document.getElementById('ct_intensity').value = 5;
+      document.getElementById('ct_int_val').textContent = '5';
+      document.getElementById('ct_notes').value = '';
+      document.getElementById('ct_api_response').textContent = '';
+      renderDistortions();
+    }
+
+    function closeChallengeModal() {
+      const modal = document.getElementById('challengeModal');
+      modal.style.display = 'none';
+      modal.dataset.thoughtId = '';
+    }
+
+    async function submitChallengeThought() {
+      const modal = document.getElementById('challengeModal');
+      const msgDiv = document.getElementById('ct_api_response');
+      msgDiv.style.color = '#e53e3e';
+      msgDiv.textContent = '';
+
+      const original_id = modal.dataset.thoughtId || null;
+      const original_text = document.getElementById('ct_original').textContent || '';
+      const selected = Array.from(document.querySelectorAll('#ct_distortions input[type=checkbox]:checked')).map(n=>n.value);
+      const evidence_for = document.getElementById('ct_evidence_for').value.trim();
+      const evidence_against = document.getElementById('ct_evidence_against').value.trim();
+      const alternative = document.getElementById('ct_alternative').value.trim();
+      const new_intensity = parseInt(document.getElementById('ct_intensity').value||'5',10);
+      const notes = document.getElementById('ct_notes').value.trim();
+
+      if (!original_text) {
+        msgDiv.textContent = 'No original thought provided.';
+        showToast('No thought to challenge',3000);
+        return;
+      }
+
+      const payload = {
+        original_thought_id: original_id,
+        original_text: original_text,
+        distortions: selected,
+        evidence_for: evidence_for,
+        evidence_against: evidence_against,
+        alternative: alternative,
+        new_intensity: new_intensity,
+        notes: notes,
+      };
+
+      try {
+        const res = await fetch('/api/challenge-thoughts/create/', { method: 'POST', credentials: 'same-origin', headers: {'Content-Type':'application/json'}, body: JSON.stringify(payload)});
+        let body = {};
+        if (!res.ok) {
+          body = await res.json().catch(()=>({}));
+          msgDiv.textContent = body.message || 'Failed to save challenge.';
+          showToast(body.message || 'Failed to save',3000);
+          return;
+        }
+        body = await res.json();
+        if (body.success) {
+          msgDiv.style.color = '#10b981';
+          msgDiv.textContent = 'Challenge saved successfully!';
+          showToast('Challenge saved ✓');
+          // optionally close after a short delay
+          setTimeout(() => closeChallengeModal(), 900);
+        } else {
+          msgDiv.textContent = body.message || 'Failed to save challenge.';
+          showToast(body.message || 'Failed to save',3000);
+        }
+      } catch (e) {
+        msgDiv.textContent = 'Network error.';
+        showToast('Network error',3000);
+      }
+    }
+
+    // Render distortions on initial load in case needed elsewhere
+    document.addEventListener('DOMContentLoaded', () => {
+      // no-op: keep distortions renderer available
+    });
+  </script>
+
+  <!-- Challenge Thoughts Page (responsive full-page panel) -->
+  <div id="challengePage" class="hidden" style="padding:18px 12px;">
+    <button class="back-btn" onclick="closeChallengePage()">
+      <i class="fas fa-arrow-left"></i> Back
+    </button>
+
+    <div class="challenge-page">
+      <h1 id="challengeTitle">Challenge Thoughts</h1>
+      <p style="color:var(--text-muted); margin-bottom:18px;">Question automatic thoughts by identifying distortions, listing evidence, and creating balanced alternatives.</p>
+
+      <div class="form-grid">
+        <div>
+          <div class="field">
+            <label>Select distortions</label>
+            <div id="cp_distortions" style="display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:6px;"></div>
+          </div>
+
+          <div class="field">
+            <label for="cp_evidence_for">Evidence For</label>
+            <textarea id="cp_evidence_for" rows="3" placeholder="What supports the thought?"></textarea>
+          </div>
+
+          <div class="field">
+            <label for="cp_evidence_against">Evidence Against</label>
+            <textarea id="cp_evidence_against" rows="3" placeholder="What contradicts it?"></textarea>
+          </div>
+
+          <div class="field">
+            <label for="cp_alternative">Alternative Balanced Thought</label>
+            <input id="cp_alternative" placeholder="Write a more balanced thought..." />
+          </div>
+
+          <div class="field">
+            <label for="cp_original">Original Thought</label>
+            <textarea id="cp_original" rows="3" placeholder="Paste or write the automatic thought to challenge..."></textarea>
+          </div>
+        </div>
+
+        <div>
+          <div style="background:linear-gradient(180deg,#fff 0%,#fbfdff 100%); padding:12px; border-radius:10px; border:1px solid var(--border);">
+            <div class="field">
+              <label for="cp_new_intensity">New Intensity: <span id="cp_int_val">5</span></label>
+              <input id="cp_new_intensity" type="range" min="0" max="10" value="5" oninput="document.getElementById('cp_int_val').textContent=this.value" />
+            </div>
+            <div class="field">
+              <label for="cp_notes">Private Notes</label>
+              <textarea id="cp_notes" rows="4" placeholder="Optional reflections, actions, or reminders"></textarea>
+            </div>
+            <div id="cp_api_resp" style="min-height:36px; margin-bottom:8px; color:#e53e3e"></div>
+            <div style="display:flex; gap:8px; justify-content:flex-end;">
+              <button class="action-btn" onclick="clearChallengeForm()">Clear</button>
+              <button class="action-btn" style="background:var(--primary); color:white;" onclick="submitChallengeFromPage()">Save Challenge</button>
+            </div>
+          </div>
+
+          <hr style="margin:14px 0; border:none; border-top:1px solid #eee;" />
+          <h3 style="margin:8px 0">Your Recent Challenges</h3>
+          <div id="cp_list" style="display:flex; flex-direction:column; gap:10px; max-height:360px; overflow:auto;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  
+  <script>
+    // Reuse distortions list for challenge page
+    function renderCpDistortions() {
+      const container = document.getElementById('cp_distortions');
+      container.innerHTML = '';
+      _ct_distortions.forEach((d,i) => {
+        const id = `cp_dist_${i}`;
+        const wrapper = document.createElement('label');
+        wrapper.style.display = 'flex'; wrapper.style.alignItems='center'; wrapper.style.gap='8px'; wrapper.style.padding='6px'; wrapper.style.border='1px solid #f1f5f9'; wrapper.style.borderRadius='6px'; wrapper.style.background='#fff';
+        const cb = document.createElement('input'); cb.type='checkbox'; cb.id = id; cb.value = d;
+        const span = document.createElement('span'); span.style.fontSize='13px'; span.textContent = d;
+        wrapper.appendChild(cb); wrapper.appendChild(span); container.appendChild(wrapper);
+      });
+    }
+
+    function openChallengePage(moduleTitle) {
+      document.getElementById('home').style.display = 'none';
+      document.getElementById('modulePage').classList.add('hidden');
+      document.getElementById('challengePage').classList.remove('hidden');
+      document.getElementById('challengeTitle').textContent = moduleTitle + ' — Challenge Thoughts';
+      renderCpDistortions();
+      loadChallenges();
+    }
+
+    // Open challenge page and prefill the original thought text + id
+    function openChallengePageWithPrefill(thoughtId, thoughtText) {
+      openChallengePage('Cognitive Distortions');
+      const orig = document.getElementById('cp_original');
+      orig.value = thoughtText || '';
+      if (thoughtId) orig.dataset.originalId = thoughtId;
+      // clear any previous selections
+      document.querySelectorAll('#cp_distortions input[type=checkbox]').forEach(cb=>cb.checked=false);
+      document.getElementById('cp_evidence_for').value = '';
+      document.getElementById('cp_evidence_against').value = '';
+      document.getElementById('cp_alternative').value = '';
+      document.getElementById('cp_notes').value = '';
+    }
+
+    function closeChallengePage() {
+      document.getElementById('challengePage').classList.add('hidden');
+      document.getElementById('home').style.display = 'block';
+    }
+
+    function clearChallengeForm() {
+      document.getElementById('cp_original').value = '';
+      document.getElementById('cp_evidence_for').value = '';
+      document.getElementById('cp_evidence_against').value = '';
+      document.getElementById('cp_alternative').value = '';
+      document.getElementById('cp_new_intensity').value = 5; document.getElementById('cp_int_val').textContent='5';
+      document.getElementById('cp_notes').value = '';
+      document.getElementById('cp_api_resp').textContent = '';
+      document.querySelectorAll('#cp_distortions input[type=checkbox]').forEach(cb=>cb.checked=false);
+    }
+
+    async function submitChallengeFromPage() {
+      const msgDiv = document.getElementById('cp_api_resp'); msgDiv.style.color='#e53e3e'; msgDiv.textContent='';
+      const payload = {
+        original_thought_id: document.getElementById('cp_original').dataset.originalId || null,
+        original_text: document.getElementById('cp_original').value.trim(),
+        distortions: Array.from(document.querySelectorAll('#cp_distortions input[type=checkbox]:checked')).map(n=>n.value),
+        evidence_for: document.getElementById('cp_evidence_for').value.trim(),
+        evidence_against: document.getElementById('cp_evidence_against').value.trim(),
+        alternative: document.getElementById('cp_alternative').value.trim(),
+        new_intensity: parseInt(document.getElementById('cp_new_intensity').value||'5',10),
+        notes: document.getElementById('cp_notes').value.trim(),
+      };
+      if (!payload.original_text) { msgDiv.textContent='Please provide the original thought.'; showToast('Please provide the thought',3000); return; }
+      try {
+        const res = await fetch('/api/challenge-thoughts/create/', { method:'POST', credentials:'same-origin', headers:{'Content-Type':'application/json'}, body: JSON.stringify(payload)});
+        if (!res.ok) { const b = await res.json().catch(()=>({})); msgDiv.textContent = b.message || 'Failed to save'; showToast(b.message||'Failed to save',3000); return; }
+        const b = await res.json(); if (b.success) { msgDiv.style.color='#10b981'; msgDiv.textContent='Saved ✓'; showToast('Challenge saved ✓'); clearChallengeForm(); loadChallenges(); } else { msgDiv.textContent = b.message || 'Failed to save'; showToast(b.message||'Failed to save',3000); }
+      } catch(e) { msgDiv.textContent='Network error'; showToast('Network error',3000); }
+    }
+
+    async function loadChallenges() {
+      const list = document.getElementById('cp_list'); list.innerHTML = '<div style="color:var(--text-muted)">Loading…</div>';
+      try {
+        const res = await fetch('/api/challenge-thoughts/', { method:'GET', credentials:'same-origin'});
+        if (!res.ok) { list.innerHTML = '<div style="color:#e53e3e">Failed to load</div>'; return; }
+        const d = await res.json(); list.innerHTML=''; (d.challenges||[]).forEach(c=>{
+          const el = document.createElement('div'); el.style.padding='8px'; el.style.border='1px solid #f1f5f9'; el.style.borderRadius='8px'; el.style.background='#fff';
+          el.innerHTML = `<div style="font-weight:600; color:var(--text-dark)">${escapeHtml(c.original_text)}</div><div style="font-size:12px; color:var(--text-muted); margin-top:6px;">Distortions: ${(c.distortions||[]).join(', ')} • New intensity: ${c.new_intensity} • ${new Date(c.created_at).toLocaleString()}</div>`;
+          list.appendChild(el);
+        });
+        if ((d.challenges||[]).length===0) list.innerHTML = '<div style="color:var(--text-muted)">No challenges yet.</div>';
+      } catch(e) { list.innerHTML = '<div style="color:#e53e3e">Network error</div>'; }
+    }
+
+    
+  </script>
+
+</body>
+</html>
+

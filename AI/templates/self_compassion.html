@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Self-Compassion - CBT Health</title>
+    <link rel="icon" type="image/svg+xml" href="{% static 'favicon-default.svg' %}" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'css/exercise_templates.css' %}">
+<style>
+body {
+    margin: 0;
+    padding: 0;
+    font-family: 'Poppins', sans-serif;
+}
+
+.back-btn {
+    background: none;
+    border: none;
+    font-size: 1.5rem;
+    cursor: pointer;
+    color: var(--primary-color);
+    padding: 0.5rem;
+    transition: all 0.3s ease;
+}
+
+.back-btn:hover {
+    transform: translateX(-4px);
+}
+
+.sticky-header {
+    position: sticky;
+    top: 0;
+    background: linear-gradient(135deg, var(--bg-tertiary) 0%, var(--bg-secondary) 100%);
+    padding: 1.5rem;
+    border-bottom: 2px solid var(--border-color);
+    z-index: 100;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.sticky-header .header-content {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    max-width: 1400px;
+    margin: 0 auto;
+}
+
+.sticky-header h1 {
+    margin: 0;
+    font-size: 1.8rem;
+}
+
+.sticky-header p {
+    margin: 0.3rem 0 0 0;
+    color: var(--text-muted);
+    font-size: 0.9rem;
+}
+
+.activity-counter {
+    margin-left: auto;
+    background: var(--primary-color);
+    color: white;
+    padding: 0.5rem 1rem;
+    border-radius: 20px;
+    font-weight: bold;
+    font-size: 0.9rem;
+}
+
+  .practice-type-select {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    padding: 0.5rem;
+    border-radius: 6px;
+    color: var(--text-color);
+  }
+
+  .compassion-card {
+    background: linear-gradient(135deg, var(--bg-tertiary) 0%, rgba(52, 152, 219, 0.05) 100%);
+    border-left: 4px solid #e74c3c;
+    padding: 1rem;
+    margin-bottom: 1rem;
+    border-radius: 6px;
+    transition: all 0.3s ease;
+  }
+
+  .compassion-card:hover {
+    box-shadow: 0 4px 15px rgba(231, 76, 60, 0.1);
+  }
+
+  .intensity-comparison {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin-top: 1rem;
+  }
+
+  .intensity-box {
+    background: var(--bg-secondary);
+    padding: 0.75rem;
+    border-radius: 6px;
+    text-align: center;
+  }
+
+  .intensity-box h4 {
+    font-size: 0.9rem;
+    margin-bottom: 0.5rem;
+    color: var(--text-muted);
+  }
+
+  .intensity-number {
+    font-size: 2rem;
+    font-weight: bold;
+    color: var(--primary-color);
+  }
+
+  .improvement-arrow {
+    text-align: center;
+    padding: 1rem 0;
+    font-size: 2rem;
+    color: #27ae60;
+    font-weight: bold;
+  }
+
+  .body-response-display {
+    background: var(--bg-secondary);
+    padding: 0.75rem;
+    border-radius: 6px;
+    margin-top: 0.5rem;
+    border-left: 3px solid #9b59b6;
+    font-style: italic;
+  }
+
+  .practice-badge {
+    display: inline-block;
+    padding: 0.3rem 0.8rem;
+    background: linear-gradient(135deg, #9b59b6 0%, #8e44ad 100%);
+    color: white;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    font-weight: bold;
+    margin-right: 0.5rem;
+  }
+</style>
+</head>
+<body>
+<div class="page-container">
+        <!-- Sticky Header -->
+        <div class="sticky-header">
+            <div class="header-content">
+                <button class="back-btn" onclick="history.back()" title="Go back">
+                    <i class="fas fa-arrow-left"></i>
+                </button>
+                <div>
+                    <h1>💖 Self-Compassion</h1>
+                    <p>Practice kindness and compassion toward yourself during difficult moments</p>
+                </div>
+                <span class="activity-counter" id="entryCount">0 entries</span>
+            </div>
+        </div>  <div class="main-container">
+    <!-- Form Section -->
+    <div class="form-section">
+      <h2>Self-Compassion Practice</h2>
+      <form id="compassionForm">
+        <div class="form-group">
+          <label for="situation">Difficult Situation *</label>
+          <textarea id="situation" name="situation" placeholder="Describe the situation where you struggled..." required></textarea>
+        </div>
+
+        <div class="form-group">
+          <label for="selfCriticism">Self-Criticism Level Before (0-10)</label>
+          <div class="slider-container">
+            <input type="range" id="selfCriticism" name="selfCriticism" min="0" max="10" value="5">
+            <span class="slider-value" id="selfCriticismValue">5</span>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="message">Compassionate Message to Yourself *</label>
+          <textarea id="message" name="message" placeholder="Write a kind message to yourself as you would to a good friend..." required></textarea>
+        </div>
+
+        <div class="form-group">
+          <label for="compassionIntensity">Compassion Felt (0-10)</label>
+          <div class="slider-container">
+            <input type="range" id="compassionIntensity" name="compassionIntensity" min="0" max="10" value="5">
+            <span class="slider-value" id="compassionIntensityValue">5</span>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="bodyResponse">Body Response / Physical Sensation</label>
+          <textarea id="bodyResponse" name="bodyResponse" placeholder="How does your body respond to compassion? (warmth, ease, calm, etc.)"></textarea>
+        </div>
+
+        <div class="form-group">
+          <label for="practiceType">Type of Practice</label>
+          <select id="practiceType" name="practiceType" class="practice-type-select">
+            <option value="affirmation">Compassionate Affirmation</option>
+            <option value="breathing">Breathing Exercise</option>
+            <option value="self_touch">Self-Touch</option>
+            <option value="visualization">Compassionate Visualization</option>
+            <option value="journaling">Compassionate Journaling</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="result">Result / How You Feel Now (0-10)</label>
+          <div class="slider-container">
+            <input type="range" id="result" name="result" min="0" max="10" value="5">
+            <span class="slider-value" id="resultValue">5</span>
+          </div>
+        </div>
+
+        <button type="submit" class="btn-primary">Save Practice</button>
+      </form>
+    </div>
+
+    <!-- List Section -->
+    <div class="list-section">
+      <h2>Your Practices</h2>
+      <div id="entriesList"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Slider value updates
+  ['selfCriticism', 'compassionIntensity', 'result'].forEach(id => {
+    document.getElementById(id).addEventListener('input', function() {
+      document.getElementById(id + 'Value').textContent = this.value;
+    });
+  });
+
+  // Load entries
+  async function loadEntries() {
+    try {
+      const response = await fetch('/api/self-compassion/');
+      const result = await response.json();
+      
+      if (result.success) {
+        const list = document.getElementById('entriesList');
+        if (result.data.length === 0) {
+          list.innerHTML = '<p style="text-align: center; color: var(--text-muted);">No practices yet. Start with a compassionate moment.</p>';
+          return;
+        }
+
+        list.innerHTML = result.data.map(entry => {
+          const practiceTypes = {
+            'affirmation': '💬 Affirmation',
+            'breathing': '🌬️ Breathing',
+            'self_touch': '🤲 Self-Touch',
+            'visualization': '🎨 Visualization',
+            'journaling': '📝 Journaling'
+          };
+
+          return `
+            <div class="compassion-card">
+              <div style="display: flex; justify-content: space-between; align-items: start;">
+                <div style="flex: 1;">
+                  <h3>${escapeHtml(entry.situation)}</h3>
+                  <span class="practice-badge">${practiceTypes[entry.practice_type] || entry.practice_type}</span>
+                  
+                  <div class="intensity-comparison">
+                    <div class="intensity-box">
+                      <h4>Self-Criticism Before</h4>
+                      <div class="intensity-number">${entry.self_criticism_before}</div>
+                    </div>
+                    <div class="intensity-box">
+                      <h4>Compassion After</h4>
+                      <div class="intensity-number">${entry.result_intensity}</div>
+                    </div>
+                  </div>
+
+                  <div style="margin-top: 1rem; background: var(--bg-secondary); padding: 0.75rem; border-radius: 6px; border-left: 3px solid #f39c12;">
+                    <strong>Your Message:</strong>
+                    <p style="margin-top: 0.5rem; color: var(--text-color);">"${escapeHtml(entry.self_compassion_message)}"</p>
+                  </div>
+
+                  ${entry.body_response ? `
+                    <div class="body-response-display">
+                      <strong>Body Response:</strong> ${escapeHtml(entry.body_response)}
+                    </div>
+                  ` : ''}
+
+                  <div style="margin-top: 0.75rem;">
+                    <span style="font-size: 0.85rem; color: var(--text-muted);">Compassion Level: ${entry.compassion_intensity}/10</span>
+                  </div>
+
+                  <span class="timestamp">${new Date(entry.created_at).toLocaleDateString()}</span>
+                </div>
+                <button onclick="deleteEntry(${entry.id})" class="btn-icon" title="Delete">🗑️</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+    } catch (error) {
+      console.error('Error loading entries:', error);
+      document.getElementById('entriesList').innerHTML = '<p style="color: #e74c3c;">Error loading practices. Please refresh the page.</p>';
+    }
+  }
+
+  // Submit form
+  document.getElementById('compassionForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+
+    const data = {
+      situation: document.getElementById('situation').value,
+      self_criticism_before: parseInt(document.getElementById('selfCriticism').value),
+      self_compassion_message: document.getElementById('message').value,
+      compassion_intensity: parseInt(document.getElementById('compassionIntensity').value),
+      body_response: document.getElementById('bodyResponse').value,
+      practice_type: document.getElementById('practiceType').value,
+      result_intensity: parseInt(document.getElementById('result').value)
+    };
+
+    try {
+      const response = await fetch('/api/self-compassion/create/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+      });
+
+      const result = await response.json();
+      if (result.success) {
+        document.getElementById('compassionForm').reset();
+        document.getElementById('selfCriticismValue').textContent = '5';
+        document.getElementById('compassionIntensityValue').textContent = '5';
+        document.getElementById('resultValue').textContent = '5';
+        showNotification('Practice saved! You showed yourself compassion.', 'success');
+        loadEntries();
+      } else {
+        showNotification('Error saving practice.', 'error');
+      }
+    } catch (error) {
+      console.error('Error:', error);
+      showNotification('Error saving practice.', 'error');
+    }
+  });
+
+  // Delete entry
+  async function deleteEntry(id) {
+    if (!confirm('Remove this practice?')) return;
+
+    try {
+      const response = await fetch(`/api/self-compassion/${id}/delete/`, { method: 'POST' });
+      const result = await response.json();
+      if (result.success) {
+        showNotification('Practice removed!', 'success');
+        loadEntries();
+      } else {
+        showNotification('Error removing practice.', 'error');
+      }
+    } catch (error) {
+      console.error('Error:', error);
+      showNotification('Error removing practice.', 'error');
+    }
+  }
+
+  // Notification system
+  function showNotification(message, type) {
+    const notification = document.createElement('div');
+    notification.className = `notification notification-${type}`;
+    notification.textContent = message;
+    document.body.appendChild(notification);
+    setTimeout(() => notification.remove(), 3000);
+  }
+
+  // Escape HTML
+  function escapeHtml(text) {
+    const map = {
+      '&': '&amp;',
+      '<': '&lt;',
+      '>': '&gt;',
+      '"': '&quot;',
+      "'": '&#039;'
+    };
+    return text.replace(/[&<>"']/g, m => map[m]);
+  }
+
+  // Load entries on page load
+  document.addEventListener('DOMContentLoaded', loadEntries);
+</script>
+</body>
+</html>

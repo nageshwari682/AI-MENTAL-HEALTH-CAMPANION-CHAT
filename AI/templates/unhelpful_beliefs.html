@@ -1,0 +1,428 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Unhelpful Beliefs Record - CBT Exercise</title>
+    <link rel="icon" type="image/svg+xml" href="{% static 'favicon-default.svg' %}" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'css/unhelpful_beliefs.css' %}">
+</head>
+<body>
+    <div class="wrap">
+        <!-- Header -->
+        <div class="header">
+            <a href="/exercises/" class="back">
+                <i class="fas fa-arrow-left"></i> Back
+            </a>
+            <div>
+                <h1>Unhelpful Beliefs Record</h1>
+                <p class="lead">Track and challenge the problematic beliefs that hold you back</p>
+            </div>
+        </div>
+
+        <!-- Main Grid -->
+        <div class="grid">
+            <!-- Main Content -->
+            <main>
+                <!-- Info Card -->
+                <div class="card info-card">
+                    <div class="info-header">
+                        <i class="fas fa-lightbulb"></i>
+                        <h3>What Are Unhelpful Beliefs?</h3>
+                    </div>
+                    <p class="info-text">
+                        Unhelpful beliefs are deeply held assumptions about yourself, others, or the world that keep you stuck in negative patterns. They often sound absolute ("I can't do anything right") and limit your potential. By recording and examining these beliefs, you can start to challenge and change them.
+                    </p>
+                    <div class="belief-types">
+                        <div class="type-item">
+                            <i class="fas fa-exclamation-circle"></i>
+                            <span><strong>Core Beliefs:</strong> Deep identity beliefs ("I'm worthless")</span>
+                        </div>
+                        <div class="type-item">
+                            <i class="fas fa-exclamation-circle"></i>
+                            <span><strong>Conditional Beliefs:</strong> Rules about how things must be ("I must be perfect")</span>
+                        </div>
+                        <div class="type-item">
+                            <i class="fas fa-exclamation-circle"></i>
+                            <span><strong>Thought Patterns:</strong> Automatic conclusions ("Everyone thinks I'm boring")</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Entry Form -->
+                <div class="card form-card">
+                    <h3><i class="fas fa-pen-fancy"></i> Record a Belief</h3>
+                    <form id="beliefForm" onsubmit="addBeliefEntry(event)">
+                        <div class="form-group">
+                            <label for="situation">
+                                <span class="label-tag situation-tag">Situation</span>
+                                What happened?
+                            </label>
+                            <textarea id="situation" class="form-control" placeholder="e.g., I made a mistake at work..." required></textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="belief">
+                                <span class="label-tag belief-tag">Unhelpful Belief</span>
+                                What belief did this trigger?
+                            </label>
+                            <input type="text" id="belief" class="form-control" placeholder="e.g., I'm incompetent at my job..." required>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="belief-strength">
+                                    <span class="label-tag">Strength</span>
+                                    How much do you believe this? (0-10)
+                                </label>
+                                <div class="strength-input">
+                                    <input type="range" id="beliefStrength" min="0" max="10" value="5" class="strength-slider">
+                                    <span class="strength-value" id="strengthValue">5</span>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="impact">
+                                    <span class="label-tag">Emotional Impact</span>
+                                    How does this affect you? (0-10)
+                                </label>
+                                <div class="impact-input">
+                                    <input type="range" id="impact" min="0" max="10" value="5" class="impact-slider">
+                                    <span class="impact-value" id="impactValue">5</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="emotions">
+                                <span class="label-tag emotion-tag">Emotions</span>
+                                What emotions did this trigger?
+                            </label>
+                            <div class="emotion-checkboxes">
+                                <label class="checkbox-label">
+                                    <input type="checkbox" name="emotions" value="Anxiety"> Anxiety
+                                </label>
+                                <label class="checkbox-label">
+                                    <input type="checkbox" name="emotions" value="Depression"> Depression
+                                </label>
+                                <label class="checkbox-label">
+                                    <input type="checkbox" name="emotions" value="Shame"> Shame
+                                </label>
+                                <label class="checkbox-label">
+                                    <input type="checkbox" name="emotions" value="Anger"> Anger
+                                </label>
+                                <label class="checkbox-label">
+                                    <input type="checkbox" name="emotions" value="Fear"> Fear
+                                </label>
+                                <label class="checkbox-label">
+                                    <input type="checkbox" name="emotions" value="Frustration"> Frustration
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="consequences">
+                                <span class="label-tag">Consequences</span>
+                                What did you do because of this belief?
+                            </label>
+                            <textarea id="consequences" class="form-control" placeholder="e.g., I avoided speaking up in meetings..."></textarea>
+                        </div>
+
+                        <div class="form-actions">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save"></i> Save Belief Record
+                            </button>
+                            <button type="reset" class="btn btn-secondary">
+                                <i class="fas fa-redo"></i> Clear Form
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Belief Records List -->
+                <div class="card records-card">
+                    <h3><i class="fas fa-list"></i> Your Belief Records</h3>
+                    <div id="beliefsList" class="beliefs-list">
+                        <p class="empty-state">
+                            <i class="fas fa-inbox"></i>
+                            No belief records yet. Start by recording your first unhelpful belief above.
+                        </p>
+                    </div>
+                </div>
+            </main>
+
+            <!-- Sidebar -->
+            <aside>
+                <!-- Challenge Strategies Card -->
+                <div class="card sidebar-card">
+                    <h3><i class="fas fa-strategy"></i> Challenge Strategies</h3>
+                    <div class="strategies-list">
+                        <div class="strategy-item">
+                            <i class="fas fa-question-circle"></i>
+                            <div>
+                                <strong>Question Evidence</strong>
+                                <p>What facts support or contradict this belief?</p>
+                            </div>
+                        </div>
+                        <div class="strategy-item">
+                            <i class="fas fa-users"></i>
+                            <div>
+                                <strong>Perspective Shift</strong>
+                                <p>What would a friend say about this situation?</p>
+                            </div>
+                        </div>
+                        <div class="strategy-item">
+                            <i class="fas fa-wrench"></i>
+                            <div>
+                                <strong>Alternative Thought</strong>
+                                <p>What's a more balanced way to view this?</p>
+                            </div>
+                        </div>
+                        <div class="strategy-item">
+                            <i class="fas fa-history"></i>
+                            <div>
+                                <strong>Past Evidence</strong>
+                                <p>Have you handled similar situations before?</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Belief Types Reference -->
+                <div class="card sidebar-card">
+                    <h3><i class="fas fa-book"></i> Common Beliefs</h3>
+                    <div class="common-beliefs">
+                        <div class="belief-example">
+                            <strong>Perfectionism</strong>
+                            <p>"I must be perfect or I'm a failure"</p>
+                        </div>
+                        <div class="belief-example">
+                            <strong>Mind Reading</strong>
+                            <p>"Everyone thinks negatively of me"</p>
+                        </div>
+                        <div class="belief-example">
+                            <strong>Catastrophizing</strong>
+                            <p>"If this goes wrong, it will be terrible"</p>
+                        </div>
+                        <div class="belief-example">
+                            <strong>Should Statements</strong>
+                            <p>"I should always put others first"</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tips Card -->
+                <div class="card sidebar-card tips-card">
+                    <h3><i class="fas fa-star"></i> Quick Tips</h3>
+                    <ul class="tips-list">
+                        <li>Record beliefs as soon as you notice them</li>
+                        <li>Be specific about the situation and trigger</li>
+                        <li>Rate your conviction honestly</li>
+                        <li>Look for patterns across records</li>
+                        <li>Use these insights in therapy or coaching</li>
+                    </ul>
+                </div>
+            </aside>
+        </div>
+    </div>
+
+    <script>
+        // Update strength display value
+        document.getElementById('beliefStrength').addEventListener('input', function() {
+            document.getElementById('strengthValue').textContent = this.value;
+        });
+
+        // Update impact display value
+        document.getElementById('impact').addEventListener('input', function() {
+            document.getElementById('impactValue').textContent = this.value;
+        });
+
+        // Add belief entry
+        function addBeliefEntry(event) {
+            event.preventDefault();
+
+            const situation = document.getElementById('situation').value.trim();
+            const belief = document.getElementById('belief').value.trim();
+            const strength = document.getElementById('beliefStrength').value;
+            const impact = document.getElementById('impact').value;
+            const emotions = Array.from(document.querySelectorAll('input[name="emotions"]:checked')).map(el => el.value);
+            const consequences = document.getElementById('consequences').value.trim();
+
+            if (!situation || !belief) {
+                alert('Please fill in the situation and belief fields.');
+                return;
+            }
+
+            // Create belief object
+            const beliefEntry = {
+                id: Date.now(),
+                situation,
+                belief,
+                strength: parseInt(strength),
+                impact: parseInt(impact),
+                emotions: emotions.length > 0 ? emotions.join(', ') : 'Not specified',
+                consequences: consequences || 'Not specified',
+                date: new Date().toLocaleDateString()
+            };
+
+            // Add to local storage
+            let beliefs = JSON.parse(localStorage.getItem('beliefRecords')) || [];
+            beliefs.unshift(beliefEntry);
+            localStorage.setItem('beliefRecords', JSON.stringify(beliefs));
+
+            // Clear form
+            document.getElementById('beliefForm').reset();
+            document.getElementById('strengthValue').textContent = '5';
+            document.getElementById('impactValue').textContent = '5';
+
+            // Refresh display
+            displayBeliefs();
+        }
+
+        // Display all beliefs
+        function displayBeliefs() {
+            const beliefs = JSON.parse(localStorage.getItem('beliefRecords')) || [];
+            const beliefsList = document.getElementById('beliefsList');
+
+            if (beliefs.length === 0) {
+                beliefsList.innerHTML = `
+                    <p class="empty-state">
+                        <i class="fas fa-inbox"></i>
+                        No belief records yet. Start by recording your first unhelpful belief above.
+                    </p>
+                `;
+                return;
+            }
+
+            beliefsList.innerHTML = beliefs.map(belief => `
+                <div class="belief-record">
+                    <div class="record-header">
+                        <div class="record-title">
+                            <h4>${escapeHtml(belief.belief)}</h4>
+                            <span class="record-date">${belief.date}</span>
+                        </div>
+                        <button class="btn-delete" onclick="deleteBeliefEntry(${belief.id})">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+
+                    <div class="record-section">
+                        <strong class="section-label">Situation:</strong>
+                        <p>${escapeHtml(belief.situation)}</p>
+                    </div>
+
+                    <div class="record-metrics">
+                        <div class="metric">
+                            <i class="fas fa-thermometer"></i>
+                            <div>
+                                <span class="metric-label">Belief Strength</span>
+                                <div class="metric-bar">
+                                    <div class="metric-fill" style="width: ${belief.strength * 10}%; background: linear-gradient(90deg, #f59e0b, #ef4444);"></div>
+                                </div>
+                                <span class="metric-value">${belief.strength}/10</span>
+                            </div>
+                        </div>
+
+                        <div class="metric">
+                            <i class="fas fa-heartbeat"></i>
+                            <div>
+                                <span class="metric-label">Emotional Impact</span>
+                                <div class="metric-bar">
+                                    <div class="metric-fill" style="width: ${belief.impact * 10}%; background: linear-gradient(90deg, #ec4899, #be185d);"></div>
+                                </div>
+                                <span class="metric-value">${belief.impact}/10</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="record-section">
+                        <strong class="section-label">Emotions Triggered:</strong>
+                        <div class="emotion-tags">
+                            ${belief.emotions.split(', ').map(e => `<span class="emotion-tag">${escapeHtml(e)}</span>`).join('')}
+                        </div>
+                    </div>
+
+                    <div class="record-section">
+                        <strong class="section-label">Consequences:</strong>
+                        <p>${escapeHtml(belief.consequences)}</p>
+                    </div>
+
+                    <div class="record-actions">
+                        <button class="btn-small" onclick="editBeliefEntry(${belief.id})">
+                            <i class="fas fa-edit"></i> Edit
+                        </button>
+                        <button class="btn-small" onclick="copyBeliefForChallenge(${belief.id})">
+                            <i class="fas fa-arrow-right"></i> Challenge This
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Delete belief entry
+        function deleteBeliefEntry(id) {
+            if (confirm('Are you sure you want to delete this record?')) {
+                let beliefs = JSON.parse(localStorage.getItem('beliefRecords')) || [];
+                beliefs = beliefs.filter(b => b.id !== id);
+                localStorage.setItem('beliefRecords', JSON.stringify(beliefs));
+                displayBeliefs();
+            }
+        }
+
+        // Edit belief entry
+        function editBeliefEntry(id) {
+            const beliefs = JSON.parse(localStorage.getItem('beliefRecords')) || [];
+            const belief = beliefs.find(b => b.id === id);
+            if (!belief) return;
+
+            document.getElementById('situation').value = belief.situation;
+            document.getElementById('belief').value = belief.belief;
+            document.getElementById('beliefStrength').value = belief.strength;
+            document.getElementById('strengthValue').textContent = belief.strength;
+            document.getElementById('impact').value = belief.impact;
+            document.getElementById('impactValue').textContent = belief.impact;
+            document.getElementById('consequences').value = belief.consequences === 'Not specified' ? '' : belief.consequences;
+
+            // Set emotions
+            document.querySelectorAll('input[name="emotions"]').forEach(el => {
+                el.checked = belief.emotions.includes(el.value);
+            });
+
+            // Scroll to form
+            document.getElementById('situation').scrollIntoView({ behavior: 'smooth' });
+
+            // Delete original and add as new
+            deleteBeliefEntry(id);
+        }
+
+        // Copy belief for challenge
+        function copyBeliefForChallenge(id) {
+            const beliefs = JSON.parse(localStorage.getItem('beliefRecords')) || [];
+            const belief = beliefs.find(b => b.id === id);
+            if (!belief) return;
+
+            // Store for challenge page (would navigate to challenge thoughts page)
+            localStorage.setItem('beliefToChallenge', JSON.stringify(belief));
+            alert('Belief copied! You can now challenge this belief on the Challenge Thoughts page.');
+            // Could also navigate: window.location.href = '/challenge-thoughts-page/?belief=' + id;
+        }
+
+        // HTML escape function for security
+        function escapeHtml(text) {
+            const map = {
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#039;'
+            };
+            return text.replace(/[&<>"']/g, m => map[m]);
+        }
+
+        // Load beliefs on page load
+        window.addEventListener('DOMContentLoaded', displayBeliefs);
+    </script>
+</body>
+</html>

@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Face Your Fears - Gradual Exposure</title>
+    <link rel="icon" type="image/svg+xml" href="{% static 'favicon-exercises.svg' %}" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'css/exercise_templates.css' %}">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-top">
+                <button class="back-btn" onclick="history.back()">
+                    <i class="fas fa-arrow-left"></i>
+                </button>
+                <div class="header-content">
+                    <h1><i class="fas fa-shield"></i> Face Your Fears</h1>
+                    <p>Gradual exposure techniques to build courage</p>
+                </div>
+                <div class="session-counter">
+                    <span id="session-count" class="badge">0</span>
+                </div>
+            </div>
+        </header>
+
+        <main class="main-content">
+            <!-- Form Section -->
+            <section class="form-section">
+                <div class="form-container">
+                    <h2><i class="fas fa-plus-circle"></i> New Exposure Exercise</h2>
+                    <form id="fear-form">
+                        <div class="form-group">
+                            <label for="fear">What fear are you facing? <span class="required">*</span></label>
+                            <input type="text" id="fear" placeholder="e.g., Social anxiety, heights, rejection" maxlength="100">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="exposure">What's your planned exposure? <span class="required">*</span></label>
+                            <textarea id="exposure" placeholder="Describe what you'll do..." rows="3"></textarea>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="level">Exposure Level</label>
+                                <select id="level">
+                                    <option value="level1">🟢 Level 1 - Mild</option>
+                                    <option value="level2">🟡 Level 2 - Moderate</option>
+                                    <option value="level3">🔴 Level 3 - Intense</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="anxiety-before">Anxiety Before (0-10)</label>
+                                <input type="number" id="anxiety-before" min="0" max="10" value="5">
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i> Start Exercise
+                        </button>
+                    </form>
+                </div>
+            </section>
+
+            <!-- Exercises List -->
+            <section class="list-section">
+                <h2><i class="fas fa-list"></i> Your Exposure Log</h2>
+                <div id="exercises-container" class="sessions-grid">
+                    <div class="empty-state">
+                        <i class="fas fa-inbox"></i>
+                        <p>No exercises yet. Build your courage! 💪</p>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Loading Indicator -->
+    <div id="loading" class="loading" style="display:none;">
+        <div class="spinner"></div>
+    </div>
+
+    <script>
+        const API_BASE = '/api';
+
+        function showNotification(message, type = 'success') {
+            const notification = document.createElement('div');
+            notification.className = `notification notification-${type}`;
+            notification.innerHTML = `<i class="fas fa-${type === 'success' ? 'check' : 'exclamation'}-circle"></i> ${message}`;
+            document.body.appendChild(notification);
+            setTimeout(() => notification.remove(), 3000);
+        }
+
+        // Form submission
+        document.getElementById('fear-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const fear = document.getElementById('fear').value.trim();
+            const exposure = document.getElementById('exposure').value.trim();
+
+            if (!fear || !exposure) {
+                showNotification('Please fill in all required fields', 'error');
+                return;
+            }
+
+            const payload = {
+                fear_description: fear,
+                exposure_level: document.getElementById('level').value,
+                planned_exposure: exposure,
+                anxiety_before: parseInt(document.getElementById('anxiety-before').value)
+            };
+
+            try {
+                const response = await fetch(`${API_BASE}/face-fears/create/`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                const result = await response.json();
+                if (result.success) {
+                    showNotification('Exercise created! You got this! 💪', 'success');
+                    document.getElementById('fear-form').reset();
+                    loadExercises();
+                } else {
+                    showNotification(result.message || 'Failed to create exercise', 'error');
+                }
+            } catch (error) {
+                showNotification('Error creating exercise', 'error');
+            }
+        });
+
+        // Load exercises
+        async function loadExercises() {
+            try {
+                const response = await fetch(`${API_BASE}/face-fears/`);
+                const result = await response.json();
+
+                if (result.success) {
+                    const exercises = result.exercises || [];
+                    document.getElementById('session-count').textContent = exercises.length;
+                    renderExercises(exercises);
+                }
+            } catch (error) {
+                console.error('Error loading exercises:', error);
+            }
+        }
+
+        // Render exercises
+        function renderExercises(exercises) {
+            const container = document.getElementById('exercises-container');
+
+            if (exercises.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-inbox"></i>
+                        <p>No exercises yet. Build your courage! 💪</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = exercises.map(e => `
+                <div class="card ${e.success ? 'success' : ''}">
+                    <div class="card-header">
+                        <h3>${e.success ? '✅' : '📋'} ${e.fear_description}</h3>
+                        <button class="delete-btn" onclick="deleteExercise(${e.id})" title="Delete">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                    <div class="metadata">
+                        <span class="tag">${e.exposure_level.replace('level', 'Level ')}</span>
+                        <span class="anxiety-change">
+                            Anxiety: ${e.anxiety_before}/10 → ${e.anxiety_after}/10
+                        </span>
+                    </div>
+                    <p><strong>Plan:</strong> ${e.planned_exposure}</p>
+                    ${e.insights_gained ? `<p><strong>Insights:</strong> ${e.insights_gained}</p>` : ''}
+                    
+                    ${!e.success ? `
+                        <div class="update-section">
+                            <label>Anxiety After (0-10)</label>
+                            <input type="number" min="0" max="10" value="${e.anxiety_after}" 
+                                   onchange="updateAnxiety(${e.id}, this.value)">
+                            <label><input type="checkbox" onchange="markSuccess(${e.id}, this.checked)"> Exercise successful?</label>
+                            <textarea placeholder="Insights gained..." id="insights-${e.id}" rows="2"></textarea>
+                            <button class="btn btn-small" onclick="saveInsights(${e.id})">Save Insights</button>
+                        </div>
+                    ` : ''}
+                    
+                    <small>${new Date(e.created_at).toLocaleDateString()}</small>
+                </div>
+            `).join('');
+        }
+
+        async function updateAnxiety(exerciseId, anxiety) {
+            try {
+                await fetch(`${API_BASE}/face-fears/${exerciseId}/update/`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ anxiety_after: parseInt(anxiety) })
+                });
+            } catch (error) {
+                showNotification('Error updating anxiety', 'error');
+            }
+        }
+
+        async function markSuccess(exerciseId, success) {
+            try {
+                await fetch(`${API_BASE}/face-fears/${exerciseId}/update/`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ success })
+                });
+                loadExercises();
+            } catch (error) {
+                showNotification('Error updating status', 'error');
+            }
+        }
+
+        async function saveInsights(exerciseId) {
+            const insights = document.getElementById(`insights-${exerciseId}`).value;
+            try {
+                await fetch(`${API_BASE}/face-fears/${exerciseId}/update/`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ insights_gained: insights })
+                });
+                showNotification('Insights saved! 💡', 'success');
+                loadExercises();
+            } catch (error) {
+                showNotification('Error saving insights', 'error');
+            }
+        }
+
+        async function deleteExercise(exerciseId) {
+            if (!confirm('Delete this exercise?')) return;
+            try {
+                await fetch(`${API_BASE}/face-fears/${exerciseId}/delete/`, { method: 'POST' });
+                showNotification('Exercise deleted', 'success');
+                loadExercises();
+            } catch (error) {
+                showNotification('Error deleting exercise', 'error');
+            }
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', loadExercises);
+    </script>
+</body>
+</html>

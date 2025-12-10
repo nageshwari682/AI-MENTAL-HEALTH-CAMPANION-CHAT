@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mood Record</title>
+  <link rel="icon" type="image/svg+xml" href="{% static 'favicon-mood.svg' %}" />
+  <link rel="stylesheet" href="{% static 'css/mood_record.css' %}">
+</head>
+<body>
+  <div class="mr-container">
+    <a class="back" href="{% url 'exercises' %}">← Back to Exercises</a>
+    <h1>Mood Record</h1>
+    <p class="lead">Log daily moods, intensity and quick notes. Edit or delete past entries.</p>
+
+    <div class="mr-grid">
+      <div class="mr-form card">
+        <h2>New Entry</h2>
+        <label>Mood</label>
+        <select id="mr_mood">
+          <option value="excellent">Excellent</option>
+          <option value="good">Good</option>
+          <option value="neutral" selected>Neutral</option>
+          <option value="stressed">Stressed</option>
+          <option value="anxious">Anxious</option>
+          <option value="depressed">Depressed</option>
+        </select>
+
+        <label>Wellness score: <span id="mr_score_val">50</span></label>
+        <input id="mr_score" type="range" min="0" max="100" value="50">
+
+        <label>Note</label>
+        <textarea id="mr_note" rows="4" placeholder="Short reflection (optional)"></textarea>
+
+        <label>Triggers (comma separated)</label>
+        <input id="mr_triggers" placeholder="e.g. meeting, traffic" />
+
+        <div class="actions">
+          <button id="mr_save">Save Entry</button>
+          <span id="mr_status" class="status"></span>
+        </div>
+      </div>
+
+      <div class="mr-list card">
+        <h2>Recent Entries</h2>
+        <div id="mr_entries">Loading…</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    document.getElementById('mr_score').addEventListener('input', e=>document.getElementById('mr_score_val').textContent = e.target.value);
+
+    async function loadEntries(){
+      const container = document.getElementById('mr_entries');
+      try{
+        const res = await fetch('/api/mood-checkins/', { credentials: 'same-origin' });
+        if(!res.ok){ container.innerHTML = '<div class="muted">Sign in to view entries.</div>'; return; }
+        const data = await res.json();
+        if(!data.success){ container.innerHTML = '<div class="muted">No entries.</div>'; return; }
+        const items = data.checkins || [];
+        if(items.length===0){ container.innerHTML = '<div class="muted">No entries yet.</div>'; return; }
+        container.innerHTML = '';
+        items.forEach(it=>{
+          const el = document.createElement('div'); el.className='entry';
+          el.innerHTML = `<div class="meta">${new Date(it.created_at).toLocaleString()} • <strong>${it.mood}</strong> • Score ${it.wellness_score}</div><div class="note">${(it.note||'')}</div><div class="trigs">${(it.triggers||[]).join(', ')}</div><div class="eactions"><button class="edit" data-id="${it.id}">Edit</button><button class="del" data-id="${it.id}">Delete</button></div>`;
+          container.appendChild(el);
+        });
+        // wire buttons
+        container.querySelectorAll('button.del').forEach(b=>b.onclick = async ()=>{
+          const id = b.dataset.id; if(!confirm('Delete this entry?')) return;
+          const r = await fetch(`/api/mood-checkins/${id}/delete/`, { method: 'POST', credentials:'same-origin' });
+          if(r.ok){ loadEntries(); }
+          else { alert('Delete failed'); }
+        });
+        container.querySelectorAll('button.edit').forEach(b=>b.onclick = ()=>{
+          const id = b.dataset.id; // load entry into form for editing
+          const it = items.find(x=>String(x.id)===String(id));
+          if(!it) return;
+          document.getElementById('mr_mood').value = it.mood;
+          document.getElementById('mr_score').value = it.wellness_score; document.getElementById('mr_score_val').textContent = it.wellness_score;
+          document.getElementById('mr_note').value = it.note || '';
+          document.getElementById('mr_triggers').value = (it.triggers||[]).join(', ');
+          // change save to update
+          document.getElementById('mr_save').dataset.editId = id;
+          document.getElementById('mr_status').textContent = 'Editing entry #' + id;
+        });
+      }catch(e){ container.innerHTML = '<div class="muted">Network error</div>'; }
+    }
+
+    document.getElementById('mr_save').addEventListener('click', async ()=>{
+      const mood = document.getElementById('mr_mood').value;
+      const wellness_score = document.getElementById('mr_score').value;
+      const note = document.getElementById('mr_note').value.trim();
+      const triggers = document.getElementById('mr_triggers').value.trim();
+      const status = document.getElementById('mr_status'); status.textContent = 'Saving…';
+      const editId = document.getElementById('mr_save').dataset.editId;
+      try{
+        const payload = { mood, wellness_score, note, triggers };
+        const url = editId ? `/api/mood-checkins/${editId}/update/` : '/api/mood-checkins/create/';
+        const method = 'POST';
+        const res = await fetch(url, { method, credentials:'same-origin', headers: {'Content-Type':'application/json'}, body: JSON.stringify(payload)});
+        if(!res.ok){ const b = await res.json().catch(()=>({})); status.textContent = b.message || 'Failed'; return; }
+        const body = await res.json(); if(body.success){ status.textContent = 'Saved ✓'; document.getElementById('mr_save').dataset.editId = ''; document.getElementById('mr_note').value=''; document.getElementById('mr_triggers').value=''; loadEntries(); } else { status.textContent = body.message || 'Failed'; }
+      }catch(e){ status.textContent = 'Network error'; }
+      setTimeout(()=>status.textContent='', 2500);
+    });
+
+    loadEntries();
+  </script>
+</body>
+</html>

@@ -1,0 +1,478 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Exploring Core Beliefs - CBT Exercise</title>
+    <link rel="icon" type="image/svg+xml" href="{% static 'favicon-default.svg' %}" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'css/exploring_core_beliefs.css' %}">
+</head>
+<body>
+    <div class="wrap">
+        <!-- Header -->
+        <div class="header">
+            <a href="/exercises/" class="back">
+                <i class="fas fa-arrow-left"></i> Back
+            </a>
+            <div>
+                <h1>Exploring Core Beliefs</h1>
+                <p class="lead">Dig deeper into root beliefs that shape your life</p>
+            </div>
+        </div>
+
+        <!-- Main Grid -->
+        <div class="grid">
+            <!-- Main Content -->
+            <main>
+                <!-- Info Section -->
+                <div class="card info-card">
+                    <div class="info-header">
+                        <i class="fas fa-seedling"></i>
+                        <h3>What Are Core Beliefs?</h3>
+                    </div>
+                    <p class="info-text">
+                        Core beliefs are deep, fundamental assumptions about yourself, others, and the world. They form the foundation of how you interpret events and make decisions. Unlike automatic thoughts, core beliefs are stable and resistant to change, but exploring them helps you understand why you think and feel the way you do.
+                    </p>
+                    <div class="belief-categories">
+                        <div class="category-item">
+                            <i class="fas fa-user-circle"></i>
+                            <div>
+                                <strong>About Self</strong>
+                                <p>"I am capable" or "I am unworthy"</p>
+                            </div>
+                        </div>
+                        <div class="category-item">
+                            <i class="fas fa-users"></i>
+                            <div>
+                                <strong>About Others</strong>
+                                <p>"People are trustworthy" or "People will hurt me"</p>
+                            </div>
+                        </div>
+                        <div class="category-item">
+                            <i class="fas fa-globe"></i>
+                            <div>
+                                <strong>About the World</strong>
+                                <p>"The world is safe" or "The world is dangerous"</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Exploration Form -->
+                <div class="card form-card">
+                    <h3><i class="fas fa-search"></i> Explore Your Beliefs</h3>
+                    <form id="ecb_beliefForm" onsubmit="ecb_addBeliefExploration(event)">
+                        <div class="form-group">
+                            <label for="corebelief">
+                                <span class="label-tag">Core Belief</span>
+                                What is the belief you want to explore?
+                            </label>
+                            <input type="text" id="ecb_corebelief" class="form-control" placeholder="e.g., I am not good enough..." required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="category">
+                                <span class="label-tag">Category</span>
+                                Which area does this belief relate to?
+                            </label>
+                            <select id="ecb_category" class="form-control" required>
+                                <option value="">Select a category...</option>
+                                <option value="self">About Self</option>
+                                <option value="others">About Others</option>
+                                <option value="world">About the World</option>
+                            </select>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="strength">
+                                    <span class="label-tag">Conviction</span>
+                                    How strongly do you believe this? (0-10)
+                                </label>
+                                <div class="strength-input">
+                                    <input type="range" id="ecb_strength" min="0" max="10" value="5" class="strength-slider">
+                                    <span class="strength-value" id="ecb_strengthValue">5</span>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="origin">
+                                    <span class="label-tag">When Started</span>
+                                    When did you first believe this?
+                                </label>
+                                <select id="ecb_origin" class="form-control">
+                                    <option value="">Select when...</option>
+                                    <option value="childhood">Childhood</option>
+                                    <option value="teen">Teenage years</option>
+                                    <option value="adult">Early adulthood</option>
+                                    <option value="recent">Recent years</option>
+                                    <option value="unsure">Unsure</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="source">
+                                <span class="label-tag">Source</span>
+                                Where does this belief come from?
+                            </label>
+                            <textarea id="ecb_source" class="form-control" rows="3" placeholder="e.g., My parents always criticized me, or a traumatic experience..."></textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="evidence">
+                                <span class="label-tag">Evidence</span>
+                                What evidence supports this belief?
+                            </label>
+                            <textarea id="ecb_evidence" class="form-control" rows="3" placeholder="Situations that confirm this belief..."></textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="impact">
+                                <span class="label-tag">Impact</span>
+                                How does this belief affect your life?
+                            </label>
+                            <textarea id="ecb_impact" class="form-control" rows="3" placeholder="e.g., I avoid challenges, I don't share my feelings..."></textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="limitation">
+                                <span class="label-tag">Limitation</span>
+                                How is this belief limiting you?
+                            </label>
+                            <div class="limitation-checkboxes">
+                                <label class="checkbox-label">
+                                    <input type="checkbox" name="ecb_limitations" value="Relationships"> Relationships
+                                </label>
+                                <label class="checkbox-label">
+                                    <input type="checkbox" name="ecb_limitations" value="Career"> Career/Goals
+                                </label>
+                                <label class="checkbox-label">
+                                    <input type="checkbox" name="ecb_limitations" value="Self-esteem"> Self-esteem
+                                </label>
+                                <label class="checkbox-label">
+                                    <input type="checkbox" name="ecb_limitations" value="Anxiety"> Anxiety/Fear
+                                </label>
+                                <label class="checkbox-label">
+                                    <input type="checkbox" name="ecb_limitations" value="Decision making"> Decision Making
+                                </label>
+                                <label class="checkbox-label">
+                                    <input type="checkbox" name="ecb_limitations" value="Emotional health"> Emotional Health
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="form-actions">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save"></i> Save Exploration
+                            </button>
+                            <button type="reset" class="btn btn-secondary">
+                                <i class="fas fa-redo"></i> Clear Form
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Explorations List -->
+                <div class="card records-card">
+                    <h3><i class="fas fa-file-alt"></i> Your Belief Explorations</h3>
+                    <div id="explorationsList" class="explorations-list">
+                        <p class="empty-state">
+                            <i class="fas fa-inbox"></i>
+                            No explorations yet. Start by exploring your first core belief above.
+                        </p>
+                    </div>
+                </div>
+            </main>
+
+            <!-- Sidebar -->
+            <aside>
+                <!-- Transformation Card -->
+                <div class="card sidebar-card">
+                    <h3><i class="fas fa-lightbulb"></i> Transformation Path</h3>
+                    <div class="transformation-steps">
+                        <div class="step-item">
+                            <div class="step-number">1</div>
+                            <div>
+                                <strong>Awareness</strong>
+                                <p>Recognize the belief</p>
+                            </div>
+                        </div>
+                        <div class="step-item">
+                            <div class="step-number">2</div>
+                            <div>
+                                <strong>Understanding</strong>
+                                <p>Explore its origin</p>
+                            </div>
+                        </div>
+                        <div class="step-item">
+                            <div class="step-number">3</div>
+                            <div>
+                                <strong>Question</strong>
+                                <p>Challenge evidence</p>
+                            </div>
+                        </div>
+                        <div class="step-item">
+                            <div class="step-number">4</div>
+                            <div>
+                                <strong>Reframe</strong>
+                                <p>Create alternatives</p>
+                            </div>
+                        </div>
+                        <div class="step-item">
+                            <div class="step-number">5</div>
+                            <div>
+                                <strong>Integration</strong>
+                                <p>Practice new beliefs</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Belief Origins -->
+                <div class="card sidebar-card">
+                    <h3><i class="fas fa-history"></i> Common Origins</h3>
+                    <div class="origins-list">
+                        <div class="origin-item">
+                            <i class="fas fa-check-circle"></i>
+                            <div>
+                                <strong>Family messages</strong>
+                                <p>What you heard growing up</p>
+                            </div>
+                        </div>
+                        <div class="origin-item">
+                            <i class="fas fa-check-circle"></i>
+                            <div>
+                                <strong>Life experiences</strong>
+                                <p>Events that shaped thinking</p>
+                            </div>
+                        </div>
+                        <div class="origin-item">
+                            <i class="fas fa-check-circle"></i>
+                            <div>
+                                <strong>Trauma</strong>
+                                <p>Significant painful events</p>
+                            </div>
+                        </div>
+                        <div class="origin-item">
+                            <i class="fas fa-check-circle"></i>
+                            <div>
+                                <strong>Culture/society</strong>
+                                <p>Social and cultural influences</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Reflection Questions -->
+                <div class="card sidebar-card reflection-card">
+                    <h3><i class="fas fa-comment-dots"></i> Reflection</h3>
+                    <ul class="reflection-list">
+                        <li>Is this belief always true?</li>
+                        <li>What if the opposite were true?</li>
+                        <li>Who would you be without this belief?</li>
+                        <li>What would you do differently?</li>
+                        <li>Can you find one exception to this belief?</li>
+                    </ul>
+                </div>
+            </aside>
+        </div>
+    </div>
+
+    <script>
+        // Update strength display value
+        document.getElementById('strength').addEventListener('input', function() {
+            document.getElementById('strengthValue').textContent = this.value;
+        });
+
+        // Add belief exploration
+        function addBeliefExploration(event) {
+            event.preventDefault();
+
+            const corebelief = document.getElementById('corebelief').value.trim();
+            const category = document.getElementById('category').value;
+            const strength = document.getElementById('strength').value;
+            const origin = document.getElementById('origin').value;
+            const source = document.getElementById('source').value.trim();
+            const evidence = document.getElementById('evidence').value.trim();
+            const impact = document.getElementById('impact').value.trim();
+            const limitations = Array.from(document.querySelectorAll('input[name="limitations"]:checked')).map(el => el.value);
+
+            if (!corebelief || !category) {
+                alert('Please fill in the core belief and category fields.');
+                return;
+            }
+
+            // Create exploration object
+            const exploration = {
+                id: Date.now(),
+                corebelief,
+                category,
+                strength: parseInt(strength),
+                origin: origin || 'Not specified',
+                source: source || 'Not specified',
+                evidence: evidence || 'Not specified',
+                impact: impact || 'Not specified',
+                limitations: limitations.length > 0 ? limitations.join(', ') : 'Not specified',
+                date: new Date().toLocaleDateString()
+            };
+
+            // Add to local storage
+            let explorations = JSON.parse(localStorage.getItem('beliefExplorations')) || [];
+            explorations.unshift(exploration);
+            localStorage.setItem('beliefExplorations', JSON.stringify(explorations));
+
+            // Clear form
+            document.getElementById('beliefForm').reset();
+            document.getElementById('strengthValue').textContent = '5';
+
+            // Refresh display
+            displayExplorations();
+        }
+
+        // Display all explorations
+        function displayExplorations() {
+            const explorations = JSON.parse(localStorage.getItem('beliefExplorations')) || [];
+            const explorationsList = document.getElementById('explorationsList');
+
+            if (explorations.length === 0) {
+                explorationsList.innerHTML = `
+                    <p class="empty-state">
+                        <i class="fas fa-inbox"></i>
+                        No explorations yet. Start by exploring your first core belief above.
+                    </p>
+                `;
+                return;
+            }
+
+            explorationsList.innerHTML = explorations.map(exp => `
+                <div class="exploration-record">
+                    <div class="record-header">
+                        <div class="record-title">
+                            <h4>${escapeHtml(exp.corebelief)}</h4>
+                            <span class="record-meta">
+                                <span class="category-badge category-${exp.category}">${exp.category}</span>
+                                <span class="record-date">${exp.date}</span>
+                            </span>
+                        </div>
+                        <button class="btn-delete" onclick="deleteExploration(${exp.id})">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+
+                    <div class="exploration-grid">
+                        <div class="exploration-item">
+                            <strong class="item-label">Conviction Level:</strong>
+                            <div class="conviction-bar">
+                                <div class="conviction-fill" style="width: ${exp.strength * 10}%;"></div>
+                            </div>
+                            <span class="conviction-text">${exp.strength}/10</span>
+                        </div>
+
+                        <div class="exploration-item">
+                            <strong class="item-label">Origin:</strong>
+                            <p class="item-text">${escapeHtml(exp.origin)}</p>
+                        </div>
+                    </div>
+
+                    <div class="exploration-section">
+                        <strong class="section-label">Source:</strong>
+                        <p>${escapeHtml(exp.source)}</p>
+                    </div>
+
+                    <div class="exploration-section">
+                        <strong class="section-label">Supporting Evidence:</strong>
+                        <p>${escapeHtml(exp.evidence)}</p>
+                    </div>
+
+                    <div class="exploration-section">
+                        <strong class="section-label">Impact on Life:</strong>
+                        <p>${escapeHtml(exp.impact)}</p>
+                    </div>
+
+                    <div class="exploration-section">
+                        <strong class="section-label">Life Areas Affected:</strong>
+                        <div class="limitation-tags">
+                            ${exp.limitations.split(', ').map(l => `<span class="limitation-tag">${escapeHtml(l)}</span>`).join('')}
+                        </div>
+                    </div>
+
+                    <div class="record-actions">
+                        <button class="btn-small" onclick="editExploration(${exp.id})">
+                            <i class="fas fa-edit"></i> Edit
+                        </button>
+                        <button class="btn-small" onclick="goDeeper(${exp.id})">
+                            <i class="fas fa-level-down"></i> Go Deeper
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Delete exploration
+        function deleteExploration(id) {
+            if (confirm('Are you sure you want to delete this exploration?')) {
+                let explorations = JSON.parse(localStorage.getItem('beliefExplorations')) || [];
+                explorations = explorations.filter(e => e.id !== id);
+                localStorage.setItem('beliefExplorations', JSON.stringify(explorations));
+                displayExplorations();
+            }
+        }
+
+        // Edit exploration
+        function editExploration(id) {
+            const explorations = JSON.parse(localStorage.getItem('beliefExplorations')) || [];
+            const exploration = explorations.find(e => e.id === id);
+            if (!exploration) return;
+
+            document.getElementById('corebelief').value = exploration.corebelief;
+            document.getElementById('category').value = exploration.category;
+            document.getElementById('strength').value = exploration.strength;
+            document.getElementById('strengthValue').textContent = exploration.strength;
+            document.getElementById('origin').value = exploration.origin === 'Not specified' ? '' : exploration.origin;
+            document.getElementById('source').value = exploration.source === 'Not specified' ? '' : exploration.source;
+            document.getElementById('evidence').value = exploration.evidence === 'Not specified' ? '' : exploration.evidence;
+            document.getElementById('impact').value = exploration.impact === 'Not specified' ? '' : exploration.impact;
+
+            // Set limitations
+            document.querySelectorAll('input[name="limitations"]').forEach(el => {
+                el.checked = exploration.limitations.includes(el.value);
+            });
+
+            // Scroll to form
+            document.getElementById('corebelief').scrollIntoView({ behavior: 'smooth' });
+
+            // Delete original and add as new
+            deleteExploration(id);
+        }
+
+        // Go deeper exploration
+        function goDeeper(id) {
+            const explorations = JSON.parse(localStorage.getItem('beliefExplorations')) || [];
+            const exploration = explorations.find(e => e.id === id);
+            if (!exploration) return;
+
+            // Store for deeper exploration
+            localStorage.setItem('beliefToExploreDeeper', JSON.stringify(exploration));
+            alert('You can explore this belief further by asking: Why do I believe this? What would happen if it weren\'t true? What evidence contradicts it?');
+        }
+
+        // HTML escape function
+        function escapeHtml(text) {
+            const map = {
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#039;'
+            };
+            return text.replace(/[&<>"']/g, m => map[m]);
+        }
+
+        // Load explorations on page load
+        window.addEventListener('DOMContentLoaded', displayExplorations);
+    </script>
+</body>
+</html>

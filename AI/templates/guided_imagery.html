@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Guided Imagery - Mental Visualizations</title>
+    <link rel="icon" type="image/svg+xml" href="{% static 'favicon-exercises.svg' %}" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'css/exercise_templates.css' %}">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-top">
+                <button class="back-btn" onclick="history.back()">
+                    <i class="fas fa-arrow-left"></i>
+                </button>
+                <div class="header-content">
+                    <h1><i class="fas fa-brain"></i> Guided Imagery</h1>
+                    <p>Practice mental visualizations for relaxation and healing</p>
+                </div>
+                <div class="session-counter">
+                    <span id="session-count" class="badge">0</span>
+                </div>
+            </div>
+        </header>
+
+        <main class="main-content">
+            <!-- Form Section -->
+            <section class="form-section">
+                <div class="form-container">
+                    <h2><i class="fas fa-plus-circle"></i> New Imagery Session</h2>
+                    <form id="imagery-form">
+                        <div class="form-group">
+                            <label for="title">Session Title <span class="required">*</span></label>
+                            <input type="text" id="title" placeholder="e.g., Beach Relaxation" maxlength="100">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="description">Description</label>
+                            <textarea id="description" placeholder="What is this session about?" rows="3"></textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="scenario">Visualization Scenario <span class="required">*</span></label>
+                            <textarea id="scenario" placeholder="Describe the scene you'll visualize..." rows="4"></textarea>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="duration">Duration (minutes)</label>
+                                <input type="number" id="duration" min="1" max="60" value="10">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="difficulty">Difficulty</label>
+                                <select id="difficulty">
+                                    <option value="beginner">🟢 Beginner</option>
+                                    <option value="intermediate">🟡 Intermediate</option>
+                                    <option value="advanced">🔴 Advanced</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="focus-area">Focus Area <span class="required">*</span></label>
+                            <select id="focus-area">
+                                <option value="">Select focus area</option>
+                                <option value="Relaxation">🧘 Relaxation</option>
+                                <option value="Confidence">💪 Confidence</option>
+                                <option value="Healing">🌿 Healing</option>
+                                <option value="Sleep">😴 Sleep</option>
+                                <option value="Motivation">⚡ Motivation</option>
+                                <option value="Creativity">🎨 Creativity</option>
+                            </select>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i> Save Session
+                        </button>
+                    </form>
+                </div>
+            </section>
+
+            <!-- Sessions List -->
+            <section class="list-section">
+                <h2><i class="fas fa-list"></i> Your Sessions</h2>
+                <div id="sessions-container" class="sessions-grid">
+                    <div class="empty-state">
+                        <i class="fas fa-inbox"></i>
+                        <p>No sessions yet. Start visualizing! 🌈</p>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Loading Indicator -->
+    <div id="loading" class="loading" style="display:none;">
+        <div class="spinner"></div>
+    </div>
+
+    <script>
+        const API_BASE = '/api';
+
+        function showNotification(message, type = 'success') {
+            const notification = document.createElement('div');
+            notification.className = `notification notification-${type}`;
+            notification.innerHTML = `<i class="fas fa-${type === 'success' ? 'check' : 'exclamation'}-circle"></i> ${message}`;
+            document.body.appendChild(notification);
+            setTimeout(() => notification.remove(), 3000);
+        }
+
+        // Form submission
+        document.getElementById('imagery-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const title = document.getElementById('title').value.trim();
+            const scenario = document.getElementById('scenario').value.trim();
+            const focus_area = document.getElementById('focus-area').value;
+
+            if (!title || !scenario || !focus_area) {
+                showNotification('Please fill in all required fields', 'error');
+                return;
+            }
+
+            const payload = {
+                title,
+                description: document.getElementById('description').value.trim(),
+                scenario,
+                duration_minutes: parseInt(document.getElementById('duration').value),
+                difficulty: document.getElementById('difficulty').value,
+                focus_area
+            };
+
+            try {
+                const response = await fetch(`${API_BASE}/guided-imagery/create/`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                const result = await response.json();
+                if (result.success) {
+                    showNotification('Session created! ✨', 'success');
+                    document.getElementById('imagery-form').reset();
+                    loadSessions();
+                } else {
+                    showNotification(result.message || 'Failed to create session', 'error');
+                }
+            } catch (error) {
+                showNotification('Error creating session', 'error');
+            }
+        });
+
+        // Load sessions
+        async function loadSessions() {
+            try {
+                const response = await fetch(`${API_BASE}/guided-imagery/`);
+                const result = await response.json();
+
+                if (result.success) {
+                    const sessions = result.sessions || [];
+                    document.getElementById('session-count').textContent = sessions.length;
+                    renderSessions(sessions);
+                }
+            } catch (error) {
+                console.error('Error loading sessions:', error);
+            }
+        }
+
+        // Render sessions
+        function renderSessions(sessions) {
+            const container = document.getElementById('sessions-container');
+
+            if (sessions.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-inbox"></i>
+                        <p>No sessions yet. Start visualizing! 🌈</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = sessions.map(s => `
+                <div class="card">
+                    <div class="card-header">
+                        <h3>🎬 ${s.title}</h3>
+                        <button class="delete-btn" onclick="deleteSession(${s.id})" title="Delete">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                    <p class="description">${s.description || 'No description'}</p>
+                    <div class="metadata">
+                        <span class="tag">${s.focus_area}</span>
+                        <span class="tag">${s.difficulty}</span>
+                        <span class="tag">⏱️ ${s.duration_minutes}m</span>
+                        <span class="rating">Rating: ${s.effectiveness_rating}/10</span>
+                    </div>
+                    <p class="scenario">${s.scenario}</p>
+                    <div class="rating-control">
+                        <label>How effective was it?</label>
+                        <input type="range" min="0" max="10" value="${s.effectiveness_rating}" 
+                               onchange="updateRating(${s.id}, this.value)">
+                    </div>
+                    <small>${new Date(s.created_at).toLocaleDateString()}</small>
+                </div>
+            `).join('');
+        }
+
+        async function updateRating(sessionId, rating) {
+            try {
+                await fetch(`${API_BASE}/guided-imagery/${sessionId}/update/`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ effectiveness_rating: parseInt(rating) })
+                });
+                loadSessions();
+            } catch (error) {
+                showNotification('Error updating rating', 'error');
+            }
+        }
+
+        async function deleteSession(sessionId) {
+            if (!confirm('Delete this session?')) return;
+            try {
+                await fetch(`${API_BASE}/guided-imagery/${sessionId}/delete/`, { method: 'POST' });
+                showNotification('Session deleted', 'success');
+                loadSessions();
+            } catch (error) {
+                showNotification('Error deleting session', 'error');
+            }
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', loadSessions);
+    </script>
+</body>
+</html>

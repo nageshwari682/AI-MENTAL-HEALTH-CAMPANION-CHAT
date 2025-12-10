@@ -1,0 +1,1634 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Track and analyze automatic thoughts patterns with cognitive therapy techniques" />
+    <title>Automatic Thoughts - Cognitive Awareness</title>
+    <link rel="icon" type="image/svg+xml" href="{% static 'favicon-default.svg' %}" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* ============================================
+           CSS VARIABLES & DESIGN SYSTEM
+           ============================================ */
+        :root {
+            --primary: #6366f1;
+            --primary-hover: #4f46e5;
+            --primary-light: #e0e7ff;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --bg: #f8fafc;
+            --bg-secondary: #f1f5f9;
+            --card: #ffffff;
+            --text: #111827;
+            --text-muted: #6b7280;
+            --border: #e5e7eb;
+            --border-light: #f1f5f9;
+            --shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.1);
+            --radius: 12px;
+            --radius-sm: 8px;
+            --radius-xs: 6px;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            --spacing-xs: 0.5rem;
+            --spacing-sm: 0.75rem;
+            --spacing-md: 1rem;
+            --spacing-lg: 1.5rem;
+            --spacing-xl: 2rem;
+        }
+
+        /* ============================================
+           GLOBAL STYLES
+           ============================================ */
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(135deg, var(--bg) 0%, var(--bg-secondary) 100%);
+            color: var(--text);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        /* ============================================
+           CONTAINER & LAYOUT
+           ============================================ */
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: var(--spacing-xl) var(--spacing-lg);
+        }
+
+        /* Page Header */
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: var(--spacing-xl);
+            gap: var(--spacing-lg);
+        }
+
+        .page-title-section h1 {
+            margin: 0 0 var(--spacing-xs) 0;
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--text);
+        }
+
+        .page-title-section p {
+            margin: 0;
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        /* ============================================
+           CARD COMPONENT
+           ============================================ */
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: var(--spacing-lg);
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+        }
+
+        .card:hover {
+            box-shadow: var(--shadow-md);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-md);
+            margin-bottom: var(--spacing-lg);
+            padding-bottom: var(--spacing-lg);
+            border-bottom: 1px solid var(--border-light);
+        }
+
+        .card-header-icon {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 2.5rem;
+            height: 2.5rem;
+            background: var(--primary-light);
+            border-radius: var(--radius-sm);
+            color: var(--primary);
+            font-size: 1.25rem;
+        }
+
+        .card-header h2 {
+            margin: 0;
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        /* ============================================
+           FORM ELEMENTS
+           ============================================ */
+        .form-group {
+            margin-bottom: var(--spacing-lg);
+        }
+
+        .form-group:last-child {
+            margin-bottom: 0;
+        }
+
+        label {
+            display: block;
+            margin-bottom: var(--spacing-sm);
+            font-weight: 600;
+            font-size: 0.95rem;
+            color: var(--text);
+        }
+
+        label small {
+            display: block;
+            margin-top: var(--spacing-xs);
+            font-weight: 400;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        textarea,
+        input[type="text"],
+        input[type="email"],
+        input[type="number"],
+        select {
+            width: 100%;
+            padding: 0.875rem;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            font-family: inherit;
+            font-size: 1rem;
+            color: var(--text);
+            background-color: #fafbfc;
+            transition: var(--transition);
+        }
+
+        textarea:focus,
+        input:focus,
+        select:focus {
+            outline: none;
+            border-color: var(--primary);
+            background-color: white;
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 5rem;
+            font-family: inherit;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            height: 6px;
+            border-radius: 3px;
+            background: var(--border-light);
+            outline: none;
+            -webkit-appearance: none;
+            appearance: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 1.25rem;
+            height: 1.25rem;
+            border-radius: 50%;
+            background: var(--primary);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        input[type="range"]::-webkit-slider-thumb:hover {
+            background: var(--primary-hover);
+            transform: scale(1.1);
+        }
+
+        input[type="range"]::-moz-range-thumb {
+            width: 1.25rem;
+            height: 1.25rem;
+            border-radius: 50%;
+            background: var(--primary);
+            cursor: pointer;
+            border: none;
+            transition: var(--transition);
+        }
+
+        input[type="range"]::-moz-range-thumb:hover {
+            background: var(--primary-hover);
+            transform: scale(1.1);
+        }
+
+        /* ============================================
+           BUTTONS
+           ============================================ */
+        .btn {
+            padding: 0.625rem 1.25rem;
+            border: none;
+            border-radius: var(--radius-sm);
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            gap: var(--spacing-xs);
+            text-decoration: none;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: var(--primary-hover);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .btn-secondary {
+            background: var(--bg-secondary);
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover:not(:disabled) {
+            background: var(--border-light);
+            border-color: var(--text-muted);
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-success:hover:not(:disabled) {
+            background: #059669;
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn-danger:hover:not(:disabled) {
+            background: #dc2626;
+        }
+
+        .btn-sm {
+            padding: 0.5rem 0.875rem;
+            font-size: 0.85rem;
+        }
+
+        /* ============================================
+           ACTIONS CONTAINER
+           ============================================ */
+        .actions {
+            display: flex;
+            gap: var(--spacing-md);
+            margin-top: var(--spacing-lg);
+            flex-wrap: wrap;
+        }
+
+        .actions-group {
+            display: flex;
+            gap: var(--spacing-md);
+            flex-wrap: wrap;
+        }
+
+        /* ============================================
+           DESKTOP-SPECIFIC LAYOUTS & COMPONENTS
+           ============================================ */
+
+        /* Two-Column Layout for Desktop */
+        .desktop-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: var(--spacing-lg);
+            margin-bottom: var(--spacing-lg);
+        }
+
+        @media (max-width: 1200px) {
+            .desktop-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Sticky Sidebar on Desktop */
+        .desktop-sidebar {
+            position: sticky;
+            top: var(--spacing-lg);
+            height: fit-content;
+            max-height: calc(100vh - var(--spacing-lg) * 2);
+            overflow-y: auto;
+        }
+
+        @media (max-width: 1023px) {
+            .desktop-sidebar {
+                position: static;
+                max-height: none;
+            }
+        }
+
+        /* Stats Grid for Desktop */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: var(--spacing-md);
+            margin-bottom: var(--spacing-lg);
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, var(--primary-light) 0%, rgba(99, 102, 241, 0.05) 100%);
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-sm);
+            padding: var(--spacing-md);
+            text-align: center;
+            transition: var(--transition);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-2px);
+            border-color: var(--primary);
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.1);
+        }
+
+        .stat-number {
+            font-size: 1.75rem;
+            font-weight: 800;
+            color: var(--primary);
+            margin: 0;
+        }
+
+        .stat-label {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin: 0.25rem 0 0 0;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        @media (max-width: 1023px) {
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 767px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+                gap: var(--spacing-sm);
+            }
+
+            .stat-card {
+                padding: var(--spacing-sm);
+            }
+
+            .stat-number {
+                font-size: 1.5rem;
+            }
+
+            .stat-label {
+                font-size: 0.8rem;
+            }
+        }
+
+        /* Desktop Quick Actions Bar */
+        .quick-actions {
+            display: flex;
+            gap: var(--spacing-md);
+            padding: var(--spacing-md);
+            background: linear-gradient(135deg, var(--bg) 0%, var(--bg-secondary) 100%);
+            border-radius: var(--radius-sm);
+            margin-bottom: var(--spacing-lg);
+            flex-wrap: wrap;
+        }
+
+        .quick-action-btn {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-xs);
+            padding: 0.5rem 1rem;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-xs);
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: var(--text-muted);
+        }
+
+        .quick-action-btn:hover {
+            background: white;
+            border-color: var(--primary);
+            color: var(--primary);
+            transform: translateY(-2px);
+            box-shadow: 0 2px 8px rgba(99, 102, 241, 0.1);
+        }
+
+        @media (max-width: 767px) {
+            .quick-actions {
+                display: none;
+            }
+        }
+
+        /* Desktop Thought Analytics */
+        .thought-analytics {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: var(--spacing-md);
+            margin-top: var(--spacing-lg);
+            padding: var(--spacing-lg);
+            background: linear-gradient(135deg, var(--bg) 0%, var(--bg-secondary) 100%);
+            border-radius: var(--radius-sm);
+        }
+
+        .analytics-item {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-md);
+        }
+
+        .analytics-icon {
+            width: 2.5rem;
+            height: 2.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-hover) 100%);
+            border-radius: var(--radius-xs);
+            color: white;
+            font-size: 1.1rem;
+        }
+
+        .analytics-content h3 {
+            margin: 0 0 0.25rem 0;
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-muted);
+        }
+
+        .analytics-content p {
+            margin: 0;
+            font-size: 1.35rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        @media (max-width: 1023px) {
+            .thought-analytics {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 767px) {
+            .thought-analytics {
+                display: none;
+            }
+        }
+
+        /* Desktop Filter & Sort Bar */
+        .filter-bar {
+            display: flex;
+            gap: var(--spacing-md);
+            align-items: center;
+            padding: var(--spacing-md);
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            margin-bottom: var(--spacing-lg);
+            flex-wrap: wrap;
+        }
+
+        .filter-group {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+        }
+
+        .filter-group label {
+            margin: 0;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            white-space: nowrap;
+        }
+
+        .filter-group select {
+            padding: 0.5rem 0.75rem;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-xs);
+            font-size: 0.9rem;
+            background: white;
+            cursor: pointer;
+            min-width: 150px;
+        }
+
+        .filter-divider {
+            width: 1px;
+            height: 1.5rem;
+            background: var(--border);
+            display: inline-block;
+        }
+
+        @media (max-width: 1023px) {
+            .filter-bar {
+                display: none;
+            }
+        }
+
+        /* Enhanced Item Card with Hover Effects */
+        .item-enhanced {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .item-enhanced::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(99, 102, 241, 0.1), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .item-enhanced:hover::before {
+            left: 100%;
+        }
+
+        @media (max-width: 1023px) {
+            .item-enhanced::before {
+                display: none;
+            }
+        }
+
+        /* Desktop Scrollbar Styling */
+        ::-webkit-scrollbar {
+            width: 10px;
+            height: 10px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 5px;
+            transition: var(--transition);
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--text-muted);
+        }
+
+        /* Desktop Keyboard Shortcuts Indicator */
+        .kbd {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 1.5rem;
+            height: 1.5rem;
+            padding: 0 0.375rem;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 3px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            font-family: 'SF Mono', Monaco, 'Cascadia Code', 'Roboto Mono', Consolas, 'Courier New', monospace;
+            color: var(--text-muted);
+            white-space: nowrap;
+            transition: var(--transition);
+        }
+
+        @media (max-width: 1023px) {
+            .kbd {
+                display: none;
+            }
+        }
+
+        /* ============================================
+           LIST & ITEMS
+           ============================================ */
+        .items-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            gap: var(--spacing-md);
+        }
+
+        .item {
+            padding: var(--spacing-lg);
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-sm);
+            background: #fafbfc;
+            transition: var(--transition);
+            cursor: pointer;
+        }
+
+        .item:hover {
+            background: white;
+            border-color: var(--primary);
+            box-shadow: var(--shadow-md);
+        }
+
+        .item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: var(--spacing-md);
+            gap: var(--spacing-md);
+        }
+
+        .item-text {
+            font-weight: 600;
+            color: var(--text);
+            font-size: 0.95rem;
+            word-break: break-word;
+        }
+
+        .item-meta {
+            display: flex;
+            gap: var(--spacing-md);
+            margin-top: var(--spacing-sm);
+            flex-wrap: wrap;
+        }
+
+        .meta-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+            padding: 0.375rem 0.75rem;
+            background: var(--primary-light);
+            color: var(--primary);
+            border-radius: 999px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .meta-date {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem var(--spacing-lg);
+            color: var(--text-muted);
+        }
+
+        .empty-state-icon {
+            font-size: 3rem;
+            opacity: 0.2;
+            margin-bottom: var(--spacing-md);
+        }
+
+        .empty-state p {
+            margin: 0;
+            font-size: 0.95rem;
+        }
+
+        /* ============================================
+           LOADING STATE
+           ============================================ */
+        .loading {
+            display: inline-block;
+            width: 1rem;
+            height: 1rem;
+            border: 2px solid var(--border);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* ============================================
+           TWO-COLUMN LAYOUT
+           ============================================ */
+        .layout-grid {
+            display: grid;
+            grid-template-columns: 1fr 350px;
+            gap: var(--spacing-lg);
+        }
+
+        /* ============================================
+           RESPONSIVE DESIGN - DESKTOP/LAPTOP FIRST
+           ============================================ */
+
+        /* Extra Large Screens (1600px+) - Premium Desktop */
+        @media (min-width: 1600px) {
+            :root {
+                --spacing-xl: 2.5rem;
+            }
+
+            .container {
+                padding: var(--spacing-xl) 4rem;
+                max-width: 1400px;
+            }
+
+            .page-header {
+                margin-bottom: 3rem;
+            }
+
+            .page-header h1 {
+                font-size: 2.5rem;
+                font-weight: 800;
+            }
+
+            .page-header p {
+                font-size: 1.1rem;
+                line-height: 1.8;
+            }
+
+            .card {
+                padding: 2rem;
+                border-radius: 16px;
+                box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            }
+
+            .card:hover {
+                box-shadow: 0 20px 40px rgba(0, 0, 0, 0.12);
+            }
+
+            .card-header {
+                gap: 1rem;
+                margin-bottom: 2rem;
+                padding-bottom: 2rem;
+            }
+
+            .card-header-icon {
+                width: 3.5rem;
+                height: 3.5rem;
+                font-size: 1.5rem;
+            }
+
+            .card-header h2 {
+                font-size: 1.5rem;
+            }
+
+            textarea {
+                min-height: 7rem;
+                font-size: 1.05rem;
+            }
+
+            .item {
+                padding: 1.5rem;
+                transition: var(--transition);
+            }
+
+            .item:hover {
+                transform: translateY(-2px);
+            }
+
+            .item-text {
+                font-size: 1rem;
+            }
+
+            .btn {
+                padding: 0.75rem 1.75rem;
+                font-size: 1rem;
+                border-radius: 10px;
+            }
+
+            .btn:hover:not(:disabled) {
+                transform: translateY(-3px);
+                box-shadow: 0 8px 20px rgba(99, 102, 241, 0.3);
+            }
+
+            .empty-state {
+                padding: 4rem 2rem;
+            }
+
+            .empty-state-icon {
+                font-size: 4rem;
+            }
+        }
+
+        /* Large Desktop Screens (1366px - 1599px) */
+        @media (max-width: 1599px) and (min-width: 1366px) {
+            .container {
+                padding: 2.5rem 3.5rem;
+                max-width: 1300px;
+            }
+
+            .page-header {
+                margin-bottom: 2.5rem;
+            }
+
+            .page-header h1 {
+                font-size: 2.25rem;
+                font-weight: 800;
+            }
+
+            .card {
+                padding: 1.75rem;
+                border-radius: 14px;
+                box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+            }
+
+            .card:hover {
+                box-shadow: 0 15px 35px rgba(0, 0, 0, 0.12);
+            }
+
+            .card-header-icon {
+                width: 3rem;
+                height: 3rem;
+                font-size: 1.35rem;
+            }
+
+            .card-header h2 {
+                font-size: 1.35rem;
+            }
+
+            textarea {
+                min-height: 6rem;
+            }
+
+            .item {
+                padding: 1.25rem;
+            }
+
+            .btn {
+                padding: 0.7rem 1.5rem;
+                font-size: 0.95rem;
+            }
+
+            .btn:hover:not(:disabled) {
+                transform: translateY(-2px);
+                box-shadow: 0 6px 16px rgba(99, 102, 241, 0.25);
+            }
+
+            .empty-state {
+                padding: 3.5rem 1.5rem;
+            }
+        }
+
+        /* Standard Desktop Screens (1024px - 1365px) */
+        @media (max-width: 1365px) and (min-width: 1024px) {
+            .container {
+                padding: 2rem 2.5rem;
+            }
+
+            .page-header {
+                margin-bottom: 2rem;
+            }
+
+            .page-header h1 {
+                font-size: 2rem;
+                font-weight: 700;
+            }
+
+            .page-header p {
+                font-size: 0.95rem;
+            }
+
+            .card {
+                padding: 1.5rem;
+                border-radius: 12px;
+                box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            }
+
+            .card:hover {
+                box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+            }
+
+            .card-header {
+                gap: 0.75rem;
+                margin-bottom: 1.5rem;
+                padding-bottom: 1.5rem;
+            }
+
+            .card-header-icon {
+                width: 2.75rem;
+                height: 2.75rem;
+                font-size: 1.2rem;
+            }
+
+            .card-header h2 {
+                font-size: 1.25rem;
+            }
+
+            textarea {
+                min-height: 5rem;
+                font-size: 1rem;
+            }
+
+            .item {
+                padding: 1rem;
+                border-radius: 10px;
+                transition: all 0.2s ease;
+            }
+
+            .item:hover {
+                transform: translateY(-1px);
+                box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            }
+
+            .item-text {
+                font-size: 0.95rem;
+            }
+
+            .item-meta {
+                gap: 1rem;
+            }
+
+            .meta-badge {
+                padding: 0.4rem 0.8rem;
+                font-size: 0.8rem;
+            }
+
+            .btn {
+                padding: 0.65rem 1.25rem;
+                font-size: 0.9rem;
+            }
+
+            .btn:hover:not(:disabled) {
+                transform: translateY(-1px);
+                box-shadow: 0 4px 12px rgba(99, 102, 241, 0.2);
+            }
+
+            .empty-state {
+                padding: 3rem 1rem;
+            }
+
+            .empty-state-icon {
+                font-size: 3.5rem;
+            }
+        }
+
+        /* Medium Screens (768px - 1023px) Tablet */
+        @media (max-width: 1023px) {
+            .container {
+                padding: var(--spacing-lg) var(--spacing-md);
+            }
+
+            .page-header {
+                flex-direction: column;
+                margin-bottom: var(--spacing-lg);
+                gap: var(--spacing-md);
+            }
+
+            .page-header h1 {
+                font-size: 1.75rem;
+            }
+
+            .layout-grid {
+                grid-template-columns: 1fr;
+                gap: var(--spacing-lg);
+            }
+
+            .card {
+                padding: var(--spacing-lg);
+            }
+
+            textarea,
+            input[type="text"],
+            input[type="email"],
+            input[type="number"],
+            select {
+                padding: 0.75rem;
+            }
+
+            label {
+                font-size: 0.9rem;
+                margin-bottom: var(--spacing-xs);
+            }
+
+            .item {
+                padding: var(--spacing-md);
+            }
+
+            .actions {
+                gap: var(--spacing-sm);
+            }
+        }
+
+        /* Small Screens (480px - 767px) Mobile */
+        @media (max-width: 767px) {
+            :root {
+                --radius: 10px;
+                --radius-sm: 6px;
+                --spacing-xl: 1.5rem;
+                --spacing-lg: 1rem;
+            }
+
+            .container {
+                padding: var(--spacing-lg) var(--spacing-md);
+            }
+
+            .page-header {
+                flex-direction: column;
+                align-items: stretch;
+                margin-bottom: var(--spacing-lg);
+                gap: var(--spacing-md);
+            }
+
+            .page-header h1 {
+                font-size: 1.5rem;
+                font-weight: 700;
+                margin: 0;
+            }
+
+            .page-header p {
+                font-size: 0.85rem;
+            }
+
+            .btn {
+                padding: 0.6rem 1rem;
+                font-size: 0.9rem;
+            }
+
+            .card {
+                padding: var(--spacing-md);
+                border-radius: var(--radius-sm);
+            }
+
+            .card-header {
+                gap: var(--spacing-sm);
+                margin-bottom: var(--spacing-md);
+                padding-bottom: var(--spacing-md);
+            }
+
+            .card-header-icon {
+                width: 2rem;
+                height: 2rem;
+                font-size: 1rem;
+            }
+
+            .card-header h2 {
+                font-size: 1.1rem;
+            }
+
+            .form-group {
+                margin-bottom: var(--spacing-md);
+            }
+
+            label {
+                font-size: 0.85rem;
+                margin-bottom: var(--spacing-xs);
+            }
+
+            textarea,
+            input[type="text"],
+            input[type="email"],
+            input[type="number"],
+            select {
+                padding: 0.7rem;
+                font-size: 1rem;
+            }
+
+            textarea {
+                min-height: 4rem;
+            }
+
+            .item {
+                padding: var(--spacing-md);
+                border-radius: var(--radius-sm);
+            }
+
+            .item-text {
+                font-size: 0.9rem;
+            }
+
+            .item-meta {
+                gap: var(--spacing-sm);
+            }
+
+            .meta-badge {
+                font-size: 0.75rem;
+                padding: 0.3rem 0.6rem;
+            }
+
+            .actions {
+                flex-direction: column;
+                gap: var(--spacing-sm);
+                margin-top: var(--spacing-md);
+            }
+
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .empty-state {
+                padding: 2rem var(--spacing-md);
+            }
+
+            .empty-state-icon {
+                font-size: 2.5rem;
+            }
+        }
+
+        /* Extra Small Screens (< 480px) */
+        @media (max-width: 479px) {
+            :root {
+                --spacing-xl: 1.25rem;
+                --spacing-lg: 0.875rem;
+                --spacing-md: 0.75rem;
+                font-size: 15px;
+            }
+
+            .container {
+                padding: var(--spacing-lg) var(--spacing-md);
+            }
+
+            .page-header {
+                flex-direction: column;
+                align-items: stretch;
+                margin-bottom: var(--spacing-lg);
+                gap: var(--spacing-sm);
+            }
+
+            .page-header h1 {
+                font-size: 1.35rem;
+                font-weight: 700;
+                margin: 0;
+            }
+
+            .page-header p {
+                display: none;
+            }
+
+            .btn {
+                padding: 0.55rem 0.875rem;
+                font-size: 0.85rem;
+            }
+
+            .btn i {
+                display: none;
+            }
+
+            .card {
+                padding: var(--spacing-md);
+            }
+
+            .card-header {
+                gap: var(--spacing-xs);
+                margin-bottom: var(--spacing-md);
+                padding-bottom: var(--spacing-md);
+            }
+
+            .card-header-icon {
+                width: 1.75rem;
+                height: 1.75rem;
+                font-size: 0.9rem;
+            }
+
+            .card-header h2 {
+                font-size: 1rem;
+                font-weight: 600;
+            }
+
+            label {
+                font-size: 0.8rem;
+                margin-bottom: var(--spacing-xs);
+            }
+
+            label small {
+                display: none;
+            }
+
+            textarea,
+            input[type="text"],
+            input[type="email"],
+            input[type="number"],
+            select {
+                padding: 0.65rem;
+                font-size: 16px;
+            }
+
+            textarea {
+                min-height: 3.5rem;
+            }
+
+            .item {
+                padding: var(--spacing-sm);
+                border-radius: var(--radius-xs);
+            }
+
+            .item-text {
+                font-size: 0.85rem;
+            }
+
+            .item-meta {
+                gap: var(--spacing-xs);
+                margin-top: var(--spacing-xs);
+            }
+
+            .meta-badge {
+                font-size: 0.7rem;
+                padding: 0.25rem 0.5rem;
+            }
+
+            .meta-date {
+                font-size: 0.8rem;
+            }
+
+            .actions {
+                flex-direction: column;
+                gap: var(--spacing-xs);
+                margin-top: var(--spacing-md);
+            }
+
+            .btn {
+                width: 100%;
+                justify-content: center;
+                font-weight: 700;
+            }
+
+            .empty-state {
+                padding: 1.5rem var(--spacing-sm);
+            }
+
+            .empty-state-icon {
+                font-size: 2rem;
+                margin-bottom: var(--spacing-sm);
+            }
+
+            .empty-state p {
+                font-size: 0.8rem;
+            }
+        }
+
+        /* Landscape Orientation Adjustments */
+        @media (max-width: 900px) and (orientation: landscape) {
+            .container {
+                padding: var(--spacing-md) var(--spacing-lg);
+            }
+
+            .page-header h1 {
+                font-size: 1.35rem;
+            }
+
+            textarea {
+                min-height: 3rem;
+            }
+
+            .actions {
+                margin-top: var(--spacing-md);
+            }
+        }
+
+        /* Print Styles */
+        @media print {
+            body {
+                background: white;
+            }
+
+            .btn,
+            .actions,
+            .page-header button {
+                display: none;
+            }
+
+            .card {
+                page-break-inside: avoid;
+                border: 1px solid #ddd;
+                box-shadow: none;
+            }
+
+            .item {
+                page-break-inside: avoid;
+            }
+        }
+
+        /* High Contrast Mode */
+        @media (prefers-contrast: more) {
+            :root {
+                --border: #333;
+                --border-light: #ccc;
+                --text-muted: #555;
+            }
+
+            .card {
+                border-width: 2px;
+            }
+
+            .btn {
+                border: 2px solid transparent;
+            }
+        }
+
+        /* Dark Mode Support */
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --bg: #0f172a;
+                --bg-secondary: #1e293b;
+                --card: #1e293b;
+                --text: #f1f5f9;
+                --text-muted: #cbd5e1;
+                --border: #334155;
+                --border-light: #475569;
+                --primary-light: #1e3a8a;
+            }
+
+            body {
+                background: linear-gradient(135deg, var(--bg) 0%, var(--bg-secondary) 100%);
+            }
+
+            textarea,
+            input[type="text"],
+            input[type="email"],
+            input[type="number"],
+            select {
+                background-color: #334155;
+                color: var(--text);
+                border-color: var(--border);
+            }
+
+            textarea:focus,
+            input:focus,
+            select:focus {
+                background-color: #475569;
+                box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+            }
+
+            .item {
+                background: #334155;
+            }
+
+            .item:hover {
+                background: #475569;
+            }
+        }
+
+        /* Reduced Motion */
+        @media (prefers-reduced-motion: reduce) {
+            * {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <main class="container">
+        <!-- Page Header -->
+        <header class="page-header">
+            <div class="page-title-section">
+                <h1>Automatic Thoughts</h1>
+                <p>Track and identify patterns in your automatic negative thoughts</p>
+            </div>
+            <button class="btn btn-secondary" onclick="history.back()" title="Go back to previous page">
+                <i class="fas fa-arrow-left"></i> Back
+            </button>
+        </header>
+
+        <!-- Input Card -->
+        <div class="card">
+            <div class="card-header">
+                <div class="card-header-icon">
+                    <i class="fas fa-lightbulb"></i>
+                </div>
+                <h2>Record a Thought</h2>
+            </div>
+            <form id="thoughtForm" onsubmit="handleSaveThought(event)">
+                <div class="form-group">
+                    <label for="at_text">
+                        Write an automatic thought
+                        <small>Enter any negative or intrusive thought that comes to mind</small>
+                    </label>
+                    <textarea 
+                        id="at_text" 
+                        placeholder="Example: I'm going to fail this exam..."
+                        aria-describedby="at_help"
+                    ></textarea>
+                    <small id="at_help" style="margin-top: var(--spacing-xs); color: var(--text-muted);">
+                        Be as specific and detailed as possible
+                    </small>
+                </div>
+
+                <div class="form-group">
+                    <label for="at_intensity">
+                        Intensity Level
+                        <small>How strong is this thought? (1 = mild, 10 = extreme)</small>
+                    </label>
+                    <div style="display: flex; align-items: center; gap: var(--spacing-md);">
+                        <input 
+                            type="range" 
+                            id="at_intensity" 
+                            min="1" 
+                            max="10" 
+                            value="5"
+                            style="flex: 1;"
+                        />
+                        <output id="intensity_value" style="min-width: 2rem; text-align: center; font-weight: 600; color: var(--primary);">5</output>
+                    </div>
+                </div>
+
+                <div class="actions">
+                    <button type="submit" class="btn btn-primary" id="submitBtn">
+                        <i class="fas fa-save"></i> Save Thought
+                    </button>
+                    <button type="reset" class="btn btn-secondary">
+                        <i class="fas fa-redo"></i> Clear
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Recent Thoughts Card -->
+        <div class="card">
+            <div class="card-header">
+                <div class="card-header-icon">
+                    <i class="fas fa-history"></i>
+                </div>
+                <h2>Recent Thoughts</h2>
+            </div>
+            <ul class="items-list" id="at_list">
+                <li class="empty-state">
+                    <div class="empty-state-icon">
+                        <i class="fas fa-inbox"></i>
+                    </div>
+                    <p>No thoughts recorded yet. Start by adding a thought above.</p>
+                </li>
+            </ul>
+        </div>
+    </main>
+
+    <script>
+        /**
+         * Update intensity display value
+         */
+        document.getElementById('at_intensity').addEventListener('input', function() {
+            document.getElementById('intensity_value').textContent = this.value;
+        });
+
+        /**
+         * Handle form submission for saving a thought
+         * @param {Event} event - Form submission event
+         */
+        async function handleSaveThought(event) {
+            event.preventDefault();
+            
+            const msgElement = document.getElementById('at_text');
+            const intensityElement = document.getElementById('at_intensity');
+            const msg = msgElement.value.trim();
+            const intensity = parseInt(intensityElement.value, 10);
+            const submitBtn = document.getElementById('submitBtn');
+
+            if (!msg) {
+                alert('Please write a thought.');
+                msgElement.focus();
+                return;
+            }
+
+            submitBtn.disabled = true;
+            const originalText = submitBtn.innerHTML;
+            submitBtn.innerHTML = '<span class="loading"></span> Saving...';
+
+            try {
+                const response = await fetch('/api/automatic-thoughts/create/', {
+                    method: 'POST',
+                    credentials: 'same-origin',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ text: msg, intensity: intensity })
+                });
+
+                if (!response.ok) {
+                    const errorData = await response.json().catch(() => ({}));
+                    throw new Error(errorData.message || 'Failed to save thought');
+                }
+
+                const data = await response.json();
+                if (data.success) {
+                    event.target.reset();
+                    document.getElementById('intensity_value').textContent = '5';
+                    await loadThoughts();
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Error: ' + (error.message || 'Network error'));
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = originalText;
+            }
+        }
+
+        /**
+         * Load and display recent thoughts
+         */
+        async function loadThoughts() {
+            const list = document.getElementById('at_list');
+            list.innerHTML = '<li class="item empty-state"><div class="loading"></div><p>Loading thoughts...</p></li>';
+
+            try {
+                const response = await fetch('/api/automatic-thoughts/', {
+                    method: 'GET',
+                    credentials: 'same-origin'
+                });
+
+                if (!response.ok) {
+                    throw new Error('Failed to load thoughts');
+                }
+
+                const data = await response.json();
+                list.innerHTML = '';
+
+                const thoughts = data.thoughts || [];
+                if (thoughts.length === 0) {
+                    list.innerHTML = `
+                        <li class="empty-state">
+                            <div class="empty-state-icon">
+                                <i class="fas fa-inbox"></i>
+                            </div>
+                            <p>No thoughts recorded yet. Start by adding a thought above.</p>
+                        </li>
+                    `;
+                    return;
+                }
+
+                thoughts.forEach(thought => {
+                    const li = document.createElement('li');
+                    li.className = 'item';
+                    const dateStr = new Date(thought.created_at).toLocaleString();
+                    const intensityColor = thought.intensity >= 8 ? 'var(--danger)' : thought.intensity >= 5 ? 'var(--warning)' : 'var(--success)';
+                    
+                    li.innerHTML = `
+                        <div class="item-header">
+                            <div class="item-text">${escapeHtml(thought.text)}</div>
+                        </div>
+                        <div class="item-meta">
+                            <span class="meta-badge">
+                                <i class="fas fa-thermometer-half"></i> Intensity: ${thought.intensity}/10
+                            </span>
+                            <span class="meta-date">
+                                <i class="fas fa-calendar-alt"></i> ${dateStr}
+                            </span>
+                        </div>
+                    `;
+                    list.appendChild(li);
+                });
+            } catch (error) {
+                console.error('Error loading thoughts:', error);
+                list.innerHTML = `
+                    <li class="empty-state">
+                        <div class="empty-state-icon">
+                            <i class="fas fa-exclamation-circle"></i>
+                        </div>
+                        <p>Failed to load thoughts. Please try again.</p>
+                    </li>
+                `;
+            }
+        }
+
+        /**
+         * Escape HTML special characters for safe display
+         * @param {string} text - Text to escape
+         * @returns {string} - Escaped text
+         */
+        function escapeHtml(text) {
+            if (!text) return '';
+            const map = {
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#39;'
+            };
+            return String(text).replace(/[&<>"']/g, char => map[char]);
+        }
+
+        /**
+         * Initialize page
+         */
+        document.addEventListener('DOMContentLoaded', function() {
+            loadThoughts();
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,1219 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="CBT Exercise: Worry Patterns - Identify and overcome worry tendencies">
+  <title>Worry Patterns - CBT Exercise</title>
+  <link rel="icon" type="image/svg+xml" href="{% static 'favicon-default.svg' %}" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    /* ============================================
+       CSS VARIABLES & DESIGN SYSTEM
+       ============================================ */
+    :root {
+      --primary: #6366f1;
+      --primary-hover: #4f46e5;
+      --primary-light: #e0e7ff;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --info: #3b82f6;
+      --bg: #f8fafc;
+      --bg-secondary: #f1f5f9;
+      --card: #ffffff;
+      --text: #111827;
+      --text-muted: #6b7280;
+      --border: #e5e7eb;
+      --border-light: #f1f5f9;
+      --shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+      --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.1);
+      --shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.1);
+      --radius: 12px;
+      --radius-sm: 8px;
+      --radius-xs: 6px;
+      --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      --spacing-xs: 0.5rem;
+      --spacing-sm: 0.75rem;
+      --spacing-md: 1rem;
+      --spacing-lg: 1.5rem;
+      --spacing-xl: 2rem;
+    }
+
+    /* ============================================
+       GLOBAL STYLES
+       ============================================ */
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+      background: linear-gradient(135deg, var(--bg) 0%, var(--bg-secondary) 100%);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    /* ============================================
+       CONTAINER & LAYOUT
+       ============================================ */
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: var(--spacing-xl) var(--spacing-lg);
+    }
+
+    /* ============================================
+       HEADER SECTION
+       ============================================ */
+    .header {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-hover) 100%);
+      color: white;
+      padding: var(--spacing-xl);
+      border-radius: var(--radius);
+      margin-bottom: var(--spacing-xl);
+      box-shadow: var(--shadow-lg);
+      text-align: center;
+    }
+
+    .header h1 {
+      margin: 0 0 var(--spacing-sm) 0;
+      font-size: 32px;
+      font-weight: 700;
+    }
+
+    .header p {
+      margin: 0;
+      opacity: 0.95;
+      font-size: 16px;
+    }
+
+    /* ============================================
+       CARD COMPONENT
+       ============================================ */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: var(--spacing-lg);
+      margin-bottom: var(--spacing-lg);
+      box-shadow: var(--shadow);
+      animation: slideUp 0.4s ease-out;
+    }
+
+    @keyframes slideUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      gap: var(--spacing-md);
+      margin-bottom: var(--spacing-lg);
+      padding-bottom: var(--spacing-lg);
+      border-bottom: 2px solid var(--border-light);
+    }
+
+    .card-header-icon {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.1), rgba(236, 72, 153, 0.05));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      color: var(--primary);
+      flex-shrink: 0;
+    }
+
+    .card-header h2 {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    /* ============================================
+       SECTION STYLING
+       ============================================ */
+    h3 {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text);
+      margin: var(--spacing-lg) 0 var(--spacing-md) 0;
+    }
+
+    .section-intro {
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.05), rgba(236, 72, 153, 0.05));
+      padding: var(--spacing-md);
+      border-radius: var(--radius-sm);
+      border-left: 4px solid var(--primary);
+      margin-bottom: var(--spacing-lg);
+      font-size: 15px;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+
+    /* ============================================
+       INPUT & FORM ELEMENTS
+       ============================================ */
+    .input-box {
+      width: 100%;
+      min-height: 80px;
+      padding: var(--spacing-md);
+      border: 2px dashed var(--border);
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: 14px;
+      color: var(--text-muted);
+      resize: vertical;
+      transition: var(--transition);
+      background: var(--bg);
+    }
+
+    .input-box:focus {
+      outline: none;
+      border-color: var(--primary);
+      background: white;
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+    }
+
+    .input-group {
+      margin-bottom: var(--spacing-lg);
+    }
+
+    .input-label {
+      display: block;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: var(--spacing-sm);
+    }
+
+    .guiding-question {
+      font-size: 13px;
+      color: var(--text-muted);
+      font-style: italic;
+      margin: var(--spacing-sm) 0;
+      padding-left: var(--spacing-md);
+      border-left: 3px solid var(--info);
+    }
+
+    /* ============================================
+       LIST STYLES
+       ============================================ */
+    .checklist {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--spacing-md);
+      margin: var(--spacing-lg) 0;
+    }
+
+    .checklist-item {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--spacing-sm);
+      padding: var(--spacing-md);
+      background: var(--bg);
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-light);
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .checklist-item:hover {
+      background: var(--bg-secondary);
+      border-color: var(--primary);
+    }
+
+    .checklist-item input {
+      margin-top: 3px;
+      cursor: pointer;
+      width: 18px;
+      height: 18px;
+      accent-color: var(--primary);
+    }
+
+    .checklist-item label {
+      cursor: pointer;
+      flex: 1;
+      font-size: 14px;
+    }
+
+    .distortion-description {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: var(--spacing-xs);
+    }
+
+    /* ============================================
+       TABLE STYLES
+       ============================================ */
+    .thought-record-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: var(--spacing-lg) 0;
+      background: white;
+    }
+
+    .thought-record-table thead {
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.1), rgba(236, 72, 153, 0.05));
+    }
+
+    .thought-record-table th {
+      padding: var(--spacing-md);
+      text-align: left;
+      font-weight: 700;
+      font-size: 13px;
+      color: var(--text);
+      border: 1px solid var(--border-light);
+    }
+
+    .thought-record-table td {
+      padding: var(--spacing-md);
+      border: 1px solid var(--border-light);
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .thought-record-table textarea {
+      width: 100%;
+      min-height: 70px;
+      padding: var(--spacing-sm);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xs);
+      font-family: inherit;
+      font-size: 13px;
+      color: var(--text);
+      resize: vertical;
+      transition: var(--transition);
+    }
+
+    .thought-record-table textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+    }
+
+    .thought-record-table tbody tr:hover {
+      background: var(--bg);
+    }
+
+    /* ============================================
+       REFLECTION SECTION
+       ============================================ */
+    .reflection-box {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.05), rgba(34, 197, 94, 0.05));
+      border: 2px solid rgba(16, 185, 129, 0.2);
+      border-radius: var(--radius-sm);
+      padding: var(--spacing-lg);
+      margin: var(--spacing-lg) 0;
+    }
+
+    .reflection-prompt {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--success);
+      margin-bottom: var(--spacing-sm);
+      display: flex;
+      align-items: center;
+      gap: var(--spacing-sm);
+    }
+
+    .reflection-prompt i {
+      font-size: 16px;
+    }
+
+    /* ============================================
+       BUTTONS
+       ============================================ */
+    .action-buttons {
+      display: flex;
+      gap: var(--spacing-md);
+      margin-top: var(--spacing-xl);
+      padding-top: var(--spacing-lg);
+      border-top: 2px solid var(--border-light);
+    }
+
+    .btn {
+      padding: var(--spacing-md) var(--spacing-lg);
+      font-size: 14px;
+      font-weight: 600;
+      border: none;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: var(--transition);
+      display: inline-flex;
+      align-items: center;
+      gap: var(--spacing-sm);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-hover) 100%);
+      color: white;
+      box-shadow: var(--shadow-md);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .btn-secondary {
+      background: var(--bg);
+      color: var(--primary);
+      border: 2px solid var(--primary);
+    }
+
+    .btn-secondary:hover {
+      background: var(--primary-light);
+    }
+
+    .btn-success {
+      background: var(--success);
+      color: white;
+    }
+
+    .btn-success:hover {
+      opacity: 0.9;
+      transform: translateY(-2px);
+    }
+
+    /* ============================================
+       HELPFUL TIPS BOX
+       ============================================ */
+    .tips-box {
+      background: linear-gradient(135deg, rgba(59, 130, 246, 0.05), rgba(99, 102, 241, 0.05));
+      border-left: 4px solid var(--info);
+      padding: var(--spacing-lg);
+      border-radius: var(--radius-sm);
+      margin: var(--spacing-lg) 0;
+    }
+
+    .tips-box h4 {
+      margin: 0 0 var(--spacing-md) 0;
+      color: var(--info);
+      display: flex;
+      align-items: center;
+      gap: var(--spacing-sm);
+      font-size: 15px;
+    }
+
+    .tips-box ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    .tips-box li {
+      padding: var(--spacing-sm) 0;
+      color: var(--text-muted);
+      font-size: 13px;
+      border-bottom: 1px solid rgba(59, 130, 246, 0.1);
+    }
+
+    .tips-box li:last-child {
+      border-bottom: none;
+    }
+
+    /* ============================================
+       RESPONSIVE DESIGN
+       ============================================ */
+
+    /* Extra Large Screens (1600px+) */
+    @media (min-width: 1600px) {
+      .container {
+        padding: 3rem 4rem;
+        max-width: 1100px;
+      }
+
+      .header {
+        padding: 3rem;
+      }
+
+      .header h1 {
+        font-size: 36px;
+      }
+
+      .card {
+        padding: 2.5rem;
+      }
+
+      .checklist {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .thought-record-table th,
+      .thought-record-table td {
+        padding: 1rem;
+      }
+    }
+
+    /* Large Desktop (1366px - 1599px) */
+    @media (max-width: 1599px) and (min-width: 1366px) {
+      .container {
+        padding: 2.5rem 3.5rem;
+      }
+
+      .header {
+        padding: 2.5rem;
+      }
+
+      .header h1 {
+        font-size: 32px;
+      }
+
+      .checklist {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    /* Standard Desktop (1024px - 1365px) */
+    @media (max-width: 1365px) and (min-width: 1024px) {
+      .container {
+        padding: 2rem 2.5rem;
+      }
+
+      .header {
+        padding: 2rem;
+      }
+
+      .header h1 {
+        font-size: 28px;
+      }
+
+      .checklist {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    /* Tablet (768px - 1023px) */
+    @media (max-width: 1023px) {
+      .container {
+        padding: var(--spacing-lg) var(--spacing-md);
+      }
+
+      .header {
+        padding: var(--spacing-lg);
+      }
+
+      .header h1 {
+        font-size: 24px;
+      }
+
+      .header p {
+        font-size: 14px;
+      }
+
+      .card {
+        padding: var(--spacing-lg);
+      }
+
+      .checklist {
+        grid-template-columns: 1fr;
+      }
+
+      .action-buttons {
+        flex-direction: column;
+      }
+
+      .btn {
+        width: 100%;
+        justify-content: center;
+      }
+
+      .thought-record-table {
+        font-size: 12px;
+      }
+
+      .thought-record-table th,
+      .thought-record-table td {
+        padding: var(--spacing-sm);
+      }
+    }
+
+    /* Mobile (481px - 767px) */
+    @media (max-width: 767px) {
+      .container {
+        padding: var(--spacing-lg) var(--spacing-md);
+      }
+
+      .header {
+        padding: var(--spacing-lg) var(--spacing-md);
+      }
+
+      .header h1 {
+        font-size: 22px;
+      }
+
+      .header p {
+        font-size: 13px;
+      }
+
+      .card {
+        padding: var(--spacing-lg) var(--spacing-md);
+      }
+
+      .card-header {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .card-header-icon {
+        width: 40px;
+        height: 40px;
+        font-size: 20px;
+      }
+
+      .card-header h2 {
+        font-size: 18px;
+      }
+
+      h3 {
+        font-size: 16px;
+      }
+
+      .checklist {
+        grid-template-columns: 1fr;
+        gap: var(--spacing-sm);
+      }
+
+      .checklist-item {
+        padding: var(--spacing-sm);
+      }
+
+      .guiding-question {
+        font-size: 12px;
+      }
+
+      .thought-record-table {
+        font-size: 11px;
+        display: block;
+        overflow-x: auto;
+      }
+
+      .thought-record-table th,
+      .thought-record-table td {
+        padding: var(--spacing-sm);
+      }
+
+      .thought-record-table textarea {
+        min-height: 50px;
+        font-size: 12px;
+      }
+
+      .input-box {
+        min-height: 60px;
+        font-size: 13px;
+      }
+
+      .action-buttons {
+        flex-direction: column;
+        gap: var(--spacing-sm);
+      }
+
+      .btn {
+        width: 100%;
+        justify-content: center;
+        padding: var(--spacing-md);
+        font-size: 13px;
+      }
+
+      .tips-box {
+        padding: var(--spacing-md);
+      }
+
+      .tips-box h4 {
+        font-size: 14px;
+      }
+
+      .tips-box li {
+        font-size: 12px;
+      }
+    }
+
+    /* Extra Small Mobile (<480px) */
+    @media (max-width: 479px) {
+      .container {
+        padding: var(--spacing-md) var(--spacing-sm);
+      }
+
+      .header {
+        padding: var(--spacing-lg) var(--spacing-sm);
+        border-radius: var(--radius-sm);
+      }
+
+      .header h1 {
+        font-size: 20px;
+        margin-bottom: var(--spacing-xs);
+      }
+
+      .header p {
+        font-size: 12px;
+      }
+
+      .card {
+        padding: var(--spacing-md);
+        margin-bottom: var(--spacing-md);
+      }
+
+      .card-header {
+        gap: var(--spacing-sm);
+      }
+
+      .card-header-icon {
+        width: 38px;
+        height: 38px;
+        font-size: 18px;
+      }
+
+      .card-header h2 {
+        font-size: 16px;
+      }
+
+      h3 {
+        font-size: 15px;
+        margin: var(--spacing-md) 0 var(--spacing-sm) 0;
+      }
+
+      .section-intro {
+        padding: var(--spacing-sm);
+        font-size: 13px;
+      }
+
+      .checklist {
+        gap: var(--spacing-xs);
+      }
+
+      .checklist-item {
+        padding: var(--spacing-sm);
+      }
+
+      .guiding-question {
+        font-size: 11px;
+        padding-left: var(--spacing-sm);
+      }
+
+      .input-label {
+        font-size: 13px;
+      }
+
+      .input-box {
+        min-height: 50px;
+        padding: var(--spacing-sm);
+        font-size: 12px;
+      }
+
+      .thought-record-table {
+        font-size: 10px;
+      }
+
+      .thought-record-table th,
+      .thought-record-table td {
+        padding: var(--spacing-xs);
+      }
+
+      .thought-record-table textarea {
+        min-height: 40px;
+        padding: var(--spacing-xs);
+        font-size: 11px;
+      }
+
+      .distortion-description {
+        font-size: 11px;
+      }
+
+      .reflection-box {
+        padding: var(--spacing-md);
+      }
+
+      .reflection-prompt {
+        font-size: 13px;
+      }
+
+      .action-buttons {
+        gap: var(--spacing-xs);
+      }
+
+      .btn {
+        padding: var(--spacing-sm) var(--spacing-md);
+        font-size: 12px;
+      }
+
+      .tips-box {
+        padding: var(--spacing-md);
+      }
+
+      .tips-box h4 {
+        font-size: 13px;
+      }
+
+      .tips-box li {
+        font-size: 11px;
+        padding: var(--spacing-xs) 0;
+      }
+    }
+
+    /* Dark Mode */
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0f172a;
+        --bg-secondary: #1e293b;
+        --card: #1e293b;
+        --text: #f1f5f9;
+        --text-muted: #cbd5e1;
+        --border: #334155;
+        --border-light: #475569;
+        --shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+      }
+
+      body {
+        background: linear-gradient(135deg, var(--bg) 0%, #111827 100%);
+      }
+
+      .card {
+        background: var(--card);
+      }
+
+      .input-box {
+        background: var(--bg);
+        border-color: var(--border);
+      }
+
+      .checklist-item {
+        background: var(--bg);
+        border-color: var(--border-light);
+      }
+
+      .thought-record-table {
+        background: var(--card);
+      }
+
+      .thought-record-table thead {
+        background: rgba(99, 102, 241, 0.15);
+      }
+
+      .thought-record-table textarea {
+        background: var(--bg);
+        color: var(--text);
+        border-color: var(--border);
+      }
+
+      .reflection-box {
+        background: rgba(16, 185, 129, 0.1);
+        border-color: rgba(16, 185, 129, 0.25);
+      }
+
+      .tips-box {
+        background: rgba(59, 130, 246, 0.1);
+      }
+    }
+
+    /* High Contrast */
+    @media (prefers-contrast: more) {
+      .card {
+        border-width: 2px;
+      }
+
+      .checklist-item {
+        border-width: 2px;
+      }
+
+      .btn {
+        border: 2px solid;
+      }
+    }
+
+    /* Reduced Motion */
+    @media (prefers-reduced-motion: reduce) {
+      * {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    /* Print Styles */
+    @media print {
+      body {
+        background: white;
+      }
+
+      .action-buttons {
+        display: none;
+      }
+
+      .card {
+        page-break-inside: avoid;
+        box-shadow: none;
+      }
+    }
+
+    /* Touch Optimization */
+    @media (hover: none) and (pointer: coarse) {
+      .checklist-item,
+      .btn {
+        min-height: 44px;
+      }
+
+      .btn {
+        min-width: 44px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <div class="header">
+      <h1><i class="fas fa-brain"></i> Worry Patterns</h1>
+      <p>Understand your worry tendencies and learn to challenge anxious thoughts</p>
+    </div>
+
+    <!-- Section 1: Identify Worry Tendencies -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-header-icon">
+          <i class="fas fa-lightbulb"></i>
+        </div>
+        <h2>1. Identify Worry Tendencies</h2>
+      </div>
+
+      <div class="section-intro">
+        Awareness is the first step. What situations or topics tend to trigger worry patterns for you? Take a moment to reflect on your common worry themes.
+      </div>
+
+      <h3>Common Worry Themes</h3>
+      <p style="color: var(--text-muted); font-size: 14px;">Check any that resonate with you:</p>
+
+      <div class="checklist">
+        <div class="checklist-item">
+          <input type="checkbox" id="worry_health">
+          <label for="worry_health">Health concerns</label>
+        </div>
+        <div class="checklist-item">
+          <input type="checkbox" id="worry_work">
+          <label for="worry_work">Work/Career</label>
+        </div>
+        <div class="checklist-item">
+          <input type="checkbox" id="worry_relationships">
+          <label for="worry_relationships">Relationships</label>
+        </div>
+        <div class="checklist-item">
+          <input type="checkbox" id="worry_finances">
+          <label for="worry_finances">Financial stability</label>
+        </div>
+        <div class="checklist-item">
+          <input type="checkbox" id="worry_future">
+          <label for="worry_future">The future/uncertainty</label>
+        </div>
+        <div class="checklist-item">
+          <input type="checkbox" id="worry_performance">
+          <label for="worry_performance">Performance/competence</label>
+        </div>
+        <div class="checklist-item">
+          <input type="checkbox" id="worry_social">
+          <label for="worry_social">Social situations</label>
+        </div>
+        <div class="checklist-item">
+          <input type="checkbox" id="worry_family">
+          <label for="worry_family">Family matters</label>
+        </div>
+      </div>
+
+      <h3>Your Specific Worry Topics</h3>
+      <div class="input-group">
+        <label class="input-label">List the topics that occupy your mind most often:</label>
+        <textarea class="input-box" placeholder="Example: Worried about health issues, concerned about making mistakes at work, anxious about upcoming presentation..."></textarea>
+      </div>
+
+      <h3>Understanding Your Worry Triggers</h3>
+      <div class="input-group">
+        <div class="guiding-question">
+          <i class="fas fa-question-circle"></i> What situations trigger your worry?
+        </div>
+        <textarea class="input-box" placeholder="Describe specific situations, people, or events that tend to activate your worry response..."></textarea>
+      </div>
+
+      <div class="input-group">
+        <div class="guiding-question">
+          <i class="fas fa-question-circle"></i> How often does this worry occur?
+        </div>
+        <textarea class="input-box" placeholder="Daily? Several times a week? Specific times? What patterns do you notice?..."></textarea>
+      </div>
+
+      <div class="tips-box">
+        <h4><i class="fas fa-lightbulb"></i> Tip for Success</h4>
+        <ul>
+          <li>Be as specific as possible about your worries</li>
+          <li>Notice the situations and times when worry is strongest</li>
+          <li>Pay attention to physical sensations that accompany worry</li>
+          <li>Consider what might trigger these thoughts</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Section 2: Recognize Cognitive Distortions -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-header-icon">
+          <i class="fas fa-exclamation-triangle"></i>
+        </div>
+        <h2>2. Recognize Cognitive Distortions Linked to Worry</h2>
+      </div>
+
+      <div class="section-intro">
+        Worry often involves distorted thinking patterns. When we worry, our mind can twist reality, making problems seem bigger or more likely than they actually are. Recognizing these patterns is key to managing worry.
+      </div>
+
+      <h3>Common Distortions in Worry</h3>
+      <p style="color: var(--text-muted); font-size: 14px;">Check the distortions you notice in your worry thoughts:</p>
+
+      <div class="checklist">
+        <div class="checklist-item">
+          <input type="checkbox" id="dist_catastrophizing">
+          <label for="dist_catastrophizing">
+            <strong>Catastrophizing</strong>
+            <div class="distortion-description">Assuming the worst outcome will happen</div>
+          </label>
+        </div>
+        <div class="checklist-item">
+          <input type="checkbox" id="dist_overgeneralization">
+          <label for="dist_overgeneralization">
+            <strong>Overgeneralization</strong>
+            <div class="distortion-description">One bad event means everything is ruined</div>
+          </label>
+        </div>
+        <div class="checklist-item">
+          <input type="checkbox" id="dist_mindreading">
+          <label for="dist_mindreading">
+            <strong>Mind Reading</strong>
+            <div class="distortion-description">Assuming what others are thinking negatively</div>
+          </label>
+        </div>
+        <div class="checklist-item">
+          <input type="checkbox" id="dist_fortune">
+          <label for="dist_fortune">
+            <strong>Fortune Telling</strong>
+            <div class="distortion-description">Predicting the future will be terrible</div>
+          </label>
+        </div>
+        <div class="checklist-item">
+          <input type="checkbox" id="dist_awfulizing">
+          <label for="dist_awfulizing">
+            <strong>Awfulizing</strong>
+            <div class="distortion-description">Treating concerns as unbearable or fatal</div>
+          </label>
+        </div>
+        <div class="checklist-item">
+          <input type="checkbox" id="dist_shoulding">
+          <label for="dist_shoulding">
+            <strong>Should Statements</strong>
+            <div class="distortion-description">Rigid rules about how things "should" be</div>
+          </label>
+        </div>
+        <div class="checklist-item">
+          <input type="checkbox" id="dist_emotional">
+          <label for="dist_emotional">
+            <strong>Emotional Reasoning</strong>
+            <div class="distortion-description">If I feel anxious, something bad must happen</div>
+          </label>
+        </div>
+        <div class="checklist-item">
+          <input type="checkbox" id="dist_magnification">
+          <label for="dist_magnification">
+            <strong>Magnification</strong>
+            <div class="distortion-description">Blowing problems out of proportion</div>
+          </label>
+        </div>
+      </div>
+
+      <h3>Reflection on Your Distortions</h3>
+
+      <div class="input-group">
+        <div class="guiding-question">
+          <i class="fas fa-question-circle"></i> Which distortions do you notice in your worry thoughts?
+        </div>
+        <textarea class="input-box" placeholder="For example: 'When I worry about my health, I catastrophize and assume the worst diagnosis'..."></textarea>
+      </div>
+
+      <div class="input-group">
+        <div class="guiding-question">
+          <i class="fas fa-question-circle"></i> How do these distortions affect your feelings and behavior?
+        </div>
+        <textarea class="input-box" placeholder="Example: 'Catastrophizing makes me feel panicked, so I avoid the doctor even though I should go for a checkup'..."></textarea>
+      </div>
+
+      <div class="tips-box">
+        <h4><i class="fas fa-lightbulb"></i> Tip for Success</h4>
+        <ul>
+          <li>Don't judge yourself for these patterns—they're automatic</li>
+          <li>Most worriers use multiple distortions together</li>
+          <li>Recognizing them is the first step to changing them</li>
+          <li>You can learn to catch these thoughts in real-time</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Section 3: Thought Record -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-header-icon">
+          <i class="fas fa-edit"></i>
+        </div>
+        <h2>3. Thought Record: Challenge Your Worries</h2>
+      </div>
+
+      <div class="section-intro">
+        Use this table to record specific worries and practice reframing them. Each column helps you examine your worry from a different angle, moving from distorted thinking to balanced, realistic thoughts.
+      </div>
+
+      <p style="color: var(--text-muted); font-size: 14px; margin-bottom: var(--spacing-lg);">
+        <strong>How to use:</strong> Fill in each column left to right. Start with the trigger situation, write down your automatic worried thought, identify the distortion, then challenge it with a balanced alternative.
+      </p>
+
+      <table class="thought-record-table">
+        <thead>
+          <tr>
+            <th style="width: 15%;">Trigger/Situation</th>
+            <th style="width: 20%;">Automatic Thought</th>
+            <th style="width: 15%;">Distortion(s)</th>
+            <th style="width: 20%;">Evidence For</th>
+            <th style="width: 20%;">Alternative/Balanced Thought</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><textarea placeholder="What situation triggered the worry?"></textarea></td>
+            <td><textarea placeholder="What went through your mind?"></textarea></td>
+            <td><textarea placeholder="Which distortions are present?"></textarea></td>
+            <td><textarea placeholder="What evidence supports it?"></textarea></td>
+            <td><textarea placeholder="What's a more realistic thought?"></textarea></td>
+          </tr>
+          <tr>
+            <td><textarea placeholder="What situation triggered the worry?"></textarea></td>
+            <td><textarea placeholder="What went through your mind?"></textarea></td>
+            <td><textarea placeholder="Which distortions are present?"></textarea></td>
+            <td><textarea placeholder="What evidence supports it?"></textarea></td>
+            <td><textarea placeholder="What's a more realistic thought?"></textarea></td>
+          </tr>
+          <tr>
+            <td><textarea placeholder="What situation triggered the worry?"></textarea></td>
+            <td><textarea placeholder="What went through your mind?"></textarea></td>
+            <td><textarea placeholder="Which distortions are present?"></textarea></td>
+            <td><textarea placeholder="What evidence supports it?"></textarea></td>
+            <td><textarea placeholder="What's a more realistic thought?"></textarea></td>
+          </tr>
+          <tr>
+            <td><textarea placeholder="What situation triggered the worry?"></textarea></td>
+            <td><textarea placeholder="What went through your mind?"></textarea></td>
+            <td><textarea placeholder="Which distortions are present?"></textarea></td>
+            <td><textarea placeholder="What evidence supports it?"></textarea></td>
+            <td><textarea placeholder="What's a more realistic thought?"></textarea></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="tips-box">
+        <h4><i class="fas fa-lightbulb"></i> Tips for Effective Thought Records</h4>
+        <ul>
+          <li><strong>Be specific:</strong> The more detailed your trigger and thought, the better the reframe</li>
+          <li><strong>Look for evidence:</strong> What actually happened? What are the odds this will happen?</li>
+          <li><strong>Balance, not positivity:</strong> The goal is realistic, not to always think "everything is fine"</li>
+          <li><strong>Practice regularly:</strong> The more you do this, the faster you'll spot distortions in real-time</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Section 4: Reflection & Action Plan -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-header-icon">
+          <i class="fas fa-compass"></i>
+        </div>
+        <h2>4. Reflection & Action Plan</h2>
+      </div>
+
+      <div class="section-intro">
+        Take a step back and think about what you've learned. Use these insights to create an action plan for managing worry in the future.
+      </div>
+
+      <div class="reflection-box">
+        <div class="reflection-prompt">
+          <i class="fas fa-lightbulb"></i> What patterns did you notice?
+        </div>
+        <textarea class="input-box" placeholder="What are the common themes in your worries? Which distortions appear most? What triggers are consistent?..."></textarea>
+      </div>
+
+      <div class="reflection-box">
+        <div class="reflection-prompt">
+          <i class="fas fa-brain"></i> How accurate are your worry predictions?
+        </div>
+        <textarea class="input-box" placeholder="Think back: How often do your feared outcomes actually happen? What actually happened instead?..."></textarea>
+      </div>
+
+      <div class="reflection-box">
+        <div class="reflection-prompt">
+          <i class="fas fa-bolt"></i> How can you challenge these worries in the future?
+        </div>
+        <textarea class="input-box" placeholder="Create a personal strategy: 'When I notice myself catastrophizing about health, I will...', 'To challenge fortune-telling, I can...', etc."></textarea>
+      </div>
+
+      <div class="reflection-box">
+        <div class="reflection-prompt">
+          <i class="fas fa-flag"></i> Action Plan: My Next Steps
+        </div>
+        <textarea class="input-box" placeholder="List 2-3 concrete actions you'll take this week to manage worry: Practice thought records, challenge one specific worry, set aside 'worry time', practice a grounding technique, etc."></textarea>
+      </div>
+
+      <div class="tips-box">
+        <h4><i class="fas fa-heart"></i> Encouragement</h4>
+        <ul>
+          <li>Changing worry patterns takes practice and patience—be kind to yourself</li>
+          <li>Each time you successfully challenge a worry, you're rewiring your brain</li>
+          <li>Consider sharing your insights with a therapist or trusted person</li>
+          <li>Keep doing these exercises regularly for lasting results</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="action-buttons">
+      <button class="btn btn-secondary" onclick="history.back()">
+        <i class="fas fa-arrow-left"></i> Back
+      </button>
+      <button class="btn btn-primary" onclick="printExercise()">
+        <i class="fas fa-print"></i> Print Exercise
+      </button>
+      <button class="btn btn-success" onclick="showSaveMessage()">
+        <i class="fas fa-save"></i> Save Progress
+      </button>
+    </div>
+  </div>
+
+  <script>
+    function printExercise() {
+      window.print();
+    }
+
+    function showSaveMessage() {
+      alert('Exercise saved! Continue working on this whenever you need to. Keep practicing to strengthen your worry management skills.');
+    }
+  </script>
+</body>
+</html>

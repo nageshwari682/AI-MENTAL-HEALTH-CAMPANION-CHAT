@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gemini AI Chatbot</title>
+    <link rel="stylesheet" href="{% static 'css/chatbot-style.css' %}">
+</head>
+<body>
+    <div class="chatbot-container">
+        <!-- Header -->
+        <header class="chatbot-header">
+            <div class="header-content">
+                <div class="header-left">
+                    <h1 class="chatbot-title">💬 Gemini Chat</h1>
+                    <p class="session-info" id="session-info">Session: <span id="session-id">-</span></p>
+                </div>
+                <div class="header-right">
+                    <button class="btn btn-icon" id="clear-btn" title="Clear Chat">
+                        <span>🗑️</span> Clear
+                    </button>
+                    <button class="btn btn-icon" id="new-chat-btn" title="New Chat">
+                        <span>➕</span> New Chat
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Chat Area -->
+        <main class="chatbot-main">
+            <!-- Sidebar -->
+            <aside class="chatbot-sidebar" id="sidebar">
+                <div class="sidebar-header">
+                    <h3>Chat History</h3>
+                    <button class="sidebar-toggle" id="sidebar-toggle">✕</button>
+                </div>
+                <div class="history-list" id="history-list">
+                    <p class="history-empty">No messages yet</p>
+                </div>
+            </aside>
+
+            <!-- Chat Content -->
+            <div class="chatbot-content">
+                <!-- Messages Area -->
+                <div class="messages-container" id="messages-container">
+                    <div class="welcome-message">
+                        <h2>Welcome to Gemini Chat! 👋</h2>
+                        <p>Start a conversation with the AI assistant. Ask me anything!</p>
+                        <div class="quick-prompts">
+                            <button class="quick-prompt" data-prompt="Hello! What can you help me with?">Say Hello</button>
+                            <button class="quick-prompt" data-prompt="Tell me a fun fact">Fun Fact</button>
+                            <button class="quick-prompt" data-prompt="Help me write a poem">Write Poetry</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Input Area -->
+                <div class="input-area">
+                    <div class="input-wrapper">
+                        <input 
+                            type="text" 
+                            id="message-input" 
+                            class="message-input" 
+                            placeholder="Type your message here..."
+                            maxlength="5000"
+                            autocomplete="off"
+                        >
+                        <button id="send-btn" class="send-btn" title="Send (Enter)">
+                            <span class="send-icon">📤</span>
+                        </button>
+                    </div>
+                    <div class="input-info">
+                        <span id="char-count">0 / 5000</span>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Loading Indicator -->
+        <div class="loading-indicator" id="loading-indicator">
+            <div class="spinner"></div>
+            <p>Waiting for response...</p>
+        </div>
+
+        <!-- Error Toast -->
+        <div class="error-toast" id="error-toast">
+            <span class="error-message" id="error-message"></span>
+            <button class="toast-close" id="toast-close">✕</button>
+        </div>
+    </div>
+
+    {% csrf_token %}
+    <!-- Chatbot frontend removed during cleanup; script disabled -->
+    <script>console.warn('chatbot template loaded: frontend disabled');</script>
+</body>
+</html>

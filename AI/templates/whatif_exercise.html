@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>What-If Exercise - Problem-Solving Practice</title>
+    <link rel="icon" type="image/svg+xml" href="{% static 'favicon-default.svg' %}" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'css/exercise_templates.css' %}">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-top">
+                <button class="back-btn" onclick="history.back()">
+                    <i class="fas fa-arrow-left"></i>
+                </button>
+                <div class="header-content">
+                    <h1><i class="fas fa-question"></i> What-If Exercise</h1>
+                    <p>Problem-solving practice and contingency planning</p>
+                </div>
+                <div class="session-counter">
+                    <span id="session-count" class="badge">0</span>
+                </div>
+            </div>
+        </header>
+
+        <main class="main-content">
+            <!-- Form Section -->
+            <section class="form-section">
+                <div class="form-container">
+                    <h2><i class="fas fa-plus-circle"></i> Explore a Scenario</h2>
+                    <form id="whatif-form">
+                        <div class="form-group">
+                            <label for="scenario">What-if scenario <span class="required">*</span></label>
+                            <textarea id="scenario" placeholder="e.g., What if I mess up in the presentation?" rows="3"></textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="likelihood">How likely is this scenario? (0-10)</label>
+                            <input type="number" id="likelihood" min="0" max="10" value="3">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="problems">Potential problems that could occur</label>
+                            <textarea id="problems" placeholder="List potential problems (one per line)..." rows="3"></textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="solutions">Possible solutions</label>
+                            <textarea id="solutions" placeholder="Brainstorm solutions for these problems..." rows="3"></textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="best-solution">Your best solution <span class="required">*</span></label>
+                            <textarea id="best-solution" placeholder="What's the most viable solution?" rows="2"></textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="action-steps">Action steps to take</label>
+                            <textarea id="action-steps" placeholder="Step 1...\nStep 2...\nStep 3..." rows="3"></textarea>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="confidence">Confidence in plan (0-10)</label>
+                                <input type="number" id="confidence" min="0" max="10" value="5">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="resources">Resources needed</label>
+                                <input type="text" id="resources" placeholder="e.g., Time, support, money..." maxlength="200">
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i> Save Exercise
+                        </button>
+                    </form>
+                </div>
+            </section>
+
+            <!-- Exercises List -->
+            <section class="list-section">
+                <h2><i class="fas fa-list"></i> Your Scenarios</h2>
+                <div id="exercises-container" class="sessions-grid">
+                    <div class="empty-state">
+                        <i class="fas fa-inbox"></i>
+                        <p>No scenarios yet. Start problem-solving! 🧩</p>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Loading Indicator -->
+    <div id="loading" class="loading" style="display:none;">
+        <div class="spinner"></div>
+    </div>
+
+    <script>
+        const API_BASE = '/api';
+
+        function showNotification(message, type = 'success') {
+            const notification = document.createElement('div');
+            notification.className = `notification notification-${type}`;
+            notification.innerHTML = `<i class="fas fa-${type === 'success' ? 'check' : 'exclamation'}-circle"></i> ${message}`;
+            document.body.appendChild(notification);
+            setTimeout(() => notification.remove(), 3000);
+        }
+
+        // Parse lines into array
+        function parseLines(text) {
+            return text.trim().split('\n').filter(line => line.trim()).map(line => line.trim());
+        }
+
+        // Form submission
+        document.getElementById('whatif-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const scenario = document.getElementById('scenario').value.trim();
+            const best_solution = document.getElementById('best-solution').value.trim();
+
+            if (!scenario || !best_solution) {
+                showNotification('Please fill in required fields', 'error');
+                return;
+            }
+
+            const payload = {
+                scenario,
+                likelihood_rating: parseInt(document.getElementById('likelihood').value),
+                potential_problems: parseLines(document.getElementById('problems').value),
+                solutions_brainstormed: parseLines(document.getElementById('solutions').value),
+                best_solution,
+                action_steps: parseLines(document.getElementById('action-steps').value),
+                confidence_in_plan: parseInt(document.getElementById('confidence').value),
+                resources_needed: document.getElementById('resources').value.trim()
+            };
+
+            try {
+                const response = await fetch(`${API_BASE}/whatif/create/`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                const result = await response.json();
+                if (result.success) {
+                    showNotification('Scenario planned! You\'re ready! 💪', 'success');
+                    document.getElementById('whatif-form').reset();
+                    loadExercises();
+                } else {
+                    showNotification(result.message || 'Failed to save', 'error');
+                }
+            } catch (error) {
+                showNotification('Error saving exercise', 'error');
+            }
+        });
+
+        // Load exercises
+        async function loadExercises() {
+            try {
+                const response = await fetch(`${API_BASE}/whatif/`);
+                const result = await response.json();
+
+                if (result.success) {
+                    const exercises = result.exercises || [];
+                    document.getElementById('session-count').textContent = exercises.length;
+                    renderExercises(exercises);
+                }
+            } catch (error) {
+                console.error('Error loading exercises:', error);
+            }
+        }
+
+        // Render exercises
+        function renderExercises(exercises) {
+            const container = document.getElementById('exercises-container');
+
+            if (exercises.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-inbox"></i>
+                        <p>No scenarios yet. Start problem-solving! 🧩</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = exercises.map(e => `
+                <div class="card">
+                    <div class="card-header">
+                        <h3>❓ What if...</h3>
+                        <button class="delete-btn" onclick="deleteExercise(${e.id})" title="Delete">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                    <div class="metadata">
+                        <span class="likelihood-badge">Likelihood: ${e.likelihood_rating}/10</span>
+                        <span class="confidence-badge">Plan Confidence: ${e.confidence_in_plan}/10</span>
+                    </div>
+                    <div class="sections">
+                        <div class="section scenario">
+                            <strong>📋 Scenario:</strong>
+                            <p>${e.scenario}</p>
+                        </div>
+                        ${e.potential_problems.length > 0 ? `
+                            <div class="section">
+                                <strong>⚠️ Potential problems:</strong>
+                                <ul>${e.potential_problems.map(p => `<li>${p}</li>`).join('')}</ul>
+                            </div>
+                        ` : ''}
+                        ${e.solutions_brainstormed.length > 0 ? `
+                            <div class="section">
+                                <strong>💡 Solutions brainstormed:</strong>
+                                <ul>${e.solutions_brainstormed.map(s => `<li>${s}</li>`).join('')}</ul>
+                            </div>
+                        ` : ''}
+                        <div class="section solution">
+                            <strong>🎯 Best solution:</strong>
+                            <p>${e.best_solution}</p>
+                        </div>
+                        ${e.action_steps.length > 0 ? `
+                            <div class="section">
+                                <strong>📍 Action steps:</strong>
+                                <ol>${e.action_steps.map(step => `<li>${step}</li>`).join('')}</ol>
+                            </div>
+                        ` : ''}
+                        ${e.resources_needed ? `
+                            <div class="section">
+                                <strong>🔧 Resources needed:</strong>
+                                <p>${e.resources_needed}</p>
+                            </div>
+                        ` : ''}
+                    </div>
+                    <small>${new Date(e.created_at).toLocaleDateString()}</small>
+                </div>
+            `).join('');
+        }
+
+        async function deleteExercise(exerciseId) {
+            if (!confirm('Delete this scenario?')) return;
+            try {
+                await fetch(`${API_BASE}/whatif/${exerciseId}/delete/`, { method: 'POST' });
+                showNotification('Scenario deleted', 'success');
+                loadExercises();
+            } catch (error) {
+                showNotification('Error deleting scenario', 'error');
+            }
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', loadExercises);
+    </script>
+</body>
+</html>

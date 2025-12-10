@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Lessons</title>
+
+  <!-- Shared theme + fonts -->
+  {% load static %}
+  <link rel="stylesheet" href="{% static 'AI/css/style.css' %}">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #FFF7EB;
+      --card: #FFE9F3;
+      --soft-card: #FFF3FA;
+      --text: #4A3F3F;
+      --muted: #7d6f6fbd;
+      --btn-solid: #FFB9C9;
+      --btn-solid-hover: #FFC9D8;
+      --btn-outline: #C9DFFF;
+      --btn-outline-hover: #E3EEFF;
+      --ghost: #FFF7EB;
+      --ghost-hover: #FDEBCD;
+      --shadow: 0 4px 14px rgba(255, 186, 206, 0.35);
+      --radius: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .page-wrapper {
+      display: grid;
+      flex-direction: column;
+      min-height: 50vh;
+    }
+
+    /* HEADER */
+    .app-header {
+      background: white;
+      box-shadow: var(--shadow);
+      padding: 14px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom-left-radius: 18px;
+      border-bottom-right-radius: 18px;
+    }
+
+    .app-header-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .app-brand {
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .hamburger {
+      width: 28px;
+      cursor: pointer;
+    }
+    .hamburger span {
+      display: block;
+      height: 4px;
+      margin: 4px 0;
+      border-radius: 8px;
+      background: #FFB9C9;
+    }
+
+    /* BUTTONS */
+    .btn {
+      padding: 10px 18px;
+      font-size: 15px;
+      border-radius: 12px;
+      cursor: pointer;
+      border: none;
+      transition: .2s ease;
+      font-weight: 500;
+      text-decoration: none;
+      display: inline-block;
+    }
+    .btn-sm { padding: 7px 14px; font-size: 14px; }
+    .btn-full { width: 40%; }
+
+    .btn-solid {
+      background: var(--btn-solid);
+      color: #4A3F3F;
+    }
+    .btn-solid:hover { background: var(--btn-solid-hover); }
+
+    .btn-outline {
+      background: white;
+      border: 2px solid var(--btn-outline);
+      color: var(--text);
+    }
+    .btn-outline:hover {
+      background: var(--btn-outline-hover);
+    }
+
+    .btn-ghost {
+      background: var(--ghost);
+      border: 1px solid #f0d7ab70;
+    }
+    .btn-ghost:hover { background: var(--ghost-hover); }
+
+    /* LAYOUT */
+    .main-section {
+      padding: 28px;
+      flex: 1;
+    }
+
+    .grid-cards {
+      display: flex;
+      gap: 18px;
+    }
+
+    .card, .card-soft {
+      background: var(--card);
+      padding: 10px;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .card-soft {
+      background: (--soft-card);
+      text-align: center;
+      cursor: pointer;
+      transition: 0.2s ease;
+    }
+    .card-soft:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 6px 20px rgba(255,170,200,0.4);
+    }
+
+    .heading-lg { font-size: 28px; font-weight: 600; }
+    .heading-md { font-size: 20px; font-weight: 600; }
+    .heading-eyebrow {
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+    .body-sm { font-size: 14px; line-height: 1.5; color: var(--muted); }
+
+    .hidden { display: none; }
+
+    img {
+      width: 70px;
+      height: 70px;
+    }
+
+    footer {
+      text-align: center;
+      padding: 10px;
+      background: white;
+      border-top-left-radius: 18px;
+      border-top-right-radius: 18px;
+      margin-top: 20px;
+    }
+
+    .footer-links {
+      display: flex;
+      justify-content: center;
+      gap: 22px;
+      margin-bottom: 8px;
+    }
+
+    .footer-links a {
+      text-decoration: none;
+      color: var(--text);
+      font-size: 14px;
+    }
+    .footer-links a:hover {
+      color: #e58fab;
+    }
+
+    /* TOAST */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: #FFB9C9;
+      color: #4A3F3F;
+      padding: 12px 20px;
+      border-radius: 14px;
+      opacity: 0;
+      pointer-events: none;
+      transition: .4s ease;
+    }
+    .toast.show {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    /* MOBILE */
+    @media (max-width: 768px) {
+      .grid-cards {
+        grid-template-columns: 1fr !important;
+      }
+      aside {
+        margin-bottom: 22px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-wrapper">
+    <!-- Themed header -->
+    <header class="app-header">
+      <div class="app-header-left">
+        <div class="hamburger" aria-label="Open navigation">
+          <span></span><span></span><span></span>
+        </div>
+        <div class="app-brand">AI Mental Health Chat Companion</div>
+      </div>
+      <div>
+        <a href="{% url 'home' %}" class="btn btn-outline">← Back to Home</a>
+      </div>
+    </header>
+
+    <!-- Main content -->
+    <main class="main-section">
+      <section class="card">
+        <div class="card-header">
+          <div class="heading-eyebrow">Learn & Grow</div>
+          <h1 id="page-title" class="heading-lg">Lessons</h1>
+          <p class="body-sm text-muted mt-1">
+            Choose how you want to learn today: watch, listen, or explore small, focused lessons at your own pace.
+          </p>
+        </div>
+
+        <section class="grid-cards" role="list" aria-label="Learning format options">
+          <!-- Video Guide Card -->
+          <article class="card-soft" role="listitem" tabindex="0" aria-pressed="false"
+                   aria-labelledby="video-title" data-format="video">
+            
+            <h2 id="video-title" class="heading-md mb-1">Video Guide</h2>
+            <p class="body-sm text-muted">
+              Learn with calm, high-quality videos that walk you through each concept step by step.
+            </p>
+            <a href="{% url 'video_guide' %}" class="btn btn-solid btn-sm mt-1" aria-label="Select Video Guide format">Select</a>
+          </article>
+
+          <!-- Audio Guide Card -->
+          <article class="card-soft" role="listitem" tabindex="0" aria-pressed="false"
+                   aria-labelledby="audio-title" data-format="audio">
+            
+            <h2 id="audio-title" class="heading-md mb-1">Audio Guide</h2>
+            <p class="body-sm text-muted">
+              Listen to soothing audio lessons while you commute, walk, or rest.
+            </p>
+            <a href="{% url 'audio_guide' %}" class="btn btn-solid btn-sm mt-1" aria-label="Select Audio Guide format">Select</a>
+          </article>
+
+          <!-- Micro Lessons Card -->
+          <article class="card-soft" role="listitem" tabindex="0" aria-pressed="false"
+                   aria-labelledby="micro-title" aria-expanded="false" data-format="micro">
+            
+            <h2 id="micro-title" class="heading-md mb-1">Micro Lessons</h2>
+            <p class="body-sm text-muted">
+              Bite-sized topics you can finish in a few minutes whenever you need a small boost.
+            </p>
+            <a href="{% url 'micro_lessons' %}" class="btn btn-solid btn-sm mt-1 select-micro"
+                    aria-label="Select Micro Lessons format">
+              Select
+            </a>
+          </article>
+        </section>
+      </section>
+    </main>
+
+    <!-- Shared footer -->
+    <footer>
+      <div class="footer-links">
+        <a href="{% url 'exercises' %}">Exercises</a>
+        <a href="{% url 'lessons' %}">Lessons</a>
+        <a href="{% url 'mood' %}">Mood</a>
+        <a href="{% url 'more' %}">More</a>
+      </div>
+    </footer>
+  </div>
+
+  <script src="{% static 'AI/script/hey.js' %}" defer></script>
+</body>
+</html>

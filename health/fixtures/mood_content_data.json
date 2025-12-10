@@ -1,0 +1,323 @@
+[
+  {
+    "model": "health.moodcontent",
+    "pk": 1,
+    "fields": {
+      "mood": 4,
+      "title": "4-7-8 Breathing Technique",
+      "description": "A powerful breathing technique to quickly calm your nervous system and reduce stress.",
+      "content_type": "exercise",
+      "url": "https://www.youtube.com/results?search_query=4-7-8+breathing+technique",
+      "duration_minutes": 5,
+      "difficulty": "easy",
+      "author": "Dr. Andrew Weil",
+      "image_url": "https://images.unsplash.com/photo-1506126613408-eca07ce68773?w=500",
+      "tags": ["breathing", "relaxation", "stress", "immediate"],
+      "is_featured": true,
+      "order": 1
+      ,
+      "created_at": "2025-01-01T00:00:00Z",
+      "updated_at": "2025-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "health.moodcontent",
+    "pk": 2,
+    "fields": {
+      "mood": 4,
+      "title": "Progressive Muscle Relaxation",
+      "description": "Systematically tense and release different muscle groups to reduce physical tension and stress.",
+      "content_type": "exercise",
+      "url": "https://www.youtube.com/results?search_query=progressive+muscle+relaxation",
+      "duration_minutes": 15,
+      "difficulty": "easy",
+      "author": "Anxiety & Depression Association",
+      "image_url": "https://images.unsplash.com/photo-1588286840104-8957b019727f?w=500",
+      "tags": ["relaxation", "stress", "muscle", "tension"],
+      "is_featured": true,
+      "order": 2,
+      "created_at": "2025-01-01T00:00:00Z",
+      "updated_at": "2025-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "health.moodcontent",
+    "pk": 3,
+    "fields": {
+      "mood": 5,
+      "title": "5-4-3-2-1 Grounding Technique",
+      "description": "Use your senses to ground yourself in the present moment and reduce anxiety.",
+      "content_type": "exercise",
+      "url": "https://www.youtube.com/results?search_query=5+4+3+2+1+grounding+technique",
+      "duration_minutes": 5,
+      "difficulty": "easy",
+      "author": "Mental Health Professionals",
+      "image_url": "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=500",
+      "tags": ["grounding", "anxiety", "senses", "present"],
+      "is_featured": true,
+      "order": 1,
+      "created_at": "2025-01-01T00:00:00Z",
+      "updated_at": "2025-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "health.moodcontent",
+    "pk": 4,
+    "fields": {
+      "mood": 5,
+      "title": "Guided Anxiety Meditation",
+      "description": "A guided meditation specifically designed to calm anxious thoughts and worry.",
+      "content_type": "meditation",
+      "url": "https://www.youtube.com/results?search_query=anxiety+meditation+guided",
+      "duration_minutes": 10,
+      "difficulty": "easy",
+      "author": "Calm & Headspace",
+      "image_url": "https://images.unsplash.com/photo-1506126613408-eca07ce68773?w=500",
+      "tags": ["meditation", "anxiety", "calm", "mindfulness"],
+      "is_featured": true,
+      "order": 2,
+      "created_at": "2025-01-01T00:00:00Z",
+      "updated_at": "2025-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "health.moodcontent",
+    "pk": 5,
+    "fields": {
+      "mood": 6,
+      "title": "Self-Compassion Break",
+      "description": "A gentle practice to cultivate self-compassion during difficult emotional times.",
+      "content_type": "meditation",
+      "url": "https://www.youtube.com/results?search_query=self+compassion+meditation",
+      "duration_minutes": 10,
+      "difficulty": "easy",
+      "author": "Dr. Kristin Neff",
+      "image_url": "https://images.unsplash.com/photo-1517457373614-b7152f800fd1?w=500",
+      "tags": ["self-compassion", "depression", "kindness", "healing"],
+      "is_featured": true,
+      "order": 1,
+      "created_at": "2025-01-01T00:00:00Z",
+      "updated_at": "2025-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "health.moodcontent",
+    "pk": 6,
+    "fields": {
+      "mood": 6,
+      "title": "Gentle Yoga for Depression",
+      "description": "Slow, mindful yoga movements to help lift mood and connect with your body.",
+      "content_type": "exercise",
+      "url": "https://www.youtube.com/results?search_query=gentle+yoga+depression",
+      "duration_minutes": 20,
+      "difficulty": "easy",
+      "author": "Yoga with Adriene",
+      "image_url": "https://images.unsplash.com/photo-1506126613408-eca07ce68773?w=500",
+      "tags": ["yoga", "depression", "movement", "gentle"],
+      "is_featured": true,
+      "order": 2,
+      "created_at": "2025-01-01T00:00:00Z",
+      "updated_at": "2025-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "health.moodcontent",
+    "pk": 7,
+    "fields": {
+      "mood": 4,
+      "title": "The Anxiety Workbook",
+      "description": "A comprehensive workbook with evidence-based techniques for managing stress and anxiety.",
+      "content_type": "book",
+      "url": "https://www.amazon.com/s?k=anxiety+workbook",
+      "duration_minutes": null,
+      "difficulty": "medium",
+      "author": "Various Authors",
+      "image_url": "https://images.unsplash.com/photo-1507842217343-583f20270319?w=500",
+      "tags": ["book", "anxiety", "workbook", "cbt"],
+      "is_featured": false,
+      "order": 3,
+      "created_at": "2025-01-01T00:00:00Z",
+      "updated_at": "2025-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "health.moodcontent",
+    "pk": 8,
+    "fields": {
+      "mood": 5,
+      "title": "Feeling Good: The New Mood Therapy",
+      "description": "A classic book about overcoming depression and anxiety with cognitive behavioral therapy.",
+      "content_type": "book",
+      "url": "https://www.amazon.com/s?k=feeling+good+david+burns",
+      "duration_minutes": null,
+      "difficulty": "medium",
+      "author": "David D. Burns",
+      "image_url": "https://images.unsplash.com/photo-1507842217343-583f20270319?w=500",
+      "tags": ["book", "depression", "cbt", "therapy"],
+      "is_featured": false,
+      "order": 3,
+      "created_at": "2025-01-01T00:00:00Z",
+      "updated_at": "2025-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "health.moodcontent",
+    "pk": 9,
+    "fields": {
+      "mood": 4,
+      "title": "Headspace - Stress Relief",
+      "description": "Professional meditation and mindfulness app for stress management.",
+      "content_type": "video",
+      "url": "https://www.headspace.com",
+      "duration_minutes": null,
+      "difficulty": "easy",
+      "author": "Headspace",
+      "image_url": "https://images.unsplash.com/photo-1506126613408-eca07ce68773?w=500",
+      "tags": ["app", "meditation", "stress", "mindfulness"],
+      "is_featured": true,
+      "order": 4,
+      "created_at": "2025-01-01T00:00:00Z",
+      "updated_at": "2025-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "health.moodcontent",
+    "pk": 10,
+    "fields": {
+      "mood": 5,
+      "title": "Calm App - Anxiety Programs",
+      "description": "Evidence-based anxiety relief programs with guided meditations and breathing exercises.",
+      "content_type": "video",
+      "url": "https://www.calm.com",
+      "duration_minutes": null,
+      "difficulty": "easy",
+      "author": "Calm",
+      "image_url": "https://images.unsplash.com/photo-1506126613408-eca07ce68773?w=500",
+      "tags": ["app", "anxiety", "meditation", "breathing"],
+      "is_featured": true,
+      "order": 4,
+      "created_at": "2025-01-01T00:00:00Z",
+      "updated_at": "2025-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "health.moodcontent",
+    "pk": 11,
+    "fields": {
+      "mood": 6,
+      "title": "BetterHelp - Online Therapy",
+      "description": "Connect with licensed therapists online for professional mental health support.",
+      "content_type": "article",
+      "url": "https://www.betterhelp.com",
+      "duration_minutes": null,
+      "difficulty": "easy",
+      "author": "BetterHelp",
+      "image_url": "https://images.unsplash.com/photo-1573496359142-b8d87734a775?w=500",
+      "tags": ["therapy", "professional", "depression", "support"],
+      "is_featured": true,
+      "order": 1,
+      "created_at": "2025-01-01T00:00:00Z",
+      "updated_at": "2025-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "health.moodcontent",
+    "pk": 12,
+    "fields": {
+      "mood": 4,
+      "title": "TED Talk: How to Manage Anxiety",
+      "description": "Insights from experts on managing stress and anxiety in daily life.",
+      "content_type": "video",
+      "url": "https://www.youtube.com/results?search_query=TED+talk+anxiety+management",
+      "duration_minutes": 18,
+      "difficulty": "easy",
+      "author": "TED Talks",
+      "image_url": "https://images.unsplash.com/photo-1515377905703-c28b51b50221?w=500",
+      "tags": ["video", "anxiety", "education", "expert"],
+      "is_featured": false,
+      "order": 5,
+      "created_at": "2025-01-01T00:00:00Z",
+      "updated_at": "2025-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "health.moodcontent",
+    "pk": 13,
+    "fields": {
+      "mood": 1,
+      "title": "Express Gratitude",
+      "description": "Share your appreciation with people who matter to you. Small gestures have big impact.",
+      "content_type": "article",
+      "url": "https://www.psychologytoday.com/us/basics/gratitude",
+      "duration_minutes": 10,
+      "difficulty": "easy",
+      "author": "Psychology Today",
+      "image_url": "https://images.unsplash.com/photo-1552068751-74c88d5d0a0f?w=500",
+      "tags": ["gratitude", "positive", "connection", "happiness"],
+      "is_featured": true,
+      "order": 1,
+      "created_at": "2025-01-01T00:00:00Z",
+      "updated_at": "2025-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "health.moodcontent",
+    "pk": 14,
+    "fields": {
+      "mood": 2,
+      "title": "Happiness Podcast Series",
+      "description": "Uplifting stories and insights to maintain your positive momentum.",
+      "content_type": "podcast",
+      "url": "https://www.youtube.com/results?search_query=happiness+podcast",
+      "duration_minutes": 30,
+      "difficulty": "easy",
+      "author": "Various Hosts",
+      "image_url": "https://images.unsplash.com/photo-1478737270695-84489149bbe0?w=500",
+      "tags": ["podcast", "happiness", "positive", "inspiration"],
+      "is_featured": false,
+      "order": 2,
+      "created_at": "2025-01-01T00:00:00Z",
+      "updated_at": "2025-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "health.moodcontent",
+    "pk": 15,
+    "fields": {
+      "mood": 3,
+      "title": "Mindfulness for Beginners",
+      "description": "Learn basic mindfulness techniques to develop awareness and acceptance.",
+      "content_type": "exercise",
+      "url": "https://www.youtube.com/results?search_query=mindfulness+for+beginners",
+      "duration_minutes": 10,
+      "difficulty": "easy",
+      "author": "Jon Kabat-Zinn",
+      "image_url": "https://images.unsplash.com/photo-1506126613408-eca07ce68773?w=500",
+      "tags": ["mindfulness", "meditation", "beginner", "awareness"],
+      "is_featured": true,
+      "order": 1,
+      "created_at": "2025-01-01T00:00:00Z",
+      "updated_at": "2025-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "health.moodcontent",
+    "pk": 16,
+    "fields": {
+      "mood": 3,
+      "title": "Journaling Prompts for Self-Discovery",
+      "description": "Guided journaling prompts to explore your feelings and gain clarity.",
+      "content_type": "article",
+      "url": "https://www.verywellmind.com/journaling-prompts-4051266",
+      "duration_minutes": 15,
+      "difficulty": "easy",
+      "author": "Verywell Mind",
+      "image_url": "https://images.unsplash.com/photo-1507842217343-583f20270319?w=500",
+      "tags": ["journaling", "reflection", "self-discovery", "clarity"],
+      "is_featured": false,
+      "order": 2,
+      "created_at": "2025-01-01T00:00:00Z",
+      "updated_at": "2025-01-01T00:00:00Z"
+    }
+  }
+]

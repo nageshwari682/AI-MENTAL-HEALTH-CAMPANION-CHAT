@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Self-Management - CBT Health</title>
+    <link rel="icon" type="image/svg+xml" href="{% static 'favicon-default.svg' %}" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'css/exercise_templates.css' %}">
+<style>
+body {
+    margin: 0;
+    padding: 0;
+    font-family: 'Poppins', sans-serif;
+}
+
+.back-btn {
+    background: none;
+    border: none;
+    font-size: 1.5rem;
+    cursor: pointer;
+    color: var(--primary-color);
+    padding: 0.5rem;
+    transition: all 0.3s ease;
+}
+
+.back-btn:hover {
+    transform: translateX(-4px);
+}
+
+.sticky-header {
+    position: sticky;
+    top: 0;
+    background: linear-gradient(135deg, var(--bg-tertiary) 0%, var(--bg-secondary) 100%);
+    padding: 1.5rem;
+    border-bottom: 2px solid var(--border-color);
+    z-index: 100;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.sticky-header .header-content {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    max-width: 1400px;
+    margin: 0 auto;
+}
+
+.sticky-header h1 {
+    margin: 0;
+    font-size: 1.8rem;
+}
+
+.sticky-header p {
+    margin: 0.3rem 0 0 0;
+    color: var(--text-muted);
+    font-size: 0.9rem;
+}
+
+.activity-counter {
+    margin-left: auto;
+    background: var(--primary-color);
+    color: white;
+    padding: 0.5rem 1rem;
+    border-radius: 20px;
+    font-weight: bold;
+    font-size: 0.9rem;
+}
+
+  .strategy-item {
+    background: var(--bg-secondary);
+    padding: 0.75rem;
+    border-radius: 6px;
+    margin-bottom: 0.5rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-left: 3px solid var(--primary-color);
+  }
+
+  .strategy-item button {
+    background: none;
+    border: none;
+    color: #e74c3c;
+    cursor: pointer;
+    font-size: 1rem;
+    padding: 0 0.5rem;
+  }
+
+  .strategy-item button:hover {
+    color: #c0392b;
+  }
+
+  .effectiveness-badge {
+    background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+    color: white;
+    padding: 0.3rem 0.8rem;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    font-weight: bold;
+  }
+
+  .confidence-bar {
+    height: 4px;
+    background: var(--bg-secondary);
+    border-radius: 2px;
+    margin-top: 0.5rem;
+    overflow: hidden;
+  }
+
+  .confidence-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #e74c3c 0%, #f39c12 50%, #27ae60 100%);
+  }
+
+  .strategy-list-item {
+    background: var(--bg-tertiary);
+    border-left: 3px solid #3498db;
+    padding: 1rem;
+    margin-bottom: 1rem;
+    border-radius: 6px;
+    transition: all 0.3s ease;
+  }
+
+  .strategy-list-item:hover {
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  }
+
+  .used-indicator {
+    display: inline-block;
+    padding: 0.3rem 0.8rem;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: bold;
+    margin-left: 0.5rem;
+  }
+
+  .used-indicator.used {
+    background: #d5f4e6;
+    color: #27ae60;
+  }
+
+  .used-indicator.unused {
+    background: #fadbd8;
+    color: #e74c3c;
+  }
+
+  .badge {
+    display: inline-block;
+    background: #3498db;
+    color: white;
+    padding: 0.3rem 0.6rem;
+    border-radius: 12px;
+    font-size: 0.8rem;
+    margin-right: 0.4rem;
+    margin-bottom: 0.3rem;
+  }
+</style>
+</head>
+<body>
+<div class="page-container">
+        <!-- Sticky Header -->
+        <div class="sticky-header">
+            <div class="header-content">
+                <button class="back-btn" onclick="history.back()" title="Go back">
+                    <i class="fas fa-arrow-left"></i>
+                </button>
+                <div>
+                    <h1>😌 Self-Management</h1>
+                    <p>Identify and practice effective coping strategies for managing challenges</p>
+                </div>
+                <span class="activity-counter" id="entryCount">0 entries</span>
+            </div>
+        </div>  <div class="main-container">
+    <!-- Form Section -->
+    <div class="form-section">
+      <h2>Create New Strategy</h2>
+      <form id="managementForm">
+        <div class="form-group">
+          <label for="challenge">Challenge or Situation *</label>
+          <textarea id="challenge" name="challenge" placeholder="Describe the challenge you faced..." required></textarea>
+        </div>
+
+        <div class="form-group">
+          <label for="strategies">Coping Strategies (comma-separated) *</label>
+          <textarea id="strategies" name="strategies" placeholder="e.g., deep breathing, talking to friend, exercise, meditation" required></textarea>
+        </div>
+
+        <div class="form-group">
+          <label for="effectiveness">Effectiveness (0-10)</label>
+          <div class="slider-container">
+            <input type="range" id="effectiveness" name="effectiveness" min="0" max="10" value="5">
+            <span class="slider-value" id="effectivenessValue">5</span>
+          </div>
+        </div>
+
+        <div class="form-group checkbox">
+          <input type="checkbox" id="used" name="used">
+          <label for="used">Strategy was actually used</label>
+        </div>
+
+        <div class="form-group">
+          <label for="outcome">Outcome / Notes</label>
+          <textarea id="outcome" name="outcome" placeholder="How did it work? What was the result?"></textarea>
+        </div>
+
+        <div class="form-group">
+          <label for="confidence">Confidence to use again (0-10)</label>
+          <div class="slider-container">
+            <input type="range" id="confidence" name="confidence" min="0" max="10" value="5">
+            <span class="slider-value" id="confidenceValue">5</span>
+          </div>
+        </div>
+
+        <button type="submit" class="btn-primary">Save Strategy</button>
+      </form>
+    </div>
+
+    <!-- List Section -->
+    <div class="list-section">
+      <h2>Your Strategies</h2>
+      <div id="entriesList"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Slider value updates
+  document.getElementById('effectiveness').addEventListener('input', function() {
+    document.getElementById('effectivenessValue').textContent = this.value;
+  });
+
+  document.getElementById('confidence').addEventListener('input', function() {
+    document.getElementById('confidenceValue').textContent = this.value;
+  });
+
+  // Load entries
+  async function loadEntries() {
+    try {
+      const response = await fetch('/api/self-management/');
+      const result = await response.json();
+      
+      if (result.success) {
+        const list = document.getElementById('entriesList');
+        if (result.data.length === 0) {
+          list.innerHTML = '<p style="text-align: center; color: var(--text-muted);">No strategies yet. Create one to get started!</p>';
+          return;
+        }
+
+        list.innerHTML = result.data.map(entry => `
+          <div class="strategy-list-item">
+            <div style="display: flex; justify-content: space-between; align-items: start;">
+              <div style="flex: 1;">
+                <h3>${escapeHtml(entry.challenge_faced)}</h3>
+                <div style="margin-top: 0.5rem;">
+                  <span class="effectiveness-badge">Effectiveness: ${entry.effectiveness}/10</span>
+                  <span class="used-indicator ${entry.used ? 'used' : 'unused'}">
+                    ${entry.used ? '✓ Used' : 'Not Used'}
+                  </span>
+                </div>
+                ${entry.coping_strategies.length > 0 ? `
+                  <div style="margin-top: 1rem;">
+                    <strong>Strategies:</strong>
+                    <div style="margin-top: 0.5rem;">
+                      ${entry.coping_strategies.map(s => `<span class="badge">${escapeHtml(s)}</span>`).join('')}
+                    </div>
+                  </div>
+                ` : ''}
+                ${entry.outcome ? `<p style="margin-top: 0.5rem; color: var(--text-muted);"><strong>Outcome:</strong> ${escapeHtml(entry.outcome)}</p>` : ''}
+                <div style="margin-top: 0.5rem;">
+                  <span style="font-size: 0.85rem; color: var(--text-muted);">Confidence: ${entry.confidence}/10</span>
+                  <div class="confidence-bar">
+                    <div class="confidence-fill" style="width: ${entry.confidence * 10}%;"></div>
+                  </div>
+                </div>
+                <span class="timestamp">${new Date(entry.created_at).toLocaleDateString()}</span>
+              </div>
+              <button onclick="deleteEntry(${entry.id})" class="btn-icon" title="Delete">🗑️</button>
+            </div>
+          </div>
+        `).join('');
+      }
+    } catch (error) {
+      console.error('Error loading entries:', error);
+      document.getElementById('entriesList').innerHTML = '<p style="color: #e74c3c;">Error loading strategies. Please refresh the page.</p>';
+    }
+  }
+
+  // Submit form
+  document.getElementById('managementForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+
+    const data = {
+      challenge_faced: document.getElementById('challenge').value,
+      coping_strategies: document.getElementById('strategies').value.split(',').map(s => s.trim()),
+      effectiveness: parseInt(document.getElementById('effectiveness').value),
+      used: document.getElementById('used').checked,
+      outcome: document.getElementById('outcome').value,
+      confidence: parseInt(document.getElementById('confidence').value)
+    };
+
+    try {
+      const response = await fetch('/api/self-management/create/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+      });
+
+      const result = await response.json();
+      if (result.success) {
+        document.getElementById('managementForm').reset();
+        document.getElementById('effectivenessValue').textContent = '5';
+        document.getElementById('confidenceValue').textContent = '5';
+        showNotification('Strategy saved successfully!', 'success');
+        loadEntries();
+      } else {
+        showNotification('Error saving strategy.', 'error');
+      }
+    } catch (error) {
+      console.error('Error:', error);
+      showNotification('Error saving strategy.', 'error');
+    }
+  });
+
+  // Delete entry
+  async function deleteEntry(id) {
+    if (!confirm('Delete this strategy?')) return;
+
+    try {
+      const response = await fetch(`/api/self-management/${id}/delete/`, { method: 'POST' });
+      const result = await response.json();
+      if (result.success) {
+        showNotification('Strategy deleted!', 'success');
+        loadEntries();
+      } else {
+        showNotification('Error deleting strategy.', 'error');
+      }
+    } catch (error) {
+      console.error('Error:', error);
+      showNotification('Error deleting strategy.', 'error');
+    }
+  }
+
+  // Notification system
+  function showNotification(message, type) {
+    const notification = document.createElement('div');
+    notification.className = `notification notification-${type}`;
+    notification.textContent = message;
+    document.body.appendChild(notification);
+    setTimeout(() => notification.remove(), 3000);
+  }
+
+  // Escape HTML
+  function escapeHtml(text) {
+    const map = {
+      '&': '&amp;',
+      '<': '&lt;',
+      '>': '&gt;',
+      '"': '&quot;',
+      "'": '&#039;'
+    };
+    return text.replace(/[&<>"']/g, m => map[m]);
+  }
+
+  // Load entries on page load
+  document.addEventListener('DOMContentLoaded', loadEntries);
+</script>
+</body>
+</html>

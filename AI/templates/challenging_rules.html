@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Challenging Rules - Question Rigid Thinking</title>
+    <link rel="icon" type="image/svg+xml" href="{% static 'favicon-default.svg' %}" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'css/exercise_templates.css' %}">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-top">
+                <button class="back-btn" onclick="history.back()">
+                    <i class="fas fa-arrow-left"></i>
+                </button>
+                <div class="header-content">
+                    <h1><i class="fas fa-gavel"></i> Challenging Rules</h1>
+                    <p>Question rigid thinking patterns and beliefs</p>
+                </div>
+                <div class="session-counter">
+                    <span id="session-count" class="badge">0</span>
+                </div>
+            </div>
+        </header>
+
+        <main class="main-content">
+            <!-- Form Section -->
+            <section class="form-section">
+                <div class="form-container">
+                    <h2><i class="fas fa-plus-circle"></i> Challenge a Belief</h2>
+                    <form id="rules-form">
+                        <div class="form-group">
+                            <label for="rule">What rigid rule are you following? <span class="required">*</span></label>
+                            <textarea id="rule" placeholder="e.g., I must be perfect, I can't make mistakes..." rows="2"></textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="impact">How does this rule impact your life?</label>
+                            <textarea id="impact" placeholder="How does believing this affect you?" rows="3"></textarea>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="strength">How strong is this belief? (0-10)</label>
+                                <input type="number" id="strength" min="0" max="10" value="7">
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="evidence-for">Evidence that supports this rule</label>
+                            <textarea id="evidence-for" placeholder="Times when this rule seemed true..." rows="2"></textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="evidence-against">Evidence against this rule</label>
+                            <textarea id="evidence-against" placeholder="Times when this rule wasn't true..." rows="2"></textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="exceptions">Exceptions to this rule</label>
+                            <textarea id="exceptions" placeholder="When doesn't this rule apply?" rows="2"></textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="flexible">More flexible belief <span class="required">*</span></label>
+                            <textarea id="flexible" placeholder="A more balanced version of this belief..." rows="2"></textarea>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i> Save Challenge
+                        </button>
+                    </form>
+                </div>
+            </section>
+
+            <!-- Rules List -->
+            <section class="list-section">
+                <h2><i class="fas fa-list"></i> Your Challenges</h2>
+                <div id="rules-container" class="sessions-grid">
+                    <div class="empty-state">
+                        <i class="fas fa-inbox"></i>
+                        <p>No challenges yet. Question those rules! 🧠</p>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Loading Indicator -->
+    <div id="loading" class="loading" style="display:none;">
+        <div class="spinner"></div>
+    </div>
+
+    <script>
+        const API_BASE = '/api';
+
+        function showNotification(message, type = 'success') {
+            const notification = document.createElement('div');
+            notification.className = `notification notification-${type}`;
+            notification.innerHTML = `<i class="fas fa-${type === 'success' ? 'check' : 'exclamation'}-circle"></i> ${message}`;
+            document.body.appendChild(notification);
+            setTimeout(() => notification.remove(), 3000);
+        }
+
+        // Form submission
+        document.getElementById('rules-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const rule = document.getElementById('rule').value.trim();
+            const flexible = document.getElementById('flexible').value.trim();
+
+            if (!rule || !flexible) {
+                showNotification('Please fill in all required fields', 'error');
+                return;
+            }
+
+            const payload = {
+                rigid_rule: rule,
+                impact_on_life: document.getElementById('impact').value.trim(),
+                rule_strength: parseInt(document.getElementById('strength').value),
+                evidence_supporting: document.getElementById('evidence-for').value.trim(),
+                evidence_against: document.getElementById('evidence-against').value.trim(),
+                exceptions_to_rule: document.getElementById('exceptions').value.trim(),
+                more_flexible_belief: flexible,
+                flexibility_confidence: 5
+            };
+
+            try {
+                const response = await fetch(`${API_BASE}/challenge-rules/create/`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                const result = await response.json();
+                if (result.success) {
+                    showNotification('Challenge saved! You\'re becoming more flexible! 🧘', 'success');
+                    document.getElementById('rules-form').reset();
+                    loadRules();
+                } else {
+                    showNotification(result.message || 'Failed to save', 'error');
+                }
+            } catch (error) {
+                showNotification('Error saving challenge', 'error');
+            }
+        });
+
+        // Load rules
+        async function loadRules() {
+            try {
+                const response = await fetch(`${API_BASE}/challenge-rules/`);
+                const result = await response.json();
+
+                if (result.success) {
+                    const rules = result.rules || [];
+                    document.getElementById('session-count').textContent = rules.length;
+                    renderRules(rules);
+                }
+            } catch (error) {
+                console.error('Error loading rules:', error);
+            }
+        }
+
+        // Render rules
+        function renderRules(rules) {
+            const container = document.getElementById('rules-container');
+
+            if (rules.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-inbox"></i>
+                        <p>No challenges yet. Question those rules! 🧠</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = rules.map(r => `
+                <div class="card">
+                    <div class="card-header">
+                        <h3>⚖️ Rule Challenge</h3>
+                        <button class="delete-btn" onclick="deleteRule(${r.id})" title="Delete">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                    <div class="metadata">
+                        <span class="strength-badge">Belief Strength: ${r.rule_strength}/10</span>
+                        <span class="confidence-badge">Flexibility: ${r.flexibility_confidence}/10</span>
+                    </div>
+                    <div class="rule-sections">
+                        <div class="section rigid">
+                            <strong>🚫 Rigid Rule:</strong>
+                            <p>"${r.rigid_rule}"</p>
+                        </div>
+                        ${r.impact_on_life ? `
+                            <div class="section">
+                                <strong>💔 Impact on life:</strong>
+                                <p>${r.impact_on_life}</p>
+                            </div>
+                        ` : ''}
+                        ${r.evidence_supporting ? `
+                            <div class="section">
+                                <strong>✓ Evidence for:</strong>
+                                <p>${r.evidence_supporting}</p>
+                            </div>
+                        ` : ''}
+                        ${r.evidence_against ? `
+                            <div class="section">
+                                <strong>✗ Evidence against:</strong>
+                                <p>${r.evidence_against}</p>
+                            </div>
+                        ` : ''}
+                        ${r.exceptions_to_rule ? `
+                            <div class="section">
+                                <strong>🔑 Exceptions:</strong>
+                                <p>${r.exceptions_to_rule}</p>
+                            </div>
+                        ` : ''}
+                        <div class="section flexible">
+                            <strong>🌟 More flexible belief:</strong>
+                            <p>"${r.more_flexible_belief}"</p>
+                        </div>
+                    </div>
+                    <small>${new Date(r.created_at).toLocaleDateString()}</small>
+                </div>
+            `).join('');
+        }
+
+        async function deleteRule(ruleId) {
+            if (!confirm('Delete this challenge?')) return;
+            try {
+                await fetch(`${API_BASE}/challenge-rules/${ruleId}/delete/`, { method: 'POST' });
+                showNotification('Challenge deleted', 'success');
+                loadRules();
+            } catch (error) {
+                showNotification('Error deleting challenge', 'error');
+            }
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', loadRules);
+    </script>
+</body>
+</html>

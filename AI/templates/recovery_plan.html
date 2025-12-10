@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Recovery Plan - CBT Health</title>
+    <link rel="icon" type="image/svg+xml" href="{% static 'favicon-default.svg' %}" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'css/exercise_templates.css' %}">
+<style>
+body {
+    margin: 0;
+    padding: 0;
+    font-family: 'Poppins', sans-serif;
+}
+
+.back-btn {
+    background: none;
+    border: none;
+    font-size: 1.5rem;
+    cursor: pointer;
+    color: var(--primary-color);
+    padding: 0.5rem;
+    transition: all 0.3s ease;
+}
+
+.back-btn:hover {
+    transform: translateX(-4px);
+}
+
+.sticky-header {
+    position: sticky;
+    top: 0;
+    background: linear-gradient(135deg, var(--bg-tertiary) 0%, var(--bg-secondary) 100%);
+    padding: 1.5rem;
+    border-bottom: 2px solid var(--border-color);
+    z-index: 100;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.sticky-header .header-content {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    max-width: 1400px;
+    margin: 0 auto;
+}
+
+.sticky-header h1 {
+    margin: 0;
+    font-size: 1.8rem;
+}
+
+.sticky-header p {
+    margin: 0.3rem 0 0 0;
+    color: var(--text-muted);
+    font-size: 0.9rem;
+}
+
+.activity-counter {
+    margin-left: auto;
+    background: var(--primary-color);
+    color: white;
+    padding: 0.5rem 1rem;
+    border-radius: 20px;
+    font-weight: bold;
+    font-size: 0.9rem;
+}
+
+  .recovery-card {
+    background: linear-gradient(135deg, var(--bg-tertiary) 0%, rgba(230, 126, 34, 0.05) 100%);
+    border-left: 4px solid #e67e22;
+    padding: 1rem;
+    margin-bottom: 1rem;
+    border-radius: 6px;
+    transition: all 0.3s ease;
+  }
+
+  .recovery-card:hover {
+    box-shadow: 0 4px 15px rgba(230, 126, 34, 0.1);
+  }
+
+  .emotional-state {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-top: 0.75rem;
+    padding: 0.75rem;
+    background: var(--bg-secondary);
+    border-radius: 6px;
+  }
+
+  .emotional-number {
+    font-size: 2rem;
+    font-weight: bold;
+    color: #e74c3c;
+    min-width: 3rem;
+    text-align: center;
+  }
+
+  .emotional-bar {
+    flex: 1;
+    height: 8px;
+    background: var(--bg-secondary);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  .emotional-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #27ae60 0%, #f39c12 50%, #e74c3c 100%);
+  }
+
+  .recovery-section {
+    margin-top: 1rem;
+    padding: 0.75rem;
+    background: var(--bg-secondary);
+    border-radius: 6px;
+    border-left: 3px solid #3498db;
+  }
+
+  .recovery-section h4 {
+    font-size: 0.95rem;
+    margin-bottom: 0.5rem;
+    color: var(--text-muted);
+  }
+
+  .item-list {
+    list-style: none;
+    padding: 0;
+  }
+
+  .item-list li {
+    background: var(--bg-tertiary);
+    padding: 0.5rem 0.75rem;
+    margin-bottom: 0.3rem;
+    border-radius: 4px;
+    border-left: 2px solid #3498db;
+  }
+
+  .confidence-display {
+    display: inline-block;
+    padding: 0.3rem 0.8rem;
+    background: linear-gradient(135deg, #27ae60 0%, #229954 100%);
+    color: white;
+    border-radius: 20px;
+    font-weight: bold;
+    font-size: 0.9rem;
+  }
+
+  .setback-description {
+    background: var(--bg-secondary);
+    padding: 0.75rem;
+    border-radius: 6px;
+    border-left: 3px solid #e67e22;
+    margin-top: 0.5rem;
+    font-style: italic;
+  }
+
+  .list-input-helper {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    margin-top: 0.25rem;
+  }
+</style>
+</head>
+<body>
+<div class="page-container">
+        <!-- Sticky Header -->
+        <div class="sticky-header">
+            <div class="header-content">
+                <button class="back-btn" onclick="history.back()" title="Go back">
+                    <i class="fas fa-arrow-left"></i>
+                </button>
+                <div>
+                    <h1>🛡️ Recovery Plan</h1>
+                    <p>Create actionable plans to recover from setbacks and challenges</p>
+                </div>
+                <span class="activity-counter" id="entryCount">0 plans</span>
+            </div>
+        </div>  <div class="main-container">
+    <!-- Form Section -->
+    <div class="form-section">
+      <h2>Create Recovery Plan</h2>
+      <form id="recoveryForm">
+        <div class="form-group">
+          <label for="setback">What Happened? (Setback Description) *</label>
+          <textarea id="setback" name="setback" placeholder="Describe the setback or challenging situation..." required></textarea>
+        </div>
+
+        <div class="form-group">
+          <label for="emotional">Emotional State (0-10)</label>
+          <div class="slider-container">
+            <input type="range" id="emotional" name="emotional" min="0" max="10" value="5">
+            <span class="slider-value" id="emotionalValue">5</span>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="triggers">Triggers (comma-separated) *</label>
+          <textarea id="triggers" name="triggers" placeholder="e.g., stress, lack of sleep, conflict, uncertainty" required></textarea>
+          <p class="list-input-helper">Enter each trigger separated by commas</p>
+        </div>
+
+        <div class="form-group">
+          <label for="coping">Coping Actions (comma-separated) *</label>
+          <textarea id="coping" name="coping" placeholder="e.g., call therapist, exercise, journaling, reach out to friend" required></textarea>
+          <p class="list-input-helper">Enter each action separated by commas</p>
+        </div>
+
+        <div class="form-group">
+          <label for="contacts">Support Contacts (names/resources, comma-separated)</label>
+          <textarea id="contacts" name="contacts" placeholder="e.g., Dr. Smith (555-1234), Crisis line (555-HELP), Sister Jane"></textarea>
+          <p class="list-input-helper">People or resources you can turn to</p>
+        </div>
+
+        <div class="form-group">
+          <label for="steps">Next Steps to Move Forward (comma-separated) *</label>
+          <textarea id="steps" name="steps" placeholder="e.g., schedule appointment, process emotions, learn from setback, adjust strategy" required></textarea>
+          <p class="list-input-helper">Concrete steps forward</p>
+        </div>
+
+        <div class="form-group">
+          <label for="confidence">Confidence in Recovery (0-10)</label>
+          <div class="slider-container">
+            <input type="range" id="confidence" name="confidence" min="0" max="10" value="5">
+            <span class="slider-value" id="confidenceValue">5</span>
+          </div>
+        </div>
+
+        <button type="submit" class="btn-primary">Save Recovery Plan</button>
+      </form>
+    </div>
+
+    <!-- List Section -->
+    <div class="list-section">
+      <h2>Your Plans</h2>
+      <div id="entriesList"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Slider value updates
+  ['emotional', 'confidence'].forEach(id => {
+    document.getElementById(id).addEventListener('input', function() {
+      document.getElementById(id + 'Value').textContent = this.value;
+    });
+  });
+
+  // Load entries
+  async function loadEntries() {
+    try {
+      const response = await fetch('/api/recovery-plan/');
+      const result = await response.json();
+      
+      if (result.success) {
+        const list = document.getElementById('entriesList');
+        if (result.data.length === 0) {
+          list.innerHTML = '<p style="text-align: center; color: var(--text-muted);">No plans yet. Create one to prepare for challenges ahead.</p>';
+          return;
+        }
+
+        list.innerHTML = result.data.map(entry => `
+          <div class="recovery-card">
+            <div style="display: flex; justify-content: space-between; align-items: start;">
+              <div style="flex: 1;">
+                <h3>Recovery Plan</h3>
+                
+                <div class="setback-description">
+                  <strong>Setback:</strong> ${escapeHtml(entry.setback_description)}
+                </div>
+
+                <div class="emotional-state">
+                  <div class="emotional-number">${entry.emotional_state}</div>
+                  <div class="emotional-bar">
+                    <div class="emotional-fill" style="width: ${entry.emotional_state * 10}%;"></div>
+                  </div>
+                  <span style="font-size: 0.85rem; color: var(--text-muted);">Emotional Intensity</span>
+                </div>
+
+                ${entry.triggers.length > 0 ? `
+                  <div class="recovery-section">
+                    <h4>🔴 Triggers Identified</h4>
+                    <ul class="item-list">
+                      ${entry.triggers.map(t => `<li>${escapeHtml(t)}</li>`).join('')}
+                    </ul>
+                  </div>
+                ` : ''}
+
+                ${entry.coping_actions.length > 0 ? `
+                  <div class="recovery-section">
+                    <h4>💪 Coping Actions</h4>
+                    <ul class="item-list">
+                      ${entry.coping_actions.map(c => `<li>${escapeHtml(c)}</li>`).join('')}
+                    </ul>
+                  </div>
+                ` : ''}
+
+                ${entry.support_contacts.length > 0 ? `
+                  <div class="recovery-section">
+                    <h4>🤝 Support Contacts</h4>
+                    <ul class="item-list">
+                      ${entry.support_contacts.map(s => `<li>${escapeHtml(s)}</li>`).join('')}
+                    </ul>
+                  </div>
+                ` : ''}
+
+                ${entry.next_steps.length > 0 ? `
+                  <div class="recovery-section">
+                    <h4>➡️ Next Steps</h4>
+                    <ul class="item-list">
+                      ${entry.next_steps.map(n => `<li>${escapeHtml(n)}</li>`).join('')}
+                    </ul>
+                  </div>
+                ` : ''}
+
+                <div style="margin-top: 0.75rem;">
+                  <span class="confidence-display">Confidence: ${entry.confidence}/10</span>
+                </div>
+
+                <span class="timestamp">${new Date(entry.created_at).toLocaleDateString()}</span>
+              </div>
+              <button onclick="deleteEntry(${entry.id})" class="btn-icon" title="Delete">🗑️</button>
+            </div>
+          </div>
+        `).join('');
+      }
+    } catch (error) {
+      console.error('Error loading plans:', error);
+      document.getElementById('entriesList').innerHTML = '<p style="color: #e74c3c;">Error loading plans. Please refresh the page.</p>';
+    }
+  }
+
+  // Parse comma-separated values
+  function parseList(text) {
+    return text.split(',').map(item => item.trim()).filter(item => item.length > 0);
+  }
+
+  // Submit form
+  document.getElementById('recoveryForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+
+    const data = {
+      setback_description: document.getElementById('setback').value,
+      emotional_state: parseInt(document.getElementById('emotional').value),
+      triggers: parseList(document.getElementById('triggers').value),
+      coping_actions: parseList(document.getElementById('coping').value),
+      support_contacts: parseList(document.getElementById('contacts').value),
+      next_steps: parseList(document.getElementById('steps').value),
+      confidence: parseInt(document.getElementById('confidence').value)
+    };
+
+    try {
+      const response = await fetch('/api/recovery-plan/create/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+      });
+
+      const result = await response.json();
+      if (result.success) {
+        document.getElementById('recoveryForm').reset();
+        document.getElementById('emotionalValue').textContent = '5';
+        document.getElementById('confidenceValue').textContent = '5';
+        showNotification('Recovery plan saved! You\'re prepared for the road ahead.', 'success');
+        loadEntries();
+      } else {
+        showNotification('Error saving plan.', 'error');
+      }
+    } catch (error) {
+      console.error('Error:', error);
+      showNotification('Error saving plan.', 'error');
+    }
+  });
+
+  // Delete entry
+  async function deleteEntry(id) {
+    if (!confirm('Delete this recovery plan?')) return;
+
+    try {
+      const response = await fetch(`/api/recovery-plan/${id}/delete/`, { method: 'POST' });
+      const result = await response.json();
+      if (result.success) {
+        showNotification('Plan deleted!', 'success');
+        loadEntries();
+      } else {
+        showNotification('Error deleting plan.', 'error');
+      }
+    } catch (error) {
+      console.error('Error:', error);
+      showNotification('Error deleting plan.', 'error');
+    }
+  }
+
+  // Notification system
+  function showNotification(message, type) {
+    const notification = document.createElement('div');
+    notification.className = `notification notification-${type}`;
+    notification.textContent = message;
+    document.body.appendChild(notification);
+    setTimeout(() => notification.remove(), 3000);
+  }
+
+  // Escape HTML
+  function escapeHtml(text) {
+    const map = {
+      '&': '&amp;',
+      '<': '&lt;',
+      '>': '&gt;',
+      '"': '&quot;',
+      "'": '&#039;'
+    };
+    return text.replace(/[&<>"']/g, m => map[m]);
+  }
+
+  // Load entries on page load
+  document.addEventListener('DOMContentLoaded', loadEntries);
+</script>
+</body>
+</html>

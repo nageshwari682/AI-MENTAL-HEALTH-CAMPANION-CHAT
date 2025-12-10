@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Identify Thoughts — Recognize Belief-Based Thinking</title>
+  <link rel="icon" type="image/svg+xml" href="{% static 'favicon-default.svg' %}" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="{% static 'css/identify_thoughts.css' %}">
+</head>
+<body>
+  <div class="wrap">
+    <div class="header">
+      <a href="{% url 'exercises' %}" class="back">← Back to Exercises</a>
+      <div>
+        <h1>Identify Thoughts</h1>
+        <p class="lead">Recognize belief-based thoughts and understand how they shape your emotions.</p>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div>
+        <!-- What are Belief-Based Thoughts? -->
+        <div class="card section">
+          <h3>What are Belief-Based Thoughts?</h3>
+          <p class="note">Your core beliefs shape how you interpret events and respond emotionally. These "automatic thoughts" stem from deeper beliefs about yourself, others, and the world.</p>
+          <ul class="list">
+            <li class="item"><strong>Core Beliefs:</strong> Deep convictions about yourself (e.g., "I'm not good enough")</li>
+            <li class="item"><strong>Conditional Beliefs:</strong> Rules or standards (e.g., "If I'm not perfect, I fail")</li>
+            <li class="item"><strong>Attitudes:</strong> General views about situations (e.g., "The world is dangerous")</li>
+            <li class="item"><strong>Automatic Thoughts:</strong> Spontaneous reactions arising from beliefs</li>
+          </ul>
+        </div>
+
+        <!-- Belief-Based Thought Analyzer -->
+        <div class="card section">
+          <h3>Identify Your Beliefs</h3>
+          <p class="note">Write a situation and your automatic thought. The analyzer will help identify underlying beliefs.</p>
+          
+          <div class="form-group">
+            <label for="situation">Situation:</label>
+            <textarea id="situation" rows="3" placeholder="Describe what happened..."></textarea>
+          </div>
+
+          <div class="form-group">
+            <label for="autoThought">Your Automatic Thought:</label>
+            <textarea id="autoThought" rows="3" placeholder="What thought popped into your head?"></textarea>
+          </div>
+
+          <div class="form-group">
+            <label for="emotion">Emotion Felt:</label>
+            <select id="emotion">
+              <option value="">Select an emotion...</option>
+              <option value="anxiety">Anxiety</option>
+              <option value="sadness">Sadness</option>
+              <option value="anger">Anger</option>
+              <option value="shame">Shame</option>
+              <option value="guilt">Guilt</option>
+              <option value="fear">Fear</option>
+            </select>
+          </div>
+
+          <div class="controls">
+            <button class="btn" onclick="analyzeBelief()"><i class="fa fa-lightbulb"></i> Identify Belief</button>
+            <button class="btn secondary" onclick="clearForm()">Clear</button>
+          </div>
+
+          <div id="beliefAnalysis"></div>
+        </div>
+
+        <!-- Common Core Beliefs -->
+        <div class="card section">
+          <h3>Common Core Beliefs</h3>
+          <p class="note">Many people struggle with similar core beliefs. Do any resonate with you?</p>
+          <ul class="list">
+            <li class="item">"I'm not good enough" → leads to self-doubt, perfectionism</li>
+            <li class="item">"I'm a failure" → avoidance, depression, shame</li>
+            <li class="item">"I can't handle this" → anxiety, overwhelm</li>
+            <li class="item">"People will reject me" → social anxiety, isolation</li>
+            <li class="item">"I'm powerless" → helplessness, depression</li>
+            <li class="item">"I'm dangerous/bad" → guilt, shame, self-punishment</li>
+          </ul>
+        </div>
+
+        <!-- Practice Exercise -->
+        <div class="card section">
+          <h3>Practice: Trace Your Belief</h3>
+          <p class="note">Use this framework to uncover the belief behind a thought:</p>
+          <ol class="numbered-list">
+            <li><strong>Trigger:</strong> What happened?</li>
+            <li><strong>Automatic Thought:</strong> What did you think?</li>
+            <li><strong>Emotion:</strong> What did you feel?</li>
+            <li><strong>Intensity (0–10):</strong> How strong was the emotion?</li>
+            <li><strong>Underlying Belief:</strong> What core belief is active here?</li>
+            <li><strong>Evidence:</strong> What evidence supports or contradicts this belief?</li>
+          </ol>
+        </div>
+      </div>
+
+      <!-- Sidebar -->
+      <aside>
+        <div class="card">
+          <h3>💡 Quick Tip</h3>
+          <p class="note">Ask yourself: "What does this situation mean to me?" or "What am I afraid will happen?" These questions often reveal underlying beliefs.</p>
+        </div>
+
+        <div class="card">
+          <h3>🧠 Belief Impact</h3>
+          <p class="note"><strong>Beliefs → Thoughts → Emotions → Behaviors</strong></p>
+          <p class="note">By identifying and questioning your beliefs, you can interrupt this chain and respond differently.</p>
+        </div>
+
+        <div class="card">
+          <h3>📝 Next Steps</h3>
+          <ul class="list">
+            <li class="item">Record 3–5 automatic thoughts daily</li>
+            <li class="item">Note the emotion and intensity</li>
+            <li class="item">Identify the underlying belief</li>
+            <li class="item">Challenge and reframe the belief</li>
+          </ul>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    function clearForm() {
+      document.getElementById('situation').value = '';
+      document.getElementById('autoThought').value = '';
+      document.getElementById('emotion').value = '';
+      document.getElementById('beliefAnalysis').innerHTML = '';
+    }
+
+    function analyzeBelief() {
+      const situation = document.getElementById('situation').value.trim();
+      const autoThought = document.getElementById('autoThought').value.trim();
+      const emotion = document.getElementById('emotion').value;
+
+      if (!situation || !autoThought || !emotion) {
+        showAnalysis('Please fill in all fields to analyze.');
+        return;
+      }
+
+      const analysis = [];
+
+      // Pattern matching for common belief indicators
+      const patterns = [
+        { words: /always|never|everyone|nobody|must|should|have to/i, belief: "Absolutistic thinking (black/white rules)", category: "rigid" },
+        { words: /im not|im incapable|im weak|im broken|im stupid/i, belief: "Negative self-identity", category: "self" },
+        { words: /will reject|will judge|will mock|will abandon/i, belief: "Fear of judgment or abandonment", category: "social" },
+        { words: /cant handle|too much|overwhelmed|helpless/i, belief: "Lack of control or capability", category: "control" },
+        { words: /worst|disaster|catastrophe|ruin|fall apart/i, belief: "Catastrophizing", category: "catastrophe" },
+        { words: /my fault|my responsibility|i caused|i deserve/i, belief: "Excessive responsibility/guilt", category: "responsibility" },
+        { words: /unworthy|ashamed|disgusting|unlovable/i, belief: "Core shame or unworthiness", category: "worthiness" }
+      ];
+
+      let beliefFound = false;
+
+      patterns.forEach(pattern => {
+        if (pattern.words.test(autoThought) || pattern.words.test(situation)) {
+          analysis.push({
+            belief: pattern.belief,
+            category: pattern.category,
+            thought: autoThought,
+            emotion: emotion
+          });
+          beliefFound = true;
+        }
+      });
+
+      if (!beliefFound) {
+        analysis.push({
+          belief: "Custom belief pattern detected",
+          category: "custom",
+          thought: autoThought,
+          emotion: emotion
+        });
+      }
+
+      let html = '<div style="margin-top: 16px;">';
+      analysis.forEach((a, idx) => {
+        const icons = { rigid: '⚖️', self: '🪞', social: '👥', control: '🎮', catastrophe: '⚠️', responsibility: '🤝', worthiness: '✨', custom: '🔍' };
+        html += `
+          <div class="analysis-item">
+            <h4>${icons[a.category] || '•'} ${a.belief}</h4>
+            <p><strong>Your thought:</strong> "${a.thought}"</p>
+            <p><strong>Emotion:</strong> ${a.emotion}</p>
+            <p class="insight">Consider: Is this belief always true? What evidence contradicts it?</p>
+          </div>
+        `;
+      });
+      html += '</div>';
+
+      showAnalysis(html);
+    }
+
+    function showAnalysis(html) {
+      document.getElementById('beliefAnalysis').innerHTML = html;
+      document.getElementById('beliefAnalysis').style.display = 'block';
+      setTimeout(() => {
+        document.getElementById('beliefAnalysis').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }, 100);
+    }
+  </script>
+</body>
+</html>

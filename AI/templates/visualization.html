@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Visualization - Positive Mental Rehearsal</title>
+    <link rel="icon" type="image/svg+xml" href="{% static 'favicon-default.svg' %}" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'css/exercise_templates.css' %}">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-top">
+                <button class="back-btn" onclick="history.back()">
+                    <i class="fas fa-arrow-left"></i>
+                </button>
+                <div class="header-content">
+                    <h1><i class="fas fa-star"></i> Visualization</h1>
+                    <p>Positive mental rehearsal for success</p>
+                </div>
+                <div class="session-counter">
+                    <span id="session-count" class="badge">0</span>
+                </div>
+            </div>
+        </header>
+
+        <main class="main-content">
+            <!-- Form Section -->
+            <section class="form-section">
+                <div class="form-container">
+                    <h2><i class="fas fa-plus-circle"></i> New Visualization</h2>
+                    <form id="viz-form">
+                        <div class="form-group">
+                            <label for="goal">What goal or situation? <span class="required">*</span></label>
+                            <input type="text" id="goal" placeholder="e.g., Giving a presentation successfully" maxlength="100">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="description">Describe your visualization <span class="required">*</span></label>
+                            <textarea id="description" placeholder="Use all your senses. What do you see, hear, feel?" rows="4"></textarea>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="duration">Duration (minutes)</label>
+                                <input type="number" id="duration" min="1" max="60" value="5">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="confidence-before">Confidence Before (0-10)</label>
+                                <input type="number" id="confidence-before" min="0" max="10" value="5">
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="senses">Which senses are engaged?</label>
+                            <div class="checkbox-group">
+                                <label><input type="checkbox" value="sight" class="sense-check"> 👀 Sight</label>
+                                <label><input type="checkbox" value="sound" class="sense-check"> 🔊 Sound</label>
+                                <label><input type="checkbox" value="touch" class="sense-check"> ✋ Touch</label>
+                                <label><input type="checkbox" value="smell" class="sense-check"> 👃 Smell</label>
+                                <label><input type="checkbox" value="taste" class="sense-check"> 👅 Taste</label>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="outcome">Detailed outcome of success</label>
+                            <textarea id="outcome" placeholder="What does success look like?" rows="3"></textarea>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i> Save Visualization
+                        </button>
+                    </form>
+                </div>
+            </section>
+
+            <!-- Visualizations List -->
+            <section class="list-section">
+                <h2><i class="fas fa-list"></i> Your Visualizations</h2>
+                <div id="viz-container" class="sessions-grid">
+                    <div class="empty-state">
+                        <i class="fas fa-inbox"></i>
+                        <p>No visualizations yet. Visualize your success! 🌟</p>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Loading Indicator -->
+    <div id="loading" class="loading" style="display:none;">
+        <div class="spinner"></div>
+    </div>
+
+    <script>
+        const API_BASE = '/api';
+
+        function showNotification(message, type = 'success') {
+            const notification = document.createElement('div');
+            notification.className = `notification notification-${type}`;
+            notification.innerHTML = `<i class="fas fa-${type === 'success' ? 'check' : 'exclamation'}-circle"></i> ${message}`;
+            document.body.appendChild(notification);
+            setTimeout(() => notification.remove(), 3000);
+        }
+
+        // Form submission
+        document.getElementById('viz-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const goal = document.getElementById('goal').value.trim();
+            const description = document.getElementById('description').value.trim();
+
+            if (!goal || !description) {
+                showNotification('Please fill in all required fields', 'error');
+                return;
+            }
+
+            const senses = Array.from(document.querySelectorAll('.sense-check:checked')).map(el => el.value);
+
+            const payload = {
+                goal_or_situation: goal,
+                visualization_description: description,
+                duration_minutes: parseInt(document.getElementById('duration').value),
+                confidence_before: parseInt(document.getElementById('confidence-before').value),
+                detailed_outcome: document.getElementById('outcome').value.trim(),
+                senses_engaged: senses,
+                obstacles_anticipated: '',
+                coping_strategies: []
+            };
+
+            try {
+                const response = await fetch(`${API_BASE}/visualization/create/`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                const result = await response.json();
+                if (result.success) {
+                    showNotification('Visualization saved! See yourself succeeding! ✨', 'success');
+                    document.getElementById('viz-form').reset();
+                    loadVisualizations();
+                } else {
+                    showNotification(result.message || 'Failed to save', 'error');
+                }
+            } catch (error) {
+                showNotification('Error saving visualization', 'error');
+            }
+        });
+
+        // Load visualizations
+        async function loadVisualizations() {
+            try {
+                const response = await fetch(`${API_BASE}/visualization/`);
+                const result = await response.json();
+
+                if (result.success) {
+                    const vizs = result.visualizations || [];
+                    document.getElementById('session-count').textContent = vizs.length;
+                    renderVisualizations(vizs);
+                }
+            } catch (error) {
+                console.error('Error loading visualizations:', error);
+            }
+        }
+
+        // Render visualizations
+        function renderVisualizations(vizs) {
+            const container = document.getElementById('viz-container');
+
+            if (vizs.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-inbox"></i>
+                        <p>No visualizations yet. Visualize your success! 🌟</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = vizs.map(v => `
+                <div class="card">
+                    <div class="card-header">
+                        <h3>🎬 ${v.goal_or_situation}</h3>
+                        <button class="delete-btn" onclick="deleteViz(${v.id})" title="Delete">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                    <div class="metadata">
+                        <span class="tag">⏱️ ${v.duration_minutes}m</span>
+                        <span class="confidence-before">Confidence: ${v.confidence_before}/10 → ${v.confidence_after}/10</span>
+                    </div>
+                    ${v.senses_engaged.length > 0 ? `
+                        <div class="senses">
+                            <strong>Senses:</strong> ${v.senses_engaged.map(s => {
+                                const emojis = {'sight': '👀', 'sound': '🔊', 'touch': '✋', 'smell': '👃', 'taste': '👅'};
+                                return emojis[s] || s;
+                            }).join(' ')}
+                        </div>
+                    ` : ''}
+                    <div class="sections">
+                        <strong>Your visualization:</strong>
+                        <p>${v.visualization_description}</p>
+                        ${v.detailed_outcome ? `
+                            <strong>Success outcome:</strong>
+                            <p>${v.detailed_outcome}</p>
+                        ` : ''}
+                    </div>
+                    ${v.confidence_after === 0 ? `
+                        <div class="update-section">
+                            <label>Confidence After (0-10)</label>
+                            <input type="number" min="0" max="10" value="0" 
+                                   onchange="updateConfidence(${v.id}, this.value)">
+                        </div>
+                    ` : ''}
+                    <small>${new Date(v.created_at).toLocaleDateString()}</small>
+                </div>
+            `).join('');
+        }
+
+        async function updateConfidence(vizId, confidence) {
+            try {
+                await fetch(`${API_BASE}/visualization/${vizId}/update/`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ confidence_after: parseInt(confidence) })
+                });
+                showNotification('Confidence updated! 🚀', 'success');
+                loadVisualizations();
+            } catch (error) {
+                showNotification('Error updating confidence', 'error');
+            }
+        }
+
+        async function deleteViz(vizId) {
+            if (!confirm('Delete this visualization?')) return;
+            try {
+                await fetch(`${API_BASE}/visualization/${vizId}/delete/`, { method: 'POST' });
+                showNotification('Visualization deleted', 'success');
+                loadVisualizations();
+            } catch (error) {
+                showNotification('Error deleting visualization', 'error');
+            }
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', loadVisualizations);
+    </script>
+</body>
+</html>

@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width,initial-scale=1" />
+        <title>Gentle Mood Quiz</title>
+        <link rel="icon" type="image/svg+xml" href="{% static 'favicon-default.svg' %}" />
+
+        <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+        <style>
+            :root{
+                --bg: #FFF7EB;
+                --card: #fff;
+                --muted: #7d6f6f;
+                --text: #4A3F3F;
+                --accent-1: #FFB8C7;
+                --accent-2: #CDE8FF;
+                --accent-3: #E5FFD6;
+                --shadow: 0 8px 22px rgba(60,30,40,0.06);
+                --radius: 14px;
+            }
+
+            *{box-sizing:border-box}
+            body{margin:0;background:var(--bg);font-family:Inter, system-ui, Arial;color:var(--text);}
+
+            .page{width:94%;max-width:980px;margin:28px auto;padding:18px}
+            .header{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+            .brand{font-weight:600}
+            .back{color:var(--text);text-decoration:none;border-radius:10px;padding:8px 12px;border:1px solid transparent}
+
+            .card{background:var(--card);border-radius:var(--radius);padding:22px;box-shadow:var(--shadow)}
+            .title{margin:0 0 6px;font-size:1.4rem;text-align:center}
+            .subtitle{margin:0 0 18px;font-size:1rem;color:var(--muted);text-align:center}
+
+            .progress{height:10px;background:rgba(0,0,0,0.06);border-radius:999px;overflow:hidden;margin:14px 0}
+            .progress-bar{height:100%;width:0;background:linear-gradient(90deg,var(--accent-1),var(--accent-2));transition:width .3s}
+
+            .slides{display:grid;gap:12px}
+            .slide{display:none;padding:10px}
+            .slide.active{display:block;animation:slideIn .28s ease}
+            @keyframes slideIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+            .question{background:var(--accent-2);padding:12px;border-radius:10px;font-weight:700}
+            .options{display:grid;grid-template-columns:1fr;gap:10px;margin-top:10px}
+            .option{display:flex;align-items:center;gap:10px;padding:10px;border-radius:10px;background:var(--accent-3);cursor:pointer;user-select:none}
+            .option input{accent-color:var(--accent-1)}
+            .option:focus-within{outline:3px solid rgba(255,184,199,0.28)}
+
+            .actions{display:flex;gap:12px;margin-top:14px}
+            .btn{flex:1;padding:12px;border-radius:12px;border:0;background:var(--accent-1);color:#fff;font-weight:700;cursor:pointer}
+            .btn.secondary{background:#fff;border:1px solid rgba(0,0,0,0.06);color:var(--text)}
+
+            #resultMessage{padding:14px;border-radius:12px;background:linear-gradient(180deg,#fff,#f6fff0);box-shadow:0 6px 18px rgba(150,220,180,0.08)}
+
+            .chart-wrap{margin-top:14px}
+
+            @media(min-width:680px){
+                .options{grid-template-columns:repeat(2,1fr)}
+                .page{width:88%}
+            }
+
+            @media(max-width:420px){
+                .title{font-size:1.2rem}
+                .btn{padding:10px;font-size:14px}
+            }
+        </style>
+    </head>
+
+    <body>
+        <div class="page">
+            <header class="header">
+                <div class="brand">AI Mental Health Chat Companion</div>
+                <a class="back" href="{% url 'home' %}">← Back to Home</a>
+            </header>
+
+            <section class="card" aria-labelledby="quizTitle">
+                <h1 id="quizTitle" class="title">Gentle Mood Quiz</h1>
+                <p class="subtitle">A short check-in to tailor support suggestions. Takes about 1 minute.</p>
+
+                <div class="progress" aria-hidden="true"><div id="progressBar" class="progress-bar"></div></div>
+
+                <form id="quizForm" class="slides" onsubmit="return false;" aria-live="polite">
+
+                    <fieldset class="slide active" data-step="1">
+                        <legend class="question">1. How are you feeling emotionally right now?</legend>
+                        <div class="options" role="radiogroup" aria-labelledby="q1">
+                            <label class="option"><input type="radio" name="q1" value="Happy"> <span>😊 Happy / calm</span></label>
+                            <label class="option"><input type="radio" name="q1" value="Sad"> <span>😔 Low / sad</span></label>
+                            <label class="option"><input type="radio" name="q1" value="Anxious"> <span>😟 Anxious</span></label>
+                            <label class="option"><input type="radio" name="q1" value="Stressed"> <span>😩 Stressed / overwhelmed</span></label>
+                        </div>
+                    </fieldset>
+
+                    <fieldset class="slide" data-step="2">
+                        <legend class="question">2. How is your energy level?</legend>
+                        <div class="options" role="radiogroup" aria-labelledby="q2">
+                            <label class="option"><input type="radio" name="q2" value="High"> <span>🌞 Energized</span></label>
+                            <label class="option"><input type="radio" name="q2" value="Medium"> <span>🙂 Okay-ish</span></label>
+                            <label class="option"><input type="radio" name="q2" value="Low"> <span>😴 Low / tired</span></label>
+                        </div>
+                    </fieldset>
+
+                    <fieldset class="slide" data-step="3">
+                        <legend class="question">3. What kind of support do you want?</legend>
+                        <div class="options" role="radiogroup" aria-labelledby="q3">
+                            <label class="option"><input type="radio" name="q3" value="Motivation"> <span>💪 Motivation</span></label>
+                            <label class="option"><input type="radio" name="q3" value="Comfort"> <span>💗 Comforting words</span></label>
+                            <label class="option"><input type="radio" name="q3" value="Focus"> <span>🎯 Help with focus</span></label>
+                            <label class="option"><input type="radio" name="q3" value="Calm"> <span>🌿 Calming support</span></label>
+                        </div>
+                    </fieldset>
+
+                    <div class="slide" id="resultSlide" aria-hidden="true">
+                        <h2 style="text-align:center;margin:6px 0">Your Support Message</h2>
+                        <div id="resultMessage" role="status"></div>
+
+                        <div class="chart-wrap">
+                            <h3 style="margin:10px 0 6px">Mood chart</h3>
+                            <canvas id="moodChart" aria-label="Mood chart" role="img"></canvas>
+                        </div>
+                    </div>
+
+                </form>
+
+                <div class="actions">
+                    <button id="prevBtn" class="btn secondary" aria-hidden="true">← Prev</button>
+                    <button id="nextBtn" class="btn">Next</button>
+                </div>
+            </section>
+        </div>
+
+        <script>
+            // Basic slide flow + accessibility + results chart
+            const slides = Array.from(document.querySelectorAll('.slide'));
+            const totalSteps = 3;
+            let step = 1;
+            const progressBar = document.getElementById('progressBar');
+
+            const prevBtn = document.getElementById('prevBtn');
+            const nextBtn = document.getElementById('nextBtn');
+            const resultSlide = document.getElementById('resultSlide');
+            let chart = null;
+
+            function setStep(n){
+                step = n;
+                slides.forEach(s=>s.classList.remove('active'));
+                const idx = n-1;
+                if(idx < slides.length) slides[idx].classList.add('active');
+                // control buttons
+                prevBtn.style.visibility = (n>1 && n<=totalSteps)?'visible':'hidden';
+                nextBtn.textContent = (n<totalSteps)?'Next':'Show result';
+                // progress
+                const pct = Math.round(((n-1)/totalSteps)*100);
+                progressBar.style.width = pct + '%';
+            }
+
+            // initialize
+            setStep(1);
+
+            prevBtn.addEventListener('click',()=>{
+                if(step>1){ setStep(step-1); window.scrollTo({top:0,behavior:'smooth'}); }
+            });
+
+            nextBtn.addEventListener('click',()=>{
+                // validate
+                const name = 'q'+step;
+                const sel = document.querySelector(`input[name="${name}"]:checked`);
+                if(!sel){ alert('Please select an option to continue.'); return; }
+
+                if(step < totalSteps){ setStep(step+1); window.scrollTo({top:0,behavior:'smooth'}); }
+                else { showResult(); }
+            });
+
+            function valueMapMood(m){ return {Happy:3, Anxious:2, Stressed:1.2, Sad:1}[m]||1 }
+            function valueMapEnergy(e){ return {High:3, Medium:2, Low:1}[e]||1 }
+            function valueMapSupport(s){ return {Motivation:3, Focus:2.5, Comfort:2, Calm:1.5}[s]||1.5 }
+
+            function showResult(){
+                // collect answers
+                const mood = document.querySelector('input[name=q1]:checked').value;
+                const energy = document.querySelector('input[name=q2]:checked').value;
+                const support = document.querySelector('input[name=q3]:checked').value;
+
+                // friendly message
+                const moodMsg = {Happy:"🌼 You're feeling calm — let's keep that calm.", Sad:"💗 I'm with you — your feelings matter.", Anxious:"🌿 Take a gentle breath — you are safe here.", Stressed:"🫶 I hear you — let's ease this together."}[mood]||'';
+                const energyMsg = {High:"✨ Bright energy — we can channel it gently.", Medium:"🌤 Balanced — steady steps work well.", Low:"🌙 Take it easy — small wins count."}[energy]||'';
+                const supportMsg = {Motivation:"💪 One tiny step is enough.", Comfort:"💗 You're not alone.", Focus:"🎯 Let's pick one simple task.", Calm:"🌿 Try a slow breathing exercise (4-4-6)."}[support]||'';
+
+                const final = `<p style=\"margin:0 0 8px\">${moodMsg}</p><p style=\"margin:0 0 8px\">${energyMsg}</p><p style=\"margin:0\">${supportMsg}</p>`;
+                document.getElementById('resultMessage').innerHTML = final;
+
+                // chart
+                const data = [valueMapMood(mood), valueMapEnergy(energy), valueMapSupport(support)];
+                const ctx = document.getElementById('moodChart').getContext('2d');
+                if(chart) chart.destroy();
+                chart = new Chart(ctx,{
+                    type:'bar',
+                    data:{labels:['Mood','Energy','Support'],datasets:[{data,backgroundColor:['rgba(255,184,199,0.95)','rgba(205,232,255,0.95)','rgba(229,255,214,0.95)'],borderRadius:8}]},
+                    options:{responsive:true,scales:{y:{beginAtZero:true,max:3}},plugins:{legend:{display:false}}}
+                });
+
+                // show result slide
+                slides.forEach(s=>s.classList.remove('active'));
+                resultSlide.classList.add('active');
+                progressBar.style.width = '100%';
+                prevBtn.style.visibility = 'hidden';
+                nextBtn.textContent = 'Restart';
+                nextBtn.onclick = ()=>{ location.reload(); };
+                resultSlide.setAttribute('aria-hidden','false');
+                window.scrollTo({top:0,behavior:'smooth'});
+            }
+        </script>
+    </body>
+</html>

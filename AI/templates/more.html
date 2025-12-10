@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Your Space – More</title>
+  <link rel="icon" type="image/svg+xml" href="{% static 'favicon-default.svg' %}" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/global.css' %}" />
+
+  <style>
+    :root {
+      --bg: #fdf7f2;
+      --card: #ffffffdd;
+      --soft-card: #ffeef6;
+      --accent: #ffb3c6;
+      --accent-soft: #ffd9e2;
+      --text-dark: #5a4b51;
+      --text-muted: #8a7b82;
+      --border: #f3dfe6;
+      --radius: 18px;
+      --shadow: 0 4px 12px rgba(0,0,0,0.08);
+    }
+
+    body {
+      margin: 0;
+      font-family: "Poppins", sans-serif;
+      background: var(--bg);
+      color: var(--text-dark);
+    }
+
+    .page-wrapper {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 20px;
+      padding-bottom: 100px;
+    }
+
+    /* Header */
+    .app-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 20px;
+      background: #ffeef6;
+      border-bottom: 2px solid var(--border);
+      border-radius: 0 0 var(--radius) var(--radius);
+      box-shadow: var(--shadow);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      margin-bottom: 24px;
+    }
+
+    .app-brand {
+      font-family: "Playfair Display", serif;
+      font-size: clamp(16px, 5vw, 20px);
+      font-weight: 600;
+    }
+
+    .hamburger {
+      width: 24px;
+      cursor: pointer;
+      margin-right: 10px;
+    }
+
+    .hamburger span {
+      display: block;
+      height: 3px;
+      background: var(--text-dark);
+      margin: 5px 0;
+      border-radius: 4px;
+    }
+
+    /* Buttons */
+    .btn {
+      padding: 10px 16px;
+      border-radius: var(--radius);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 500;
+      transition: all 0.3s ease;
+    }
+
+    .btn-outline {
+      border: 1.5px solid var(--accent);
+      color: var(--accent);
+      background: transparent;
+    }
+
+    .btn-outline:hover {
+      background: var(--accent);
+      color: white;
+    }
+
+    /* Layout */
+    .main-section {
+      padding: 24px 20px;
+    }
+
+    .card {
+      background: var(--card);
+      padding: 24px;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .card-soft {
+      background: var(--soft-card);
+      padding: 20px;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      display: block;
+      text-decoration: none;
+      color: var(--text-dark);
+      border: 1.5px solid var(--border);
+      transition: all 0.3s ease;
+    }
+
+    .card-soft:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+    }
+
+    .card-header h1 {
+      font-family: "Playfair Display", serif;
+      margin: 6px 0 0;
+    }
+
+    .heading-eyebrow {
+      font-size: 11px;
+      letter-spacing: 1px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .heading-lg {
+      font-size: clamp(24px, 6vw, 36px);
+      margin-top: 8px;
+    }
+
+    .heading-md {
+      font-size: clamp(18px, 4vw, 22px);
+      margin: 0;
+    }
+
+    .body-sm {
+      font-size: 14px;
+      color: var(--text-muted);
+      margin: 8px 0 0 0;
+    }
+
+    /* Grid */
+    .grid-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 18px;
+      margin-top: 20px;
+    }
+
+    /* Footer */
+    footer {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      background: #ffeef6;
+      border-top: 2px solid var(--border);
+      padding: 12px 0;
+      text-align: center;
+      font-size: 13px;
+      box-shadow: 0 -4px 12px rgba(0,0,0,0.06);
+    }
+
+    .footer-links {
+      display: flex;
+      justify-content: center;
+      gap: 24px;
+      flex-wrap: wrap;
+      margin-bottom: 6px;
+    }
+
+    .footer-links a {
+      text-decoration: none;
+      color: var(--text-dark);
+      font-weight: 500;
+      transition: color 0.3s ease;
+    }
+
+    .footer-links a:hover {
+      color: var(--accent);
+    }
+
+    /* Responsive Design */
+    @media (max-width: 768px) {
+      .page-wrapper {
+        padding: 16px;
+        padding-bottom: 140px;
+      }
+
+      .app-header {
+        padding: 12px 16px;
+        margin-bottom: 16px;
+      }
+
+      .main-section {
+        padding: 16px;
+      }
+
+      .card {
+        padding: 16px;
+      }
+
+      .grid-cards {
+        grid-template-columns: 1fr;
+        gap: 16px;
+      }
+
+      .heading-lg {
+        font-size: 24px;
+      }
+
+      .heading-md {
+        font-size: 18px;
+      }
+
+      footer {
+        padding: 10px 0;
+      }
+
+      .footer-links {
+        gap: 16px;
+        font-size: 12px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .page-wrapper {
+        padding: 12px;
+        padding-bottom: 120px;
+      }
+
+      .app-header {
+        padding: 10px 12px;
+        margin-bottom: 12px;
+      }
+
+      .app-brand {
+        font-size: 14px;
+      }
+
+      .main-section {
+        padding: 12px;
+      }
+
+      .card {
+        padding: 12px;
+      }
+
+      .card-soft {
+        padding: 16px;
+      }
+
+      .heading-lg {
+        font-size: 20px;
+      }
+
+      .heading-md {
+        font-size: 16px;
+      }
+
+      .body-sm {
+        font-size: 12px;
+      }
+
+      footer {
+        padding: 8px 0;
+      }
+
+      .footer-links {
+        gap: 12px;
+        font-size: 11px;
+      }
+    }
+  </style>
+
+</head>
+
+<body>
+  <div class="page-wrapper">
+
+    <!-- HEADER -->
+    <header class="app-header">
+      <div class="app-header-left">
+        <div class="hamburger" aria-label="Open navigation">
+          <span></span><span></span><span></span>
+        </div>
+        <div class="app-brand">AI Mental Health Chat Companion</div>
+      </div>
+      <div>
+        <a href="{% url 'home' %}" class="btn btn-outline">← Back to Home</a>
+      </div>
+
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-section">
+      <section class="card">
+        <div class="card-header">
+          <div class="heading-eyebrow">Your Space</div>
+          <h1 class="heading-lg">More</h1>
+          <p class="body-sm mt-1">
+            Explore summaries, homework, assessments, meditations, and your saved favorites in one calm place.
+          </p>
+        </div>
+
+        <nav class="grid-cards" role="list" aria-label="Your Space sections">
+          <a href="{% url 'summary' %}" class="card-soft">
+            <h2 class="heading-md mb-1">Summary</h2>
+            <p class="body-sm">A gentle overview of your activity and reflections.</p>
+          </a>
+
+          <a href="{% url 'homework' %}" class="card-soft">
+            <h2 class="heading-md mb-1">Homework</h2>
+            <p class="body-sm">Review tasks to support your growth and healing.</p>
+          </a>
+
+          <a href="{% url 'assessments' %}" class="card-soft">
+            <h2 class="heading-md mb-1">Assessments</h2>
+            <p class="body-sm">Short check-ins to understand your feelings over time.</p>
+          </a>
+
+          <a href="{% url 'meditations' %}" class="card-soft">
+            <h2 class="heading-md mb-1">Meditations</h2>
+            <p class="body-sm">Calming practices for your mind and body.</p>
+          </a>
+
+          <a href="{% url 'favorites' %}" class="card-soft">
+            <h2 class="heading-md mb-1">Favorites</h2>
+            <p class="body-sm">Return to exercises and lessons you love the most.</p>
+          </a>
+        </nav>
+      </section>
+    </main>
+
+    <!-- FOOTER -->
+    <footer>
+      <div class="footer-links">
+        <a href="{% url 'exercises' %}">Exercises</a>
+        <a href="{% url 'lessons' %}">Lessons</a>
+        <a href="{% url 'mood' %}">Mood</a>
+      </div>
+    </footer>
+
+  </div>
+
+</body>
+</html>

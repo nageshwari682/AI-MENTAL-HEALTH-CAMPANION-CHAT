@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Mental Health Chat Companion</title>
+  <link rel="icon" type="image/svg+xml" href="{% static 'favicon-default.svg' %}" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{% static 'css/global.css' %}" />
+  <style>
+    /* --------------------------------------------------
+   Pastel Mental Health Companion — Global Theme
+-------------------------------------------------- */
+:root {
+  --bg-main: #f7ede2;
+  --card-bg: #fff6ee;
+  --accent: #ff9470;
+  --accent-dark: #e67a55;
+
+  --soft-pink: #ffd9cc;
+  --soft-yellow: #fff1c9;
+  --soft-green: #d9f7d2;
+
+  --text-main: #3a2e2c;
+  --text-muted: #8f7b71;
+
+  --input-bg: #fef6ef;
+  --border-soft: #e8d7c9;
+  --shadow-soft: 0 14px 28px rgba(137, 108, 85, 0.18);
+}
+
+/* --------------------------------------------------
+   Base Reset
+-------------------------------------------------- */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  background: var(--bg-main);
+  font-family: "Poppins", sans-serif;
+  color: var(--text-main);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.5;
+}
+
+.page-wrapper {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 1.5rem 1rem 3rem;
+}
+
+/* --------------------------------------------------
+   Header
+-------------------------------------------------- */
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 2rem;
+}
+
+.left-header {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.hamburger {
+  width: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  cursor: pointer;
+}
+.hamburger span {
+  height: 2px;
+  width: 100%;
+  background: var(--text-main);
+  border-radius: 10px;
+}
+
+.brand {
+  font-family: "Playfair Display", serif;
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+.auth-actions {
+  display: flex;
+  gap: 1rem;
+}
+
+.btn {
+  padding: 0.55rem 1.4rem;
+  border-radius: 50px;
+  border: 1px solid transparent;
+  cursor: pointer;
+  font-size: 0.9rem;
+  transition: 0.2s ease;
+}
+
+.btn-outline {
+  background: transparent;
+  border-color: var(--border-soft);
+  color: var(--text-main);
+}
+
+.btn-outline:hover {
+  background: #ffffff80;
+}
+
+.btn-solid {
+  background: var(--accent);
+  color: #fff;
+  box-shadow: var(--shadow-soft);
+}
+.btn-solid:hover {
+  background: var(--accent-dark);
+  transform: translateY(-2px);
+}
+
+/* --------------------------------------------------
+   Main Layout
+-------------------------------------------------- */
+main {
+  display: grid;
+  grid-template-columns: 1fr 0.9fr;
+  gap: 2.5rem;
+  align-items: center;
+}
+
+/* Left Hero */
+.hero-text {
+  padding: 2rem 1.75rem;
+  background: var(--card-bg);
+  border-radius: 32px;
+  box-shadow: var(--shadow-soft);
+  position: relative;
+}
+
+.hero-pill {
+  position: absolute;
+  top: 1rem;
+  right: 1.5rem;
+  background: #fff1e2;
+  padding: 0.35rem 1rem;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  color: var(--accent-dark);
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+.hero-pill-dot {
+  width: 7px;
+  height: 7px;
+  background: #80c98f;
+  border-radius: 999px;
+}
+
+.hero-eyebrow {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  margin-bottom: 0.4rem;
+}
+
+.hero-title {
+  font-family: "Playfair Display", serif;
+  font-size: 2.3rem;
+  line-height: 1.3;
+  margin-bottom: 1rem;
+}
+
+.hero-sub {
+  color: var(--text-muted);
+  max-width: 420px;
+  margin-bottom: 1.5rem;
+}
+
+.hero-badge-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.hero-badge {
+  padding: 0.35rem 1.1rem;
+  font-size: 0.72rem;
+  background: var(--soft-yellow);
+  border-radius: 999px;
+  color: var(--text-muted);
+}
+
+.hero-cta-row {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.helper-text {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+/* --------------------------------------------------
+   Right Hero Illustration
+-------------------------------------------------- */
+.hero-visual {
+  display: flex;
+  justify-content: center;
+}
+.visual-card {
+  width: 100%;
+  max-width: 360px;
+  background: var(--card-bg);
+  padding: 1.8rem 1.5rem 1.4rem;
+  border-radius: 30px;
+  box-shadow: var(--shadow-soft);
+  text-align: left;
+}
+
+/* (rest of CSS unchanged...) */
+    /* Profile Drawer (slide-in) */
+    .drawer-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.45);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+      z-index: 60;
+    }
+    .drawer-overlay.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .profile-drawer {
+      position: fixed;
+      left: 0;
+      top: 0;
+      height: 100vh;
+      width: 320px;
+      max-width: 86%;
+      background: #fff;
+      box-shadow: 2px 0 30px rgba(0,0,0,0.12);
+      transform: translateX(-110%);
+      transition: transform 0.28s cubic-bezier(.2,.9,.2,1);
+      z-index: 70;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .profile-drawer.open {
+      transform: translateX(0);
+    }
+    .profile-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .avatar {
+      width: 64px;
+      height: 64px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-weight: 700;
+      font-size: 1.1rem;
+    }
+    .profile-name { font-weight: 700; color: var(--text-main); }
+    .profile-email { font-size: 0.85rem; color: var(--text-muted); }
+    .drawer-links { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+    .drawer-links a, .drawer-links .btn-link { padding: 10px 12px; border-radius: 8px; color: var(--text-main); text-decoration: none; display: inline-block; }
+    .drawer-links a:hover, .drawer-links .btn-link:hover { background: #f8f9fb; }
+    .drawer-links .btn-link { background: transparent; border: none; cursor: pointer; font: inherit; text-align: left; }
+    .hero-pill-dot {
+      width: 7px;
+      height: 7px;
+      background: #80c98f;
+      border-radius: 999px;
+    }
+    .hero-eyebrow {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      margin-bottom: 0.4rem;
+    }
+    .hero-title {
+      font-family: "Playfair Display", serif;
+      font-size: 2.3rem;
+      line-height: 1.3;
+      margin-bottom: 1rem;
+    }
+    .hero-sub {
+      color: var(--text-muted);
+      max-width: 420px;
+      margin-bottom: 1.5rem;
+    }
+    .hero-badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1.5rem;
+    }
+    .hero-badge {
+      padding: 0.35rem 1.1rem;
+      font-size: 0.72rem;
+      background: var(--soft-yellow);
+      border-radius: 999px;
+      color: var(--text-muted);
+    }
+    .hero-cta-row {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+    .helper-text {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+    .hero-visual {
+      display: flex;
+      justify-content: center;
+    }
+    .visual-card {
+      width: 100%;
+      max-width: 360px;
+      background: var(--card-bg);
+      padding: 1.8rem 1.5rem 1.4rem;
+      border-radius: 30px;
+      box-shadow: var(--shadow-soft);
+      text-align: left;
+    }
+    .visual-top-label {
+      font-size: 1rem;
+      font-weight: 600;
+    }
+    .visual-desc {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-bottom: 1.2rem;
+    }
+    .scene {
+      position: relative;
+      height: 185px;
+      margin-bottom: 1.3rem;
+    }
+    .scene-bg-shape {
+      width: 85%;
+      height: 100%;
+      background: var(--input-bg);
+      border-radius: 28px;
+      margin: 0 auto;
+    }
+    .scene-clipboard {
+      position: absolute;
+      left: 10%;
+      bottom: 25px;
+      width: 120px;
+      height: 125px;
+      background: white;
+      padding: 0.7rem;
+      border-radius: 20px;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08);
+    }
+    .scene-line {
+      height: 6px;
+      background: #f0ddd2;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+    .scene-line.accent {
+      background: #ffd1b2;
+      width: 75%;
+    }
+    .scene-person {
+      position: absolute;
+      bottom: 0;
+      right: 12%;
+      height: 130px;
+      width: 80px;
+    }
+    .scene-person-body {
+      width: 56px;
+      height: 70px;
+      background: #3889a7;
+      border-radius: 25px;
+      position: absolute;
+      bottom: 25px;
+      left: 12px;
+    }
+    .scene-person-head {
+      width: 32px;
+      height: 32px;
+      background: #efc3a3;
+      border-radius: 999px;
+      position: absolute;
+      top: -25px;
+      left: 23px;
+    }
+    .scene-person-leg {
+      width: 18px;
+      height: 30px;
+      background: #3c434b;
+      border-radius: 999px;
+      position: absolute;
+      bottom: 0;
+    }
+    .scene-person-leg.left {
+      left: 10px;
+    }
+    .scene-person-leg.right {
+      right: 10px;
+    }
+    .visual-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .visual-footer-text {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      max-width: 65%;
+    }
+    .btn-sm {
+      padding: 0.45rem 1rem;
+      font-size: 0.8rem;
+    }
+    footer {
+      margin-top: 3rem;
+      padding-top: 1.2rem;
+      border-top: 1px solid rgba(0, 0, 0, 0.1);
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+    }
+    .footer-links {
+      display: flex;
+      gap: 1rem;
+    }
+    .footer-links a {
+      color: var(--text-muted);
+      text-decoration: none;
+      position: relative;
+      padding-bottom: 2px;
+    }
+    .footer-links a::after {
+      content: "";
+      width: 0;
+      height: 2px;
+      left: 0;
+      bottom: 0;
+      background: var(--accent);
+      position: absolute;
+      transition: width 0.25s ease;
+    }
+    .footer-links a:hover::after {
+      width: 100%;
+    }
+    @media (max-width: 880px) {
+      main {
+        grid-template-columns: 1fr;
+        gap: 2rem;
+      }
+      .hero-text {
+        order: 1;
+      }
+      .hero-visual {
+        order: 0;
+      }
+    }
+    @media (max-width: 540px) {
+      .hero-text, .visual-card {
+        border-radius: 25px;
+      }
+      .hero-title {
+        font-size: 1.9rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Overlay and Profile Drawer -->
+  <div class="drawer-overlay" id="drawerOverlay" aria-hidden="true"></div>
+  <aside class="profile-drawer" id="profileDrawer" aria-hidden="true">
+    <div class="profile-header">
+      <div class="avatar">U</div>
+      <div>
+        <div class="profile-name">{{ request.user.first_name|default:request.user.username }}</div>
+        <div class="profile-email">{{ request.user.email }}</div>
+      </div>
+    </div>
+
+    <div id="drawerProfileSection" style="margin-top:12px;">
+      <label for="drawerBio" style="font-weight:600">Bio</label>
+      <textarea id="drawerBio" rows="3" style="width:100%;padding:8px;border-radius:8px;border:1px solid #e6e6e9;margin-top:6px"></textarea>
+      <div style="display:flex;gap:8px;margin-top:8px;align-items:end;">
+        <div style="flex:1">
+          <label for="drawerMood">Mood</label>
+          <select id="drawerMood" style="width:100%;padding:8px;border-radius:8px;margin-top:6px">
+            <option value="neutral">Neutral</option>
+            <option value="happy">Happy</option>
+            <option value="sad">Sad</option>
+            <option value="anxious">Anxious</option>
+            <option value="stressed">Stressed</option>
+            <option value="energized">Energized</option>
+            <option value="tired">Tired</option>
+          </select>
+        </div>
+        <div style="width:120px">
+          <label for="drawerWellness">Wellness</label>
+          <input id="drawerWellness" type="number" min="0" max="100" style="width:100%;padding:8px;border-radius:8px;margin-top:6px" />
+        </div>
+      </div>
+      <div style="margin-top:8px;display:flex;gap:8px;">
+        <button id="drawerSaveBtn" class="btn btn-solid btn-sm">Save</button>
+        <button id="drawerCancelBtn" class="btn btn-outline btn-sm" type="button">Cancel</button>
+      </div>
+      <div id="drawerMsg" class="muted" style="margin-top:8px;"></div>
+    </div>
+
+    <div class="body-sm text-muted">Welcome back — quick links and profile settings.</div>
+
+    <div class="drawer-links">
+      <a href="{% url 'mood' %}">Mood Tracker</a>
+      <a href="{% url 'exercises' %}">Exercises</a>
+      <a href="{% url 'lessons' %}">Lessons</a>
+      <a href="{% url 'more' %}">More</a>
+      <form method="post" action="{% url 'logout' %}" class="logout-form">
+        {% csrf_token %}
+        <button type="submit" class="btn-link">Sign out</button>
+      </form>
+    </div>
+
+    <div style="margin-top:auto;">
+      <a href="{% url 'profile' %}" class="btn btn-outline">View Profile</a>
+    </div>
+  </aside>
+
+  <div class="page-wrapper">
+    <!-- HEADER -->
+    <header>
+      <div class="left-header">
+        <div class="hamburger" aria-label="Open navigation">
+          <span></span>
+          <span></span>
+          <span></span>
+        </div>
+        <div class="brand">AI Mental Health Chat Companion</div>
+      </div>
+      <div class="auth-actions">
+        <a href="{% url 'login' %}" class="btn btn-outline">Login</a>
+      </div>
+    </header>
+
+    <!-- MAIN SECTION -->
+    <main>
+      <!-- LEFT SIDE: text -->
+      <section class="hero-text">
+        <div class="hero-pill">
+          <span class="hero-pill-dot"></span>
+          Gentle support, 24/7
+        </div>
+
+        <div class="hero-eyebrow">Welcome</div>
+        <h1 class="hero-title">Take care of your mind, one conversation at a time.</h1>
+        <p class="hero-sub">
+          A calm, friendly AI companion that listens without judgement and helps you track mood, practice exercises, and feel more balanced every day.
+        </p>
+
+        <div class="hero-badge-row">
+          <span class="hero-badge">Guided breathing &amp; grounding</span>
+          <span class="hero-badge">Daily mood check ins</span>
+          <span class="hero-badge">Private &amp; secure space</span>
+        </div>
+
+        <div class="hero-cta-row">
+          {% if request.user.is_authenticated %}
+            <a href="{% url 'chatbot' %}" class="btn btn-solid" aria-label="Start Chatting with AI Companion">Start Chatting</a>
+          {% else %}
+            <a href="{% url 'login' %}?next={% url 'chatbot' %}" class="btn btn-solid" aria-label="Start Chatting with AI Companion">Start Chatting</a>
+          {% endif %}
+          <span class="helper-text">No cost to begin. Chat directly here.</span>
+        </div>
+      </section>
+
+      <!-- RIGHT SIDE: Dual Chatbot or Illustration -->
+      <section class="hero-visual" id="heroVisual">
+        <div class="visual-card">
+          <h2 class="visual-top-label">Mental Quiz</h2>
+          <p class="visual-desc">
+            Answer a few gentle questions so your companion can better understand how to support you today.
+          </p>
+
+          <div class="scene">
+            <div class="scene-bg-shape"></div>
+
+            <div class="scene-clipboard">
+              <div class="scene-line accent"></div>
+              <div class="scene-line"></div>
+              <div class="scene-line"></div>
+              <div class="scene-line"></div>
+              <div class="scene-line"></div>
+            </div>
+
+            <div class="scene-person">
+              <div class="scene-person-body"></div>
+              <div class="scene-person-head"></div>
+              <div class="scene-person-leg left"></div>
+              <div class="scene-person-leg right"></div>
+            </div>
+          </div>
+
+          <div class="visual-footer">
+            <p class="visual-footer-text">
+              This quick check in helps personalize exercises, reminders, and messages for you.
+            </p>
+            <a href="{% url 'quiz' %}" class="btn btn-solid btn-sm">
+              Get Started →
+            </a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- FOOTER -->
+    <footer>
+      <div class="footer-links">
+        <a href="{% url 'exercises' %}">Exercises</a>
+        <a href="{% url 'lessons' %}">Lessons</a>
+        <a href="{% url 'mood' %}">Mood</a>
+        <a href="{% url 'more' %}">More</a>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+  (function(){
+    const hamburger = document.querySelector('.hamburger');
+    const drawer = document.getElementById('profileDrawer');
+    const overlay = document.getElementById('drawerOverlay');
+
+    function openDrawer(){
+      if (!drawer) return;
+      drawer.classList.add('open');
+      overlay.classList.add('open');
+      drawer.setAttribute('aria-hidden','false');
+      overlay.setAttribute('aria-hidden','false');
+      loadDrawerProfile();
+    }
+    function closeDrawer(){
+      if (!drawer) return;
+      drawer.classList.remove('open');
+      overlay.classList.remove('open');
+      drawer.setAttribute('aria-hidden','true');
+      overlay.setAttribute('aria-hidden','true');
+    }
+
+    if (hamburger){
+      hamburger.addEventListener('click', function(e){
+        if (drawer.classList.contains('open')) closeDrawer(); else openDrawer();
+      });
+    }
+    if (overlay) overlay.addEventListener('click', closeDrawer);
+    document.addEventListener('keydown', function(e){ if (e.key === 'Escape') closeDrawer(); });
+
+    function getCookie(name){
+      const v = `; ${document.cookie}`;
+      const parts = v.split(`; ${name}=`);
+      if (parts.length === 2) return parts.pop().split(';').shift();
+      return null;
+    }
+
+    async function loadDrawerProfile(){
+      try{
+        const resp = await fetch('{% url "api_profile_get" %}', {credentials:'same-origin'});
+        if (!resp.ok) return;
+        const data = await resp.json();
+        const profile = data.profile || {};
+        const bioEl = document.getElementById('drawerBio');
+        const moodEl = document.getElementById('drawerMood');
+        const wellEl = document.getElementById('drawerWellness');
+        if (bioEl) bioEl.value = profile.bio || '';
+        if (moodEl) moodEl.value = profile.mood || 'neutral';
+        if (wellEl) wellEl.value = profile.wellness_score ?? 50;
+      }catch(err){ console.warn('Failed to load profile', err); }
+    }
+
+    const saveBtn = document.getElementById('drawerSaveBtn');
+    const cancelBtn = document.getElementById('drawerCancelBtn');
+    const msgEl = document.getElementById('drawerMsg');
+    if (cancelBtn) cancelBtn.addEventListener('click', () => closeDrawer());
+
+    if (saveBtn){
+      saveBtn.addEventListener('click', async function(e){
+        e.preventDefault();
+        const bio = document.getElementById('drawerBio')?.value || '';
+        const mood = document.getElementById('drawerMood')?.value || 'neutral';
+        const wellness = parseInt(document.getElementById('drawerWellness')?.value || 50, 10) || 50;
+        const csrftoken = getCookie('csrftoken');
+        try{
+          const resp = await fetch('{% url "api_profile_update" %}', {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: {'Content-Type':'application/json', 'X-CSRFToken': csrftoken || ''},
+            body: JSON.stringify({bio: bio, mood: mood, wellness_score: wellness})
+          });
+          const j = await resp.json();
+          if (resp.ok && j.success){ if (msgEl) msgEl.textContent = 'Profile updated.'; }
+          else { if (msgEl) msgEl.textContent = j.message || 'Update failed'; }
+        }catch(err){ if (msgEl) msgEl.textContent = 'Network error'; }
+      });
+    }
+
+  })();
+  </script>
+
+</body>
+</html>

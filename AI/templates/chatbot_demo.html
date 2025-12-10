@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dual Medical/Mental Health Chatbot</title>
+    <link rel="icon" type="image/svg+xml" href="{% static 'favicon-chat.svg' %}" />
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            width: 100%;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 14px;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .chatbot-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .btn {
+            padding: 15px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .btn-medical {
+            background: #ff6b6b;
+            color: white;
+        }
+
+        .btn-medical:hover {
+            background: #ee5a52;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255, 107, 107, 0.3);
+        }
+
+        .btn-mental {
+            background: #4ecdc4;
+            color: white;
+        }
+
+        .btn-mental:hover {
+            background: #44b9b0;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(78, 205, 196, 0.3);
+        }
+
+        .btn-resources {
+            grid-column: 1 / -1;
+            background: #ffd93d;
+            color: #333;
+        }
+
+        .btn-resources:hover {
+            background: #ffc82d;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255, 217, 61, 0.3);
+        }
+
+        .btn-close {
+            background: #95a5a6;
+            color: white;
+            padding: 10px 15px;
+            font-size: 14px;
+            margin-top: 10px;
+        }
+
+        .btn-close:hover {
+            background: #7f8c8d;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+        }
+
+        .modal-content {
+            background-color: white;
+            margin: 5% auto;
+            padding: 0;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 600px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h2 {
+            margin: 0;
+            font-size: 22px;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 28px;
+            cursor: pointer;
+            padding: 0;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .close-btn:hover {
+            opacity: 0.8;
+        }
+
+        .modal-body {
+            padding: 20px;
+        }
+
+        .chat-container {
+            display: flex;
+            flex-direction: column;
+            height: 400px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+
+        .messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .message {
+            display: flex;
+            margin-bottom: 10px;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .message.user {
+            justify-content: flex-end;
+        }
+
+        .message.bot {
+            justify-content: flex-start;
+        }
+
+        .message-content {
+            max-width: 70%;
+            padding: 12px 15px;
+            border-radius: 8px;
+            word-wrap: break-word;
+            font-size: 14px;
+            line-height: 1.4;
+        }
+
+        .message.user .message-content {
+            background: #667eea;
+            color: white;
+            border-bottom-right-radius: 4px;
+        }
+
+        .message.bot .message-content {
+            background: white;
+            color: #333;
+            border: 1px solid #e0e0e0;
+            border-bottom-left-radius: 4px;
+        }
+
+        .message.bot.emergency .message-content {
+            background: #ffe8e8;
+            border-color: #ff6b6b;
+        }
+
+        .message.bot.emergency::before {
+            content: '🚨 ';
+            margin-right: 5px;
+        }
+
+        .input-area {
+            display: flex;
+            gap: 10px;
+            padding: 15px;
+            background: white;
+            border-top: 1px solid #e0e0e0;
+        }
+
+        .input-area textarea {
+            flex: 1;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            padding: 10px;
+            font-family: inherit;
+            font-size: 14px;
+            resize: vertical;
+            min-height: 50px;
+        }
+
+        .input-area textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .send-btn {
+            padding: 10px 20px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background 0.3s;
+        }
+
+        .send-btn:hover {
+            background: #5568d3;
+        }
+
+        .send-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .loading {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            color: #999;
+            font-size: 12px;
+        }
+
+        .loading span {
+            display: inline-block;
+            width: 4px;
+            height: 4px;
+            background: #999;
+            border-radius: 50%;
+            animation: pulse 1.4s infinite;
+        }
+
+        .loading span:nth-child(1) { animation-delay: 0s; }
+        .loading span:nth-child(2) { animation-delay: 0.2s; }
+        .loading span:nth-child(3) { animation-delay: 0.4s; }
+
+        @keyframes pulse {
+            0%, 60%, 100% { opacity: 0.3; }
+            30% { opacity: 1; }
+        }
+
+        .resources-list {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 10px;
+        }
+
+        .resource-item {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+
+        .resource-item h4 {
+            margin: 0 0 5px 0;
+            color: #333;
+            font-size: 14px;
+        }
+
+        .resource-item p {
+            margin: 0 0 8px 0;
+            font-size: 12px;
+            color: #666;
+            line-height: 1.4;
+        }
+
+        .resource-item a {
+            display: inline-block;
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 12px;
+        }
+
+        .resource-item a:hover {
+            text-decoration: underline;
+        }
+
+        .alert {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        .alert-danger {
+            background: #ffe8e8;
+            color: #c92a2a;
+            border: 2px solid #ff6b6b;
+        }
+
+        .alert-warning {
+            background: #fff3cd;
+            color: #856404;
+            border: 2px solid #ffc82d;
+        }
+
+        .alert-info {
+            background: #e8f4f8;
+            color: #004085;
+            border: 2px solid #4ecdc4;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid #e0e0e0;
+        }
+
+        .stat-item {
+            text-align: center;
+            font-size: 12px;
+            color: #666;
+        }
+
+        .stat-value {
+            font-size: 18px;
+            font-weight: 700;
+            color: #333;
+        }
+
+        @media (max-width: 600px) {
+            .chatbot-buttons {
+                grid-template-columns: 1fr;
+            }
+
+            .btn-resources {
+                grid-column: 1;
+            }
+
+            .message-content {
+                max-width: 85%;
+            }
+
+            .modal-content {
+                width: 95%;
+                margin: 20% auto;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏥 Dual Health Chatbot</h1>
+            <p>Medical Emergencies & Mental Health Support</p>
+        </div>
+
+        <div class="content">
+            <div class="chatbot-buttons">
+                <button class="btn btn-medical" id="medical-chatbot-btn">
+                    🚑 Medical Assistant
+                </button>
+                <button class="btn btn-mental" id="mental-health-chatbot-btn">
+                    💭 Mental Health Support
+                </button>
+                <button class="btn btn-resources" id="resources-btn">
+                    📚 Crisis Resources & Help
+                </button>
+            </div>
+
+            <div id="info-box" style="background: #e8f4f8; padding: 15px; border-radius: 8px; border-left: 4px solid #4ecdc4; color: #004085; font-size: 14px; line-height: 1.6;">
+                <strong>💡 How it works:</strong>
+                <ul style="margin: 10px 0 0 20px; padding: 0;">
+                    <li>Click a button above to start a conversation</li>
+                    <li>Describe your medical symptoms or mental health concerns</li>
+                    <li>Get instant AI-powered guidance and resources</li>
+                    <li><strong>⚠️ For life-threatening emergencies, always call 911</strong></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Chat Modal -->
+    <div id="chat-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modal-title">Chat</h2>
+                <button class="close-btn" id="close-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="chat-container">
+                    <div class="messages" id="messages"></div>
+                    <div class="input-area">
+                        <textarea id="message-input" placeholder="Type your message..." maxlength="500"></textarea>
+                        <button class="send-btn" id="send-btn">Send</button>
+                    </div>
+                </div>
+                <div id="response-area"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Resources Modal -->
+    <div id="resources-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Crisis Resources & Help</h2>
+                <button class="close-btn" id="close-resources">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div id="resources-list"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global variables
+        let currentChatType = null;
+        let messageHistory = [];
+        let isLoading = false;
+
+        // DOM Elements
+        const medicalBtn = document.getElementById('medical-chatbot-btn');
+        const mentalBtn = document.getElementById('mental-health-chatbot-btn');
+        const resourcesBtn = document.getElementById('resources-btn');
+        const chatModal = document.getElementById('chat-modal');
+        const resourcesModal = document.getElementById('resources-modal');
+        const closeModalBtn = document.getElementById('close-modal');
+        const closeResourcesBtn = document.getElementById('close-resources');
+        const messagesContainer = document.getElementById('messages');
+        const messageInput = document.getElementById('message-input');
+        const sendBtn = document.getElementById('send-btn');
+        const responseArea = document.getElementById('response-area');
+        const modalTitle = document.getElementById('modal-title');
+
+        // Event Listeners
+        medicalBtn.addEventListener('click', () => openChat('medical'));
+        mentalBtn.addEventListener('click', () => openChat('mental_health'));
+        resourcesBtn.addEventListener('click', openResources);
+        closeModalBtn.addEventListener('click', closeChat);
+        closeResourcesBtn.addEventListener('click', closeResources);
+        sendBtn.addEventListener('click', sendMessage);
+        messageInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                sendMessage();
+            }
+        });
+
+        // Close modal when clicking outside
+        window.addEventListener('click', (e) => {
+            if (e.target === chatModal) closeChat();
+            if (e.target === resourcesModal) closeResources();
+        });
+
+        // Functions
+        function openChat(type) {
+            currentChatType = type;
+            messageHistory = [];
+            messagesContainer.innerHTML = '';
+            responseArea.innerHTML = '';
+            messageInput.value = '';
+            messageInput.focus();
+
+            const titles = {
+                'medical': '🚑 Medical Assistant',
+                'mental_health': '💭 Mental Health Support'
+            };
+            modalTitle.textContent = titles[type];
+
+            // Show initial message
+            addBotMessage(
+                type === 'medical'
+                    ? "Hi! I'm your medical assistant. Please describe your symptoms or health concerns. Remember: for life-threatening emergencies, always call 911."
+                    : "Hi! I'm here to support your mental health. Please share what's on your mind. If you're in crisis, please call 988 or text HOME to 741741."
+            );
+
+            chatModal.style.display = 'block';
+        }
+
+        function closeChat() {
+            chatModal.style.display = 'none';
+        }
+
+        async function openResources() {
+            try {
+                const response = await fetch('/api/mental-health-resources/', {
+                    method: 'GET',
+                    credentials: 'include',
+                    headers: { 'Content-Type': 'application/json' }
+                });
+
+                if (!response.ok) {
+                    if (response.status === 401) {
+                        showResourcesOffline();
+                        return;
+                    }
+                    throw new Error('Failed to load resources');
+                }
+
+                const data = await response.json();
+                displayResources(data);
+                resourcesModal.style.display = 'block';
+            } catch (error) {
+                console.error('Error loading resources:', error);
+                showResourcesOffline();
+            }
+        }
+
+        function closeResources() {
+            resourcesModal.style.display = 'none';
+        }
+
+        async function sendMessage() {
+            const message = messageInput.value.trim();
+            if (!message || isLoading) return;
+
+            // Add user message to UI
+            addUserMessage(message);
+            messageInput.value = '';
+            sendBtn.disabled = true;
+            isLoading = true;
+
+            try {
+                const response = await fetch('/api/dual-chat/', {
+                    method: 'POST',
+                    credentials: 'include',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        message: message,
+                        chat_type: currentChatType,
+                        include_history: true
+                    })
+                });
+
+                if (!response.ok) {
+                    if (response.status === 401) {
+                        addBotMessage("⚠️ Please log in to use the chatbot.");
+                        return;
+                    }
+                    throw new Error(`HTTP ${response.status}`);
+                }
+
+                const data = await response.json();
+                handleResponse(data);
+            } catch (error) {
+                console.error('Error:', error);
+                addBotMessage(`❌ Error: ${error.message}. Please try again.`);
+            } finally {
+                isLoading = false;
+                sendBtn.disabled = false;
+                messageInput.focus();
+            }
+        }
+
+        function handleResponse(data) {
+            // Display bot response
+            addBotMessage(data.response, data.requires_911 || data.requires_crisis_support);
+
+            // Show emergency alert if needed
+            if (data.requires_911) {
+                responseArea.innerHTML = `
+                    <div class="alert alert-danger">
+                        <strong>🚨 EMERGENCY 🚨</strong><br>
+                        CALL 911 IMMEDIATELY FOR EMERGENCY SERVICES!
+                    </div>
+                `;
+            } else if (data.requires_crisis_support) {
+                responseArea.innerHTML = `
+                    <div class="alert alert-warning">
+                        <strong>⚠️ Crisis Support Available</strong><br>
+                        Call 988 (Suicide & Crisis Lifeline) or text HOME to 741741
+                    </div>
+                `;
+            }
+
+            // Show first aid or coping strategies
+            if (data.first_aid && Object.keys(data.first_aid).length > 0) {
+                let html = '<div style="margin-top: 15px;"><strong>First Aid Guidance:</strong><ul style="margin: 10px 0 0 20px;">';
+                for (const [key, value] of Object.entries(data.first_aid)) {
+                    html += `<li><strong>${key}:</strong> ${value}</li>`;
+                }
+                html += '</ul></div>';
+                responseArea.innerHTML += html;
+            }
+
+            if (data.coping_strategies && data.coping_strategies.length > 0) {
+                let html = '<div style="margin-top: 15px;"><strong>Coping Strategies:</strong><ul style="margin: 10px 0 0 20px;">';
+                data.coping_strategies.forEach(strategy => {
+                    html += `<li>${strategy}</li>`;
+                });
+                html += '</ul></div>';
+                responseArea.innerHTML += html;
+            }
+
+            // Show metadata
+            if (data.ai_source) {
+                responseArea.innerHTML += `<div style="margin-top: 15px; font-size: 12px; color: #666; text-align: right;">AI: ${data.ai_source}</div>`;
+            }
+        }
+
+        function addUserMessage(text) {
+            const div = document.createElement('div');
+            div.className = 'message user';
+            div.innerHTML = `<div class="message-content">${escapeHtml(text)}</div>`;
+            messagesContainer.appendChild(div);
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+
+        function addBotMessage(text, isEmergency = false) {
+            const div = document.createElement('div');
+            div.className = `message bot ${isEmergency ? 'emergency' : ''}`;
+            div.innerHTML = `<div class="message-content">${escapeHtml(text)}</div>`;
+            messagesContainer.appendChild(div);
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+
+        function displayResources(data) {
+            const resourcesList = document.getElementById('resources-list');
+            const resources = data.results || data;
+
+            if (!Array.isArray(resources) || resources.length === 0) {
+                resourcesList.innerHTML = '<p>No resources found.</p>';
+                return;
+            }
+
+            let html = '<div class="resources-list">';
+            resources.forEach(resource => {
+                html += `
+                    <div class="resource-item">
+                        <h4>${escapeHtml(resource.title)}</h4>
+                        <p>${escapeHtml(resource.description)}</p>
+                        ${resource.contact ? `<p><strong>Contact:</strong> ${escapeHtml(resource.contact)}</p>` : ''}
+                        ${resource.url ? `<a href="${resource.url}" target="_blank" rel="noopener noreferrer">Visit Website →</a>` : ''}
+                    </div>
+                `;
+            });
+            html += '</div>';
+            resourcesList.innerHTML = html;
+        }
+
+        function showResourcesOffline() {
+            const resourcesList = document.getElementById('resources-list');
+            resourcesList.innerHTML = `
+                <div class="alert alert-info">
+                    <strong>Quick Links:</strong>
+                </div>
+                <div class="resources-list">
+                    <div class="resource-item">
+                        <h4>988 Suicide & Crisis Lifeline</h4>
+                        <p>24/7 free confidential support</p>
+                        <p><strong>Contact:</strong> Call or text 988</p>
+                        <a href="https://988lifeline.org" target="_blank">Visit Website →</a>
+                    </div>
+                    <div class="resource-item">
+                        <h4>Crisis Text Line</h4>
+                        <p>Text-based crisis support</p>
+                        <p><strong>Contact:</strong> Text HOME to 741741</p>
+                        <a href="https://www.crisistextline.org" target="_blank">Visit Website →</a>
+                    </div>
+                </div>
+            `;
+            resourcesModal.style.display = 'block';
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+    </script>
+</body>
+</html>

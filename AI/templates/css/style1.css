@@ -1,0 +1,117 @@
+/* --------------------
+ Global Page Styling
+----------------------*/
+body {
+  margin: 0;
+  font-family: "Poppins", sans-serif;
+  background: linear-gradient(135deg, #dfe9f3, #ffffff);
+  height: 100vh;
+  overflow-x: hidden;
+  color: #2d2d2d;
+}
+
+/* Soft fade-in animation */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* --------------------
+ Header Styling
+----------------------*/
+header {
+  text-align: center;
+  padding: 2rem 1rem;
+  animation: fadeIn 1s ease-out;
+}
+
+header h1 {
+  font-size: 2.4rem;
+  color: #3a3a3a;
+  font-weight: 600;
+  letter-spacing: 1px;
+}
+
+/* --------------------
+ Cards Layout
+----------------------*/
+.format-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 1.6rem;
+  padding: 1.5rem;
+  width: 90%;
+  margin: auto;
+  max-width: 1000px;
+  animation: fadeIn 1.2s ease-out;
+}
+
+/* --------------------
+ Card Styling
+----------------------*/
+.card {
+  background: rgba(255, 255, 255, 0.85);
+  padding: 2rem 1.5rem;
+  border-radius: 18px;
+  text-align: center;
+  text-decoration: none;
+  color: #333;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+  transition: 0.3s ease;
+  backdrop-filter: blur(10px);
+  position: relative;
+  overflow: hidden;
+}
+
+/* Hover effect */
+.card:hover {
+  transform: translateY(-8px) scale(1.02);
+  box-shadow: 0 12px 25px rgba(0,0,0,0.12);
+}
+
+/* Card Title */
+.card h2 {
+  font-size: 1.4rem;
+  margin-top: 1rem;
+  font-weight: 600;
+}
+
+/* --------------------
+ Animated SVG Icons
+----------------------*/
+.card::before {
+  content: "";
+  position: absolute;
+  top: -25px;
+  right: -25px;
+  width: 120px;
+  height: 120px;
+  opacity: 0.12;
+  background-size: contain;
+  background-repeat: no-repeat;
+  animation: float 4s ease-in-out infinite;
+}
+
+/* Floating animation for icons */
+@keyframes float {
+  0% { transform: translateY(0px); }
+  50% { transform: translateY(-12px); }
+  100% { transform: translateY(0px); }
+}
+
+/* Icon per section */
+.card[href*="summary"]::before {
+  background-image: url("assets/icons/summary.svg");
+}
+.card[href*="homework"]::before {
+  background-image: url("assets/icons/homework.svg");
+}
+.card[href*="assessments"]::before {
+  background-image: url("assets/icons/assessment.svg");
+}
+.card[href*="meditations"]::before {
+  background-image: url("assets/icons/meditation.svg");
+}
+.card[href*="favorites"]::before {
+  background-image: url("assets/icons/favorite.svg");
+}

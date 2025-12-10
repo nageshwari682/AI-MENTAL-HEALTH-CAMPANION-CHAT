@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Micro Lessons - Mental Health Companion</title>
+  {% load static %}
+  <link rel="icon" type="image/svg+xml" href="{% static 'favicon-lessons.svg' %}" />
+  <link rel="stylesheet" href="{% static 'css/global.css' %}" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #6366f1;
+      --secondary: #ec4899;
+      --bg: linear-gradient(135deg, #fdf7f2 0%, #fff4e6 50%, #ffe6f0 100%);
+      --card: #ffffff;
+      --text-dark: #5a4b51;
+      --text-muted: #8b7a82;
+      --border: #f5e6e0;
+      --shadow: 0 10px 15px -3px rgba(255, 179, 198, 0.1);
+      --accent: #ffb3c6;
+      --accent-light: #ffd9e2;
+      --radius: 12px;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      height: 100%;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text-dark);
+      overflow-x: hidden;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 40px 20px;
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 40px;
+    }
+
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 18px;
+      background: linear-gradient(135deg, rgba(255, 179, 198, 0.2), rgba(255, 179, 198, 0.1));
+      color: var(--primary);
+      border: 2px solid var(--accent-light);
+      border-radius: var(--radius);
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.3s ease;
+      text-decoration: none;
+      font-size: 16px;
+    }
+
+    .back-btn:hover {
+      background: var(--primary);
+      color: white;
+      border-color: var(--primary);
+    }
+
+    h1 {
+      font-size: 36px;
+      font-weight: 700;
+      color: var(--text-dark);
+      font-family: 'Playfair Display', serif;
+    }
+
+    .description {
+      font-size: 16px;
+      color: var(--text-muted);
+      margin-bottom: 40px;
+      max-width: 700px;
+    }
+
+    .lessons-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 24px;
+      margin-bottom: 40px;
+    }
+
+    .lesson-card {
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(255, 240, 245, 0.9) 100%);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: 0 2px 8px rgba(255, 179, 198, 0.15);
+      transition: all 0.3s ease;
+      border: 2px solid var(--accent-light);
+      display: flex;
+      flex-direction: column;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .lesson-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, var(--primary), var(--secondary));
+      transition: height 0.3s ease;
+    }
+
+    .lesson-card:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 12px 24px rgba(255, 179, 198, 0.25);
+      border-color: var(--accent);
+    }
+
+    .lesson-card:hover::before {
+      height: 8px;
+    }
+
+    .lesson-icon {
+      font-size: 42px;
+      margin-bottom: 12px;
+    }
+
+    .lesson-tag {
+      display: inline-block;
+      background: linear-gradient(135deg, rgba(255, 179, 198, 0.2), rgba(255, 179, 198, 0.1));
+      color: var(--primary);
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 12px;
+      width: fit-content;
+    }
+
+    .lesson-title {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text-dark);
+      margin-bottom: 8px;
+      font-family: 'Playfair Display', serif;
+    }
+
+    .lesson-duration {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+
+    .time-spent {
+      display: inline-block;
+      padding: 4px 12px;
+      background: linear-gradient(135deg, rgba(59, 130, 246, 0.1), rgba(59, 130, 246, 0.05));
+      color: #3b82f6;
+      border-radius: 12px;
+      font-size: 11px;
+      font-weight: 600;
+      margin-left: 8px;
+    }
+
+    .lesson-description {
+      font-size: 14px;
+      color: var(--text-muted);
+      line-height: 1.6;
+      flex-grow: 1;
+      margin-bottom: 16px;
+    }
+
+    .lesson-content {
+      background: linear-gradient(135deg, rgba(255, 179, 198, 0.05), rgba(255, 179, 198, 0.02));
+      padding: 16px;
+      border-radius: 8px;
+      border-left: 3px solid var(--accent);
+      font-size: 13px;
+      line-height: 1.8;
+      color: var(--text-dark);
+      margin-top: auto;
+      max-height: 200px;
+      overflow-y: auto;
+    }
+
+    .lesson-content strong {
+      color: var(--primary);
+    }
+
+    .lesson-content em {
+      color: var(--secondary);
+    }
+
+    .lesson-exercises {
+      background: linear-gradient(135deg, rgba(34, 197, 94, 0.05), rgba(34, 197, 94, 0.02));
+      padding: 16px;
+      border-radius: 8px;
+      border-left: 3px solid #22c55e;
+      font-size: 13px;
+      line-height: 1.8;
+      color: var(--text-dark);
+      margin-top: 12px;
+      max-height: 150px;
+      overflow-y: auto;
+    }
+
+    .lesson-exercises strong {
+      color: #22c55e;
+    }
+
+    .lesson-action {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 16px;
+      padding: 8px 16px;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      color: white;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 13px;
+      text-decoration: none;
+      transition: all 0.3s ease;
+    }
+
+    .lesson-action:hover {
+      transform: translateX(4px);
+      box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+    }
+
+    .start-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 12px;
+      padding: 8px 16px;
+      background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .start-btn:hover {
+      transform: scale(1.05);
+      box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+    }
+
+    .completion-badge {
+      display: inline-block;
+      margin-top: 12px;
+      padding: 6px 12px;
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: white;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 700;
+      animation: fadeIn 0.3s ease;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: scale(0.9);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    .no-lessons {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 60px 20px;
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(255, 240, 245, 0.9) 100%);
+      border-radius: var(--radius);
+      border: 2px dashed var(--accent-light);
+    }
+
+    .no-lessons p {
+      font-size: 18px;
+      color: var(--text-muted);
+    }
+
+    .categories-filter {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 30px;
+      flex-wrap: wrap;
+    }
+
+    .filter-btn {
+      padding: 8px 18px;
+      background: linear-gradient(135deg, rgba(255, 179, 198, 0.2), rgba(255, 179, 198, 0.1));
+      color: var(--primary);
+      border: 2px solid var(--accent-light);
+      border-radius: 20px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 13px;
+      transition: all 0.3s ease;
+    }
+
+    .filter-btn:hover,
+    .filter-btn.active {
+      background: var(--primary);
+      color: white;
+      border-color: var(--primary);
+    }
+
+    .progress-summary {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+    }
+
+    .progress-badge {
+      display: inline-block;
+      padding: 8px 16px;
+      background: linear-gradient(135deg, #ec4899, #db2777);
+      color: white;
+      border-radius: 20px;
+      font-weight: 700;
+      font-size: 13px;
+      white-space: nowrap;
+    }
+
+    @media (max-width: 768px) {
+      .container {
+        padding: 20px;
+      }
+
+      h1 {
+        font-size: 28px;
+      }
+
+      .header {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .lessons-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .lesson-card {
+        padding: 20px;
+      }
+
+      .categories-filter {
+        flex-direction: column;
+      }
+
+      .progress-summary {
+        margin-left: 0;
+        width: 100%;
+        margin-top: 12px;
+      }
+
+      .progress-badge {
+        width: 100%;
+        text-align: center;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .container {
+        padding: 16px;
+      }
+
+      h1 {
+        font-size: 24px;
+      }
+
+      .lesson-icon {
+        font-size: 36px;
+      }
+
+      .lesson-title {
+        font-size: 18px;
+      }
+
+      .categories-filter {
+        gap: 8px;
+      }
+
+      .filter-btn {
+        padding: 6px 14px;
+        font-size: 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <a href="{% url 'lessons' %}" class="back-btn">← Back to Lessons</a>
+    </div>
+
+    <h1>📚 Micro Lessons</h1>
+    <p class="description">
+      Bite-sized learning topics you can finish in a few minutes. Get quick emotional, motivational, and mental-wellbeing boosts whenever you need them most.
+    </p>
+
+    <div class="categories-filter">
+      <button class="filter-btn active" onclick="filterLessons('all')">All Lessons ({{ total_lessons }})</button>
+      <button class="filter-btn" onclick="filterLessons('emotional')">Emotional ({{ category_counts.emotional }})</button>
+      <button class="filter-btn" onclick="filterLessons('motivational')">Motivational ({{ category_counts.motivational }})</button>
+      <button class="filter-btn" onclick="filterLessons('wellbeing')">Wellbeing ({{ category_counts.wellbeing }})</button>
+      <button class="filter-btn" onclick="filterLessons('coping')">Coping Skills ({{ category_counts.coping }})</button>
+      {% if user.is_authenticated %}
+        <div class="progress-summary">
+          <span class="progress-badge">📊 {{ total_completed }}/{{ total_lessons }} Completed</span>
+        </div>
+      {% endif %}
+    </div>
+
+    <div class="lessons-grid">
+      {% for item in lessons_with_progress %}
+        <!-- Dynamic Lesson Card from Database -->
+        <div class="lesson-card" data-category="{{ item.lesson.category }}" data-lesson-id="{{ item.lesson.id }}">
+          <span class="lesson-tag">{{ item.lesson.get_category_display }}</span>
+          <div class="lesson-icon">{{ item.lesson.icon }}</div>
+          <h2 class="lesson-title">{{ item.lesson.title }}</h2>
+          <span class="lesson-duration">⏱️ {{ item.lesson.duration_minutes }} minutes</span>
+          
+          {% if item.progress and item.progress.time_spent_seconds %}
+            <span class="time-spent">⏳ {{ item.progress.time_spent_seconds|add:0|stringformat:"d" }}s spent</span>
+          {% endif %}
+          
+          <p class="lesson-description">{{ item.lesson.description }}</p>
+          
+          <div class="lesson-content">
+            <strong>📖 Key Concepts:</strong><br>
+            {% for concept in item.lesson.key_concepts %}
+              • {{ concept }}<br>
+            {% endfor %}
+          </div>
+          
+          {% if item.lesson.practical_exercises %}
+            <div class="lesson-exercises">
+              <strong>🎯 Try This:</strong><br>
+              {% for exercise in item.lesson.practical_exercises %}
+                • {{ exercise }}<br>
+              {% endfor %}
+            </div>
+          {% endif %}
+          
+          <button class="lesson-action" onclick="toggleLessonDetail(this)">View Full Lesson →</button>
+          
+          {% if item.is_completed %}
+            <span class="completion-badge">✓ Completed
+              {% if item.progress.completed_at %}
+                <small>{{ item.progress.completed_at|date:"M d" }}</small>
+              {% endif %}
+            </span>
+          {% else %}
+            <button class="start-btn" onclick="markLessonComplete(this, {{ item.lesson.id }})">Mark as Complete</button>
+          {% endif %}
+        </div>
+      {% empty %}
+        <div class="no-lessons">
+          <p>No lessons available yet. Check back soon!</p>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <script>
+    function filterLessons(category) {
+      const cards = document.querySelectorAll('.lesson-card');
+      const buttons = document.querySelectorAll('.filter-btn');
+
+      // Update active button
+      buttons.forEach(btn => btn.classList.remove('active'));
+      event.target.classList.add('active');
+
+      // Filter cards
+      cards.forEach(card => {
+        if (category === 'all' || card.dataset.category === category) {
+          card.style.display = '';
+          setTimeout(() => {
+            card.style.opacity = '1';
+            card.style.transform = 'translateY(0)';
+          }, 10);
+        } else {
+          card.style.opacity = '0';
+          card.style.transform = 'translateY(10px)';
+          setTimeout(() => {
+            card.style.display = 'none';
+          }, 300);
+        }
+      });
+    }
+
+    function toggleLessonDetail(button) {
+      const card = button.closest('.lesson-card');
+      const lessonId = card.dataset.lessonId;
+      
+      if (card.classList.contains('expanded')) {
+        card.classList.remove('expanded');
+        button.textContent = 'View Full Lesson →';
+      } else {
+        card.classList.add('expanded');
+        button.textContent = 'Hide Details ←';
+      }
+    }
+
+    function markLessonComplete(button, lessonId) {
+      if (!confirm('Mark this lesson as complete?')) {
+        return;
+      }
+
+      fetch('{% url "api_mark_lesson_complete" %}', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-CSRFToken': getCookie('csrftoken'),
+        },
+        body: JSON.stringify({
+          lesson_id: lessonId,
+          time_spent_seconds: 300, // Default 5 minutes
+        }),
+      })
+      .then(response => response.json())
+      .then(data => {
+        if (data.success) {
+          alert('✅ Lesson marked as complete!');
+          location.reload(); // Refresh to show updated state
+        } else {
+          alert('❌ Error: ' + data.error);
+        }
+      })
+      .catch(error => {
+        console.error('Error:', error);
+        alert('❌ Network error. Please try again.');
+      });
+    }
+
+    function getCookie(name) {
+      let cookieValue = null;
+      if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+          const cookie = cookies[i].trim();
+          if (cookie.substring(0, name.length + 1) === (name + '=')) {
+            cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+            break;
+          }
+        }
+      }
+      return cookieValue;
+    }
+  </script>
+</body>
+</html>

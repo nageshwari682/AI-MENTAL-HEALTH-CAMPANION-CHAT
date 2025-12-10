@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Goal Setting - Define Your SMART Goals</title>
+    <link rel="icon" type="image/svg+xml" href="{% static 'favicon-exercises.svg' %}" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'css/goal_setting.css' %}">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-top">
+                <button class="back-btn" onclick="history.back()">
+                    <i class="fas fa-arrow-left"></i>
+                </button>
+                <div class="header-content">
+                    <h1><i class="fas fa-bullseye"></i> Goal Setting</h1>
+                    <p>Define SMART goals and track your progress</p>
+                </div>
+                <div class="goal-counter">
+                    <span id="goal-count" class="badge">0</span>
+                </div>
+            </div>
+        </header>
+
+        <main class="main-content">
+            <!-- Goal Form -->
+            <section class="goal-form-section">
+                <div class="form-container">
+                    <h2><i class="fas fa-plus-circle"></i> Create New Goal</h2>
+                    <form id="goal-form" class="goal-form">
+                        <!-- Basic Info -->
+                        <div class="form-group">
+                            <label for="title">Goal Title <span class="required">*</span></label>
+                            <input type="text" id="title" placeholder="e.g., Run 5K without stopping" maxlength="100">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="description">Description</label>
+                            <textarea id="description" placeholder="What do you want to achieve?" rows="3"></textarea>
+                        </div>
+
+                        <!-- SMART Breakdown -->
+                        <div class="smart-section">
+                            <h3>SMART Goal Breakdown</h3>
+                            <p class="hint">Make your goal Specific, Measurable, Achievable, Relevant, and Time-bound</p>
+                            
+                            <div class="smart-grid">
+                                <div class="smart-item">
+                                    <label for="specific">
+                                        <i class="fas fa-target"></i> Specific
+                                    </label>
+                                    <input type="text" id="specific" placeholder="Be specific about what you want" maxlength="150">
+                                </div>
+
+                                <div class="smart-item">
+                                    <label for="measurable">
+                                        <i class="fas fa-ruler"></i> Measurable
+                                    </label>
+                                    <input type="text" id="measurable" placeholder="How will you measure success?" maxlength="150">
+                                </div>
+
+                                <div class="smart-item">
+                                    <label for="achievable">
+                                        <i class="fas fa-check"></i> Achievable
+                                    </label>
+                                    <input type="text" id="achievable" placeholder="Is this realistic for you?" maxlength="150">
+                                </div>
+
+                                <div class="smart-item">
+                                    <label for="relevant">
+                                        <i class="fas fa-link"></i> Relevant
+                                    </label>
+                                    <input type="text" id="relevant" placeholder="Why is this goal important?" maxlength="150">
+                                </div>
+
+                                <div class="smart-item">
+                                    <label for="timely">
+                                        <i class="fas fa-calendar"></i> Time-bound
+                                    </label>
+                                    <input type="text" id="timely" placeholder="When do you want to achieve this?" maxlength="150">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Goal Details -->
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="category">Category</label>
+                                <select id="category">
+                                    <option value="">Select Category</option>
+                                    <option value="health">🏥 Health & Fitness</option>
+                                    <option value="career">💼 Career & Learning</option>
+                                    <option value="personal">🎯 Personal Development</option>
+                                    <option value="relationships">👥 Relationships</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="priority">Priority</label>
+                                <select id="priority">
+                                    <option value="medium">🟡 Medium</option>
+                                    <option value="high">🔴 High</option>
+                                    <option value="low">🟢 Low</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="target-date">Target Date</label>
+                                <input type="date" id="target-date">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="notes">Additional Notes</label>
+                                <textarea id="notes" placeholder="Any additional details..." rows="2"></textarea>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i> Create Goal
+                        </button>
+                    </form>
+                </div>
+            </section>
+
+            <!-- Goals List -->
+            <section class="goals-list-section">
+                <h2><i class="fas fa-list"></i> Your Goals</h2>
+                
+                <!-- Filter/Sort Buttons -->
+                <div class="filter-bar">
+                    <button class="filter-btn active" data-filter="all">All</button>
+                    <button class="filter-btn" data-filter="in_progress">In Progress</button>
+                    <button class="filter-btn" data-filter="completed">Completed</button>
+                    <button class="filter-btn" data-filter="on_hold">On Hold</button>
+                </div>
+
+                <div id="goals-container" class="goals-grid">
+                    <div class="empty-state">
+                        <i class="fas fa-inbox"></i>
+                        <p>No goals yet. Create one to get started! 🚀</p>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Loading Indicator -->
+    <div id="loading" class="loading" style="display:none;">
+        <div class="spinner"></div>
+        <p>Loading...</p>
+    </div>
+
+    <script>
+        const API_BASE = '/api';
+        let currentFilter = 'all';
+
+        // === UTILITY FUNCTIONS ===
+        function showLoading(show = true) {
+            document.getElementById('loading').style.display = show ? 'flex' : 'none';
+        }
+
+        function showNotification(message, type = 'success') {
+            const notification = document.createElement('div');
+            notification.className = `notification notification-${type}`;
+            notification.innerHTML = `
+                <i class="fas fa-${type === 'success' ? 'check-circle' : 'exclamation-circle'}"></i>
+                <span>${message}</span>
+            `;
+            document.body.appendChild(notification);
+            setTimeout(() => notification.remove(), 3000);
+        }
+
+        function getStatusEmoji(status) {
+            const emojis = {
+                'not_started': '⏳',
+                'in_progress': '🔄',
+                'completed': '✅',
+                'on_hold': '⏸️'
+            };
+            return emojis[status] || '⏳';
+        }
+
+        function getPriorityColor(priority) {
+            const colors = {
+                'low': '#10b981',
+                'medium': '#f59e0b',
+                'high': '#ef4444'
+            };
+            return colors[priority] || '#6366f1';
+        }
+
+        function getCategoryEmoji(category) {
+            const emojis = {
+                'health': '🏥',
+                'career': '💼',
+                'personal': '🎯',
+                'relationships': '👥'
+            };
+            return emojis[category] || '📌';
+        }
+
+        function formatDate(dateStr) {
+            if (!dateStr) return 'No date set';
+            const date = new Date(dateStr);
+            return date.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+        }
+
+        // === FORM HANDLING ===
+        document.getElementById('goal-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            showLoading(true);
+
+            const title = document.getElementById('title').value.trim();
+            const description = document.getElementById('description').value.trim();
+            
+            if (!title) {
+                showNotification('Please enter a goal title', 'error');
+                showLoading(false);
+                return;
+            }
+
+            const smart_breakdown = {
+                specific: document.getElementById('specific').value.trim(),
+                measurable: document.getElementById('measurable').value.trim(),
+                achievable: document.getElementById('achievable').value.trim(),
+                relevant: document.getElementById('relevant').value.trim(),
+                timely: document.getElementById('timely').value.trim()
+            };
+
+            const payload = {
+                title,
+                description,
+                smart_breakdown,
+                category: document.getElementById('category').value,
+                priority: document.getElementById('priority').value,
+                target_date: document.getElementById('target-date').value || null,
+                notes: document.getElementById('notes').value.trim()
+            };
+
+            try {
+                const response = await fetch(`${API_BASE}/goals/create/`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                const result = await response.json();
+                if (result.success) {
+                    showNotification('Goal created successfully! 🎯', 'success');
+                    document.getElementById('goal-form').reset();
+                    loadGoals();
+                } else {
+                    showNotification(result.message || 'Failed to create goal', 'error');
+                }
+            } catch (error) {
+                console.error('Error creating goal:', error);
+                showNotification('Error creating goal', 'error');
+            } finally {
+                showLoading(false);
+            }
+        });
+
+        // === LOAD GOALS ===
+        async function loadGoals() {
+            try {
+                const response = await fetch(`${API_BASE}/goals/`);
+                const result = await response.json();
+
+                if (result.success) {
+                    const goals = result.goals || [];
+                    document.getElementById('goal-count').textContent = goals.length;
+                    renderGoals(goals);
+                } else {
+                    document.getElementById('goals-container').innerHTML = `
+                        <div class="empty-state">
+                            <i class="fas fa-exclamation-triangle"></i>
+                            <p>Unable to load goals</p>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                console.error('Error loading goals:', error);
+                document.getElementById('goals-container').innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-wifi-off"></i>
+                        <p>Connection error. Please refresh.</p>
+                    </div>
+                `;
+            }
+        }
+
+        // === RENDER GOALS ===
+        function renderGoals(goals) {
+            const container = document.getElementById('goals-container');
+
+            const filteredGoals = goals.filter(g => 
+                currentFilter === 'all' || g.status === currentFilter
+            );
+
+            if (filteredGoals.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-inbox"></i>
+                        <p>No goals in this category yet</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = filteredGoals.map(goal => `
+                <div class="goal-card" data-goal-id="${goal.id}">
+                    <!-- Header -->
+                    <div class="card-header">
+                        <div>
+                            <h3>
+                                ${getCategoryEmoji(goal.category)} ${goal.title}
+                            </h3>
+                            <p class="description">${goal.description || 'No description'}</p>
+                        </div>
+                        <div class="card-actions">
+                            <button class="action-btn edit-btn" onclick="editGoal(${goal.id})" title="Edit">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="action-btn delete-btn" onclick="deleteGoal(${goal.id})" title="Delete">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Status & Priority -->
+                    <div class="card-meta">
+                        <span class="badge status-badge" style="background-color: ${getPriorityColor(goal.priority)}">
+                            ${goal.priority.charAt(0).toUpperCase() + goal.priority.slice(1)}
+                        </span>
+                        <span class="badge status-badge">
+                            ${getStatusEmoji(goal.status)} ${goal.status.replace('_', ' ').toUpperCase()}
+                        </span>
+                        <span class="date-info">
+                            <i class="fas fa-calendar"></i> ${formatDate(goal.target_date)}
+                        </span>
+                    </div>
+
+                    <!-- Progress Bar -->
+                    <div class="progress-section">
+                        <div class="progress-header">
+                            <label>Progress: <strong>${goal.progress}%</strong></label>
+                            <input type="range" class="progress-slider" min="0" max="100" value="${goal.progress}" 
+                                   onchange="updateGoalProgress(${goal.id}, this.value)">
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: ${goal.progress}%"></div>
+                        </div>
+                    </div>
+
+                    <!-- SMART Breakdown -->
+                    ${goal.smart_breakdown && Object.keys(goal.smart_breakdown).length > 0 ? `
+                        <div class="smart-display">
+                            <h4>SMART Breakdown</h4>
+                            <ul>
+                                ${goal.smart_breakdown.specific ? `<li><strong>Specific:</strong> ${goal.smart_breakdown.specific}</li>` : ''}
+                                ${goal.smart_breakdown.measurable ? `<li><strong>Measurable:</strong> ${goal.smart_breakdown.measurable}</li>` : ''}
+                                ${goal.smart_breakdown.achievable ? `<li><strong>Achievable:</strong> ${goal.smart_breakdown.achievable}</li>` : ''}
+                                ${goal.smart_breakdown.relevant ? `<li><strong>Relevant:</strong> ${goal.smart_breakdown.relevant}</li>` : ''}
+                                ${goal.smart_breakdown.timely ? `<li><strong>Time-bound:</strong> ${goal.smart_breakdown.timely}</li>` : ''}
+                            </ul>
+                        </div>
+                    ` : ''}
+
+                    <!-- Notes -->
+                    ${goal.notes ? `
+                        <div class="notes-section">
+                            <strong>📝 Notes:</strong>
+                            <p>${goal.notes}</p>
+                        </div>
+                    ` : ''}
+
+                    <!-- Status Control -->
+                    <div class="status-control">
+                        <select onchange="updateGoalStatus(${goal.id}, this.value)" class="status-select">
+                            <option value="not_started" ${goal.status === 'not_started' ? 'selected' : ''}>Not Started</option>
+                            <option value="in_progress" ${goal.status === 'in_progress' ? 'selected' : ''}>In Progress</option>
+                            <option value="completed" ${goal.status === 'completed' ? 'selected' : ''}>Completed</option>
+                            <option value="on_hold" ${goal.status === 'on_hold' ? 'selected' : ''}>On Hold</option>
+                        </select>
+                    </div>
+
+                    <!-- Timestamp -->
+                    <div class="timestamp">
+                        <small>Created: ${formatDate(goal.created_at)}</small>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // === UPDATE FUNCTIONS ===
+        async function updateGoalProgress(goalId, progress) {
+            try {
+                const response = await fetch(`${API_BASE}/goals/${goalId}/update/`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ progress: parseInt(progress) })
+                });
+
+                const result = await response.json();
+                if (!result.success) {
+                    showNotification('Failed to update progress', 'error');
+                    loadGoals();
+                }
+            } catch (error) {
+                console.error('Error updating progress:', error);
+                showNotification('Error updating progress', 'error');
+            }
+        }
+
+        async function updateGoalStatus(goalId, status) {
+            showLoading(true);
+            try {
+                const response = await fetch(`${API_BASE}/goals/${goalId}/update/`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ status })
+                });
+
+                const result = await response.json();
+                if (result.success) {
+                    showNotification('Status updated! ✨', 'success');
+                    loadGoals();
+                } else {
+                    showNotification('Failed to update status', 'error');
+                }
+            } catch (error) {
+                console.error('Error updating status:', error);
+                showNotification('Error updating status', 'error');
+            } finally {
+                showLoading(false);
+            }
+        }
+
+        async function deleteGoal(goalId) {
+            if (!confirm('Are you sure you want to delete this goal? 🗑️')) return;
+
+            showLoading(true);
+            try {
+                const response = await fetch(`${API_BASE}/goals/${goalId}/delete/`, {
+                    method: 'POST'
+                });
+
+                const result = await response.json();
+                if (result.success) {
+                    showNotification('Goal deleted successfully', 'success');
+                    loadGoals();
+                } else {
+                    showNotification('Failed to delete goal', 'error');
+                }
+            } catch (error) {
+                console.error('Error deleting goal:', error);
+                showNotification('Error deleting goal', 'error');
+            } finally {
+                showLoading(false);
+            }
+        }
+
+        // === EDIT GOAL (Simplified) ===
+        function editGoal(goalId) {
+            // In a full implementation, this would open a modal or form to edit the goal
+            // For now, show a simple placeholder
+            showNotification('Edit functionality coming soon! 📝', 'success');
+        }
+
+        // === FILTER FUNCTIONALITY ===
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                currentFilter = this.dataset.filter;
+                loadGoals();
+            });
+        });
+
+        // === INITIALIZE ===
+        document.addEventListener('DOMContentLoaded', loadGoals);
+    </script>
+</body>
+</html>

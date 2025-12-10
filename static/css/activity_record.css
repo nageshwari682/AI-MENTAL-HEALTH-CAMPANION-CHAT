@@ -1,0 +1,30 @@
+.ar-container { max-width:1000px; margin:28px auto; padding:16px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif }
+.ar-container .back { color:#4f46e5; text-decoration:none; display:inline-block; margin-bottom:8px }
+.ar-container h1 { font-size:26px; margin:4px 0 8px }
+.lead { color:#6b7280; margin-bottom:12px }
+.ar-grid { display:grid; grid-template-columns: 380px 1fr; gap:16px }
+.card { background:#fff; border-radius:10px; padding:12px; box-shadow:0 6px 18px rgba(0,0,0,0.04) }
+.ar-form label { display:block; font-size:13px; color:#374151; margin-top:8px }
+.ar-form select, .ar-form input, .ar-form textarea { width:100%; padding:10px; border-radius:8px; border:1px solid #eceff6 }
+.ar-list .entry { padding:10px; border-radius:8px; border:1px solid #f3f5f8; margin-bottom:10px; background:#fff }
+.meta { font-size:13px; color:#374151; margin-bottom:6px }
+.title { font-weight:600; margin-bottom:6px }
+.note { font-size:14px; color:#111827; margin-bottom:6px }
+.moods { font-size:13px; color:#6b7280 }
+.muted { color:#9ca3af; font-style:italic }
+.status { margin-left:8px; font-size:13px; color:#10b981 }
+.actions { margin-top:8px; display:flex; gap:8px; align-items:center; flex-wrap:wrap }
+.actions button { background:#4f46e5; color:white; border:none; padding:10px 14px; border-radius:8px; cursor:pointer; font-size:14px }
+.actions button:hover { background:#4338ca; transition:background 0.2s }
+.actions button.del { background:#ef4444; padding:6px 12px; font-size:12px }
+.actions button.del:hover { background:#dc2626 }
+
+@media (max-width:900px) { .ar-grid { grid-template-columns: 1fr } }
+
+@media (prefers-color-scheme: dark) {
+  .card, .ar-list .entry { background:#0f1724; border-color:#1f2937; color:#e6eef8 }
+  .ar-form label, .meta { color:#cbd5e1 }
+  .actions button { background:#7c3aed }
+  .actions button:hover { background:#6d28d9 }
+  .actions button.del { background:#dc2626 }
+}
